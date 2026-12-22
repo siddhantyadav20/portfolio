@@ -16,14 +16,12 @@ export default function Film({
   study,
   live,
   onFrame,
-  first,
 }: {
   study: Case;
   /** On screen, and not taken apart for its numbers. */
   live: boolean;
   /** Every time the film presents a frame. Must be stable. */
   onFrame: (film: HTMLVideoElement) => void;
-  first: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
 
@@ -55,7 +53,9 @@ export default function Film({
   }, [onFrame]);
 
   /* Started here rather than with `autoplay`, so a visitor who asked for less
-     motion gets the first frame and nothing that moves. */
+     motion gets the still and nothing that moves. It is also what starts the
+     download: eight megabytes asked for in the HTML would be sharing the line
+     with the code that makes the page work. */
   useEffect(() => {
     const film = video.current;
     if (!film) return;
@@ -79,7 +79,7 @@ export default function Film({
         muted
         loop
         playsInline
-        preload={first ? "auto" : "none"}
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
       />

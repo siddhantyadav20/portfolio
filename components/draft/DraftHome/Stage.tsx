@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SCROLL_PAUSE, SCROLL_RESUME } from "@/lib/viewTransition";
+import { booting } from "./arrival";
 import { CASES, type Case } from "./cases";
 import Film from "./Film";
 import { ArrowIcon } from "./icons";
@@ -229,7 +230,7 @@ export default function Stage() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (booting() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
       const box = card.current?.getBoundingClientRect();
       if (!box || box.top > innerHeight * 0.75 || box.bottom < innerHeight * 0.25) return;
@@ -251,14 +252,12 @@ export default function Stage() {
     setStats(null);
     advance();
   }, [advance]);
-  const picture = useCallback(
-    () =>
-      (layers.current[now.current]?.firstElementChild ?? null) as
-        | HTMLVideoElement
-        | HTMLImageElement
-        | null,
-    [],
-  );
+  /** What to take apart: the film, or its still if the film is not in yet. */
+  const picture = useCallback(() => {
+    const film = layers.current[now.current]?.firstElementChild;
+    if (film instanceof HTMLVideoElement && film.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return film;
+    return thumbs.current[now.current]?.querySelector("img") ?? null;
+  }, []);
 
   return (
     <section
@@ -279,7 +278,6 @@ export default function Stage() {
           >
             <Film
               study={study}
-              first={i === 0}
               live={near && !stats && (i === shown || i === from)}
               onFrame={copyFrame}
             />
