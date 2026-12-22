@@ -13,10 +13,44 @@
   display: block;
 }
 
-.sheet {
+/* The cover, in two pieces that meet at the edge he stands on. The lower one
+   rolls away downwards, so the case study opens out of that line. */
+.above,
+.below {
   position: absolute;
   inset: 0;
   background-color: var(--ground);
+}
+
+.above {
+  bottom: auto;
+  height: calc(397 * var(--u));
+}
+
+.below {
+  top: calc(397 * var(--u));
+}
+
+/* Everything drawn, and the camera on it: close, until the logo is done. */
+.scene {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(50svh - 262 * var(--u))) scale(1.42);
+  transform-origin: 50% calc(248 * var(--u));
+}
+
+/* The ground, and also the progress bar. It grows from under his feet to the
+   width of the card it is about to be. */
+.edge {
+  position: absolute;
+  top: calc(397 * var(--u) - 1px);
+  right: calc(32 * var(--u));
+  left: calc(32 * var(--u));
+  height: 2px;
+  background-color: rgb(var(--ink) / 0.34);
+  border-radius: 1px;
+  transform: scaleX(0);
+  transform-origin: 42.300% 50%;
 }
 
 .stage {
@@ -38,14 +72,20 @@
   overflow: visible;
 }
 
-.floor {
-  stroke: rgb(var(--ink) / 0.22);
-  stroke-width: 1.5;
-  stroke-linecap: round;
+/* Over the card, not behind it. */
+.hold {
+  position: absolute;
+  top: calc((397 - 12) * var(--u));
+  left: 50%;
+  width: calc(480 * var(--u));
+  height: calc(40 * var(--u));
+  margin-left: calc(-240 * var(--u));
+  overflow: visible;
 }
 
 /* The mark is outside the box, because it leaves. */
-.logo {
+.logo,
+.guides {
   position: absolute;
   top: calc(157 * var(--u));
   left: calc(50% - 2 * var(--u));
@@ -55,10 +95,15 @@
   transform-origin: 0 0;
 }
 
+.guides line {
+  stroke: rgb(var(--ink) / 0.16);
+  stroke-width: 0.8;
+}
+
 .ink {
   fill: none;
   stroke: rgb(var(--ink));
-  stroke-width: 1.3;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 
@@ -88,88 +133,196 @@
   --line: var(--paper);
 }
 
-.edge,
-.cloth,
+.head,
 .skin,
-.denim {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.edge {
-  stroke: var(--line);
-}
-
-.cloth {
-  stroke: var(--soot);
-}
-
-.skin {
-  stroke: var(--paper);
-}
-
-.denim {
-  stroke: #4c5a68;
-}
-
-.skinEdge {
-  fill: var(--paper);
-  stroke: var(--line);
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-}
-
-.shirt,
+.denim,
+.cloth,
 .collar,
 .shoe {
-  fill: var(--soot);
   stroke: var(--line);
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-}
-
-.collar {
-  fill: #474036;
-}
-
-.shoe {
-  fill: var(--paper);
-}
-
-.seam {
-  fill: none;
-  stroke: #575044;
-  stroke-width: 1.4;
-}
-
-.face {
-  fill: var(--paper);
-  stroke: var(--line);
-  stroke-width: 11;
   stroke-linejoin: round;
   paint-order: stroke;
 }
 
-.shade {
+.head {
+  fill: var(--paper);
+  stroke-width: 19;
+}
+
+.skin {
+  fill: var(--paper);
+  stroke-width: 3.4;
+}
+
+.denim {
+  fill: #4c5a68;
+  stroke-width: 3.4;
+}
+
+.cloth {
+  fill: var(--soot);
+  stroke-width: 3.4;
+}
+
+.shade,
+.skinShade {
+  fill: var(--mid);
+}
+
+.denimShade {
+  fill: #3a4653;
+}
+
+.clothLow {
+  fill: #1c1915;
+}
+
+.clothLit {
+  fill: #3c362d;
+}
+
+.clothBright {
+  fill: #5d5545;
+}
+
+.stitch {
+  fill: none;
+  stroke: #6b6250;
+  stroke-width: 0.9;
+}
+
+.button {
+  fill: none;
+  stroke: var(--mid);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.collar {
+  fill: #575044;
+  stroke-width: 2;
+}
+
+.shoe {
+  fill: var(--paper);
+  stroke-width: 3.4;
+}
+
+.sole {
   fill: var(--mid);
 }
 
 .hair {
   fill: var(--soot);
-  fill-rule: evenodd;
 }
 
-/* Not soot: on the dark page an open mouth would be a hole in his face. */
-.mouth {
-  fill: #8f3527;
-  stroke: #8f3527;
-  stroke-width: 5;
+.hairMass {
+  fill: var(--soot);
+  stroke: var(--soot);
+  stroke-width: 12;
+}
+
+.stubble {
+  fill: var(--mid);
+  opacity: 0.2;
+}
+
+.hairLit {
+  fill: #474137;
+}
+
+.white {
+  fill: #fffbe9;
+}
+
+.lid,
+.ink2 {
+  fill: none;
+  stroke: var(--soot);
+  stroke-width: 8;
+  stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.frame {
+  fill: none;
+  stroke: #7d8791;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.glint {
+  fill: none;
+  stroke: #0d99ff;
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.mouth {
+  fill: #6e241a;
+  stroke: var(--soot);
+  stroke-width: 6;
+}
+
+.tooth {
+  fill: #fffbe9;
+}
+
+.tongue {
+  fill: #d2695a;
+}
+
+.digit,
+.digitEdge {
+  fill: none;
+  stroke: var(--paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.digitEdge {
+  stroke: var(--line);
+}
+
+.fingerEdge,
+.finger,
+.nail {
+  fill: none;
+  stroke: var(--soot);
+  stroke-width: 11.4;
+  stroke-linecap: round;
+}
+
+.finger {
+  stroke: var(--paper);
+  stroke-width: 8;
+}
+
+.nail {
+  stroke: #fffbe9;
+  stroke-width: 4.4;
+}
+
+.crease {
+  fill: none;
+  stroke: var(--soot);
+  stroke-width: 1.3;
+  stroke-linecap: round;
 }
 
 .barrel {
   fill: #ff8a3d;
+  stroke: var(--line);
+  stroke-width: 1.7;
+}
+
+.barrelLow {
+  fill: #d9651d;
+}
+
+.ferrule {
+  fill: var(--mid);
   stroke: var(--line);
   stroke-width: 1.7;
 }
@@ -191,8 +344,32 @@
 }
 
 @media (max-width: 700px) {
-  .stage {
+  .stage,
+  .above {
     height: calc(344 * var(--u));
+  }
+
+  .below {
+    top: calc(344 * var(--u));
+  }
+
+  .scene {
+    transform: translateY(calc(46svh - 226 * var(--u))) scale(1.24);
+    transform-origin: 50% calc(226 * var(--u));
+  }
+
+  .edge {
+    top: calc(344 * var(--u) - 1px);
+    right: calc(12 * var(--u));
+    left: calc(12 * var(--u));
+    transform-origin: 31.500% 50%;
+  }
+
+  .hold {
+    top: calc((344 - 9) * var(--u));
+    width: calc(360 * var(--u));
+    height: calc(30 * var(--u));
+    margin-left: calc(-180 * var(--u));
   }
 
   .set {
@@ -201,7 +378,8 @@
     margin-left: calc(-180 * var(--u));
   }
 
-  .logo {
+  .logo,
+  .guides {
     top: calc(164 * var(--u));
     left: calc(50% - 1.5 * var(--u));
     width: calc(135 * var(--u));
