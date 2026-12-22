@@ -14,7 +14,11 @@ type Line = { by: "him" | "you"; text: string; mail?: boolean };
 const KNOTTY = "I have a knotty problem";
 const OPENERS = [KNOTTY, "What are you best at?", "What did you do at WIN?"];
 
+/** How long a question may go without a word back before he owns up. */
+const PATIENCE = 12_000;
+
 const SAID = {
+  slow: "I’m taking too long over that one. Send it to me by email and you’ll get a proper answer.",
   offline: "I can’t answer in here right now, but I do read my email.",
   throttled: "That’s a lot of questions at once. Give me a minute, or send me an email.",
   failed: "That one didn’t come through. Try it again, or send me an email.",
@@ -75,6 +79,11 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
       onBusy(true);
 
       let begun = false;
+      let slow = false;
+      const patience = window.setTimeout(() => {
+        slow = true;
+        ctrl.abort();
+      }, PATIENCE);
       const say = (text: string, mail = false) => {
         setBusy(false);
         onBusy(false);
@@ -108,14 +117,18 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
           if (done) break;
           stream += decoder.decode(value, { stream: true });
           const read = readAsk(stream);
-          if (read.text) say(read.text);
+          if (!read.text) continue;
+          window.clearTimeout(patience);
+          say(read.text);
         }
         const read = readAsk(stream);
         if (read.refused && !read.text) say(SAID.refused);
         else if (read.failed || !read.text) say(SAID.failed, true);
       } catch {
-        if (!ctrl.signal.aborted) say(SAID.failed, true);
+        if (slow) say(SAID.slow, true);
+        else if (!ctrl.signal.aborted) say(SAID.failed, true);
       } finally {
+        window.clearTimeout(patience);
         if (going.current === ctrl) going.current = null;
       }
     },
