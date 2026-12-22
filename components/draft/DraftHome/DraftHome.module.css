@@ -2,21 +2,45 @@
    of the page. It is measured off `.page` as a container rather than off the
    viewport, because `100vw` counts a classic scrollbar and the page would then
    be that much too wide. An element cannot query itself, so nothing on `.page`
-   itself may use `--u`. The frame is dark whatever theme the rest of the site is
-   in, so its colours are its own rather than the theme's. */
+   itself may use `--u`.
+
+   Every colour is one of the tokens on `.page`. The frame was drawn dark; light
+   is the same frame with ink and ground exchanged, and the quiet text a step
+   darker, because grey on white goes sooner than grey on black. */
 
 .page {
   --u: calc(100cqw / 1440);
-  --mark-s: #ffffff;
-  --mark-y: #6d6d6d;
+  --ink: 26 26 26;
+  --ground: #f2f2f1;
+  --body: 255 255 255;
+  --ink-2: rgb(var(--ink) / 0.68);
+  --ink-3: rgb(var(--ink) / 0.6);
+  --chip: rgb(var(--ink) / 0.075);
+  --shine: 0.62;
+  --lift: 0 calc(6px) 24px rgb(0 0 0 / 0.05);
+  --mark-s: #1a1a1a;
+  --mark-y: #7d7d7d;
 
   container-type: inline-size;
   display: flow-root;
   position: relative;
   min-height: 100svh;
-  background-color: #222222;
-  color: #ffffff;
+  background-color: var(--ground);
+  color: rgb(var(--ink));
   line-height: 1.5;
+}
+
+:global(html[data-theme="dark"]) .page {
+  --ink: 255 255 255;
+  --ground: #222222;
+  --body: 34 34 34;
+  --ink-2: rgb(var(--ink) / 0.6);
+  --ink-3: rgb(var(--ink) / 0.4);
+  --chip: rgb(var(--ink) / 0.127);
+  --shine: 1;
+  --lift: 0 0 0 transparent;
+  --mark-s: #ffffff;
+  --mark-y: #6d6d6d;
 }
 
 .page > * {
@@ -43,6 +67,7 @@
   position: relative;
   isolation: isolate;
   border-radius: var(--glass-r);
+  box-shadow: var(--lift);
 }
 
 .glass::before,
@@ -57,7 +82,7 @@
 }
 
 .glass::before {
-  background-color: rgb(34 34 34 / var(--glass-body));
+  background-color: rgb(var(--body) / var(--glass-body));
   backdrop-filter: blur(calc(8 * var(--u)));
 }
 
@@ -65,10 +90,10 @@
   padding: max(0.5px, calc(0.75 * var(--u)));
   background: linear-gradient(
     90deg,
-    rgb(255 255 255 / var(--ring-l)) calc(var(--glass-c) * 0.3),
-    rgb(255 255 255 / var(--ring-m)) var(--glass-c),
-    rgb(255 255 255 / var(--ring-m)) calc(100% - var(--glass-c)),
-    rgb(255 255 255 / var(--ring-r)) calc(100% - var(--glass-c) * 0.3)
+    rgb(var(--ink) / calc(var(--ring-l) * var(--shine))) calc(var(--glass-c) * 0.3),
+    rgb(var(--ink) / calc(var(--ring-m) * var(--shine))) var(--glass-c),
+    rgb(var(--ink) / calc(var(--ring-m) * var(--shine))) calc(100% - var(--glass-c)),
+    rgb(var(--ink) / calc(var(--ring-r) * var(--shine))) calc(100% - var(--glass-c) * 0.3)
   );
   mask:
     radial-gradient(circle at 0 0, rgb(0 0 0 / var(--dim)) var(--dim-r), #000 calc(var(--dim-r) * 1.9)) intersect,
@@ -117,19 +142,19 @@
   gap: calc(6 * var(--u));
   padding: 0 calc(12 * var(--u));
   border-radius: calc(18 * var(--u));
-  color: rgb(255 255 255 / 0.5);
+  color: var(--ink-2);
   font-size: calc(13 * var(--u));
   transition: color var(--dur-quick) ease;
 }
 
 .tab[aria-current] {
-  background-color: rgb(255 255 255 / 0.127);
-  color: #ffffff;
+  background-color: var(--chip);
+  color: rgb(var(--ink));
   font-weight: 600;
 }
 
 a.tab:hover {
-  color: #ffffff;
+  color: rgb(var(--ink));
 }
 
 .tab:last-child {
@@ -156,6 +181,7 @@ a.tab:hover {
 }
 
 .half {
+  position: relative;
   display: grid;
   place-items: center;
   width: calc(36 * var(--u));
@@ -163,18 +189,37 @@ a.tab:hover {
   border-radius: 50%;
 }
 
-.half[data-on] {
-  background-color: rgb(255 255 255 / 0.127);
-}
-
-.sun,
-.moon {
+.halfIcon {
   width: calc(20 * var(--u));
   height: calc(20 * var(--u));
+  opacity: 0.4;
+  transition: opacity var(--dur-quick) ease;
 }
 
-.sun {
-  opacity: 0.24;
+.half:hover .halfIcon {
+  opacity: 1;
+}
+
+/* Placed by the attribute on <html> and not by React, so that it is on the
+   right half in the first frame. */
+.knob {
+  position: absolute;
+  top: calc(4 * var(--u));
+  left: calc(4 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background-color: var(--chip);
+  transition: left var(--dur-base) var(--spring);
+}
+
+:global(html[data-theme="dark"]) .knob {
+  left: calc(40 * var(--u));
+}
+
+:global(html[data-theme="light"]) .half[data-half="light"] .halfIcon,
+:global(html[data-theme="dark"]) .half[data-half="dark"] .halfIcon {
+  opacity: 1;
 }
 
 /* --- The profile card ---------------------------------------------------- */
@@ -193,11 +238,6 @@ a.tab:hover {
 }
 
 @supports (corner-shape: squircle) {
-  .hero {
-    border-radius: calc(89 * var(--u)) calc(44 * var(--u)) calc(89 * var(--u)) calc(89 * var(--u));
-    corner-shape: squircle;
-  }
-
   /* The bottom-left corner is the one plain circle on the card. */
   .profile {
     --glass-r: calc(67 * var(--u)) calc(44 * var(--u)) calc(45 * var(--u)) calc(24 * var(--u));
@@ -233,7 +273,7 @@ a.tab:hover {
   width: calc(40 * var(--u));
   height: calc(40 * var(--u));
   border-radius: 50%;
-  background-color: rgb(255 255 255 / 0.077);
+  background-color: rgb(var(--ink) / 0.077);
 }
 
 .mark {
@@ -256,7 +296,7 @@ a.tab:hover {
 }
 
 .role {
-  color: rgb(255 255 255 / 0.4);
+  color: var(--ink-3);
   font-size: calc(13 * var(--u));
   line-height: calc(20 * var(--u));
 }
@@ -265,7 +305,7 @@ a.tab:hover {
   flex: none;
   width: calc(20 * var(--u));
   height: calc(20 * var(--u));
-  color: rgb(255 255 255 / 0.4);
+  color: var(--ink-3);
   transition: rotate var(--dur-base) var(--ease-out);
 }
 
@@ -299,7 +339,7 @@ a.tab:hover {
   height: calc(1 * var(--u));
   background: repeating-linear-gradient(
     90deg,
-    rgb(255 255 255 / 0.12) 0 calc(5 * var(--u)),
+    rgb(var(--ink) / 0.12) 0 calc(5 * var(--u)),
     transparent calc(5 * var(--u)) calc(10 * var(--u))
   );
   background-position-x: calc(-2.4 * var(--u));
@@ -307,7 +347,7 @@ a.tab:hover {
 
 .label {
   margin-top: calc(16 * var(--u));
-  color: rgb(255 255 255 / 0.4);
+  color: var(--ink-3);
   font-size: calc(14 * var(--u));
   font-weight: 600;
   line-height: calc(21 * var(--u));
@@ -350,16 +390,16 @@ a.tab:hover {
 }
 
 .madeNote {
-  color: rgb(255 255 255 / 0.6);
+  color: var(--ink-2);
 }
 
 .madeNote[data-soon] {
-  color: rgb(255 255 255 / 0.2);
+  color: rgb(var(--ink) / 0.2);
 }
 
 .madeKind {
   margin-top: calc(1.7 * var(--u));
-  color: rgb(255 255 255 / 0.4);
+  color: var(--ink-3);
 }
 
 .contacts {
@@ -374,12 +414,12 @@ a.tab:hover {
   width: calc(32 * var(--u));
   height: calc(32 * var(--u));
   border-radius: 50%;
-  background-color: rgb(255 255 255 / 0.06);
+  background-color: rgb(var(--ink) / 0.06);
   transition: background-color var(--dur-quick) ease;
 }
 
 .contact:hover {
-  background-color: rgb(255 255 255 / 0.12);
+  background-color: rgb(var(--ink) / 0.12);
 }
 
 .contactIcon {
@@ -398,14 +438,14 @@ a.tab:hover {
 }
 
 .hello {
-  color: rgb(255 255 255 / 0.6);
+  color: var(--ink-2);
   font-size: calc(40 * var(--u));
   font-weight: 400;
   line-height: calc(60 * var(--u));
 }
 
 .hello em {
-  color: #ffffff;
+  color: rgb(var(--ink));
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 500;
@@ -414,294 +454,205 @@ a.tab:hover {
   left: calc(2 * var(--u));
 }
 
+/* The line being typed. The stop is the sentence's, so it goes while the
+   sentence is unfinished. */
+.caret {
+  display: inline-block;
+  width: calc(2 * var(--u));
+  height: 0.95em;
+  margin: 0 calc(-3 * var(--u)) 0 calc(1 * var(--u));
+  vertical-align: -0.12em;
+  background-color: rgb(var(--ink));
+  opacity: 0;
+}
+
+.caret[data-on] {
+  opacity: 1;
+}
+
+.stop[data-off] {
+  opacity: 0;
+}
+
 .about {
   margin-top: calc(8 * var(--u));
-  color: rgb(255 255 255 / 0.6);
+  color: var(--ink-2);
   font-size: calc(17 * var(--u));
   line-height: calc(26 * var(--u));
 }
 
-/* --- The case-study card ------------------------------------------------- */
+/* --- Phone -----------------------------------------------------------------
+   Its own drawing, on a 390 frame. The introduction card starts as the logo in
+   its circle, because the heading underneath says the name; it opens to the
+   full card. */
 
-/* Three large corners and one small one, top right, where the frame draws it.
-   A squircle is fuller than a circle of the same radius, so each corner is a
-   bigger number where the browser has the shape and a smaller one where not. */
-.hero {
-  border-radius: calc(51 * var(--u)) calc(25 * var(--u)) calc(51 * var(--u)) calc(51 * var(--u));
-
-  position: relative;
-  /* The window less 32 above and below, so that wherever the page is scrolled
-     to its end the card sits 32 from all four sides, whatever shape the window
-     is. The floor keeps the story clear of the navigation in a very short one. */
-  height: max(calc(100svh - 64 * var(--u)), calc(404 * var(--u)));
-  margin: calc(72 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u));
-  overflow: hidden;
+.wide {
+  display: inline;
 }
 
-.film {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+@media (max-width: 700px) {
+  .page > * {
+    --u: min(100cqw / 390, 1.345px);
 
-.scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(34 34 34 / 0.72), rgb(34 34 34 / 0) calc(496 * var(--u))),
-    rgb(34 34 34 / 0.19);
-}
+    font-size: calc(14 * var(--u));
+  }
 
-.story {
-  position: absolute;
-  bottom: calc(32 * var(--u));
-  left: calc(32 * var(--u));
-}
+  .header {
+    top: calc(12 * var(--u));
+    margin: calc(12 * var(--u)) calc(12 * var(--u)) 0;
+  }
 
-.tags {
-  display: flex;
-  gap: calc(20 * var(--u));
-  margin-bottom: calc(10 * var(--u));
-  color: rgb(255 255 255 / 0.8);
-  font-size: calc(15 * var(--u));
-  font-weight: 500;
-  line-height: calc(21 * var(--u));
-}
+  .controls {
+    gap: calc(8 * var(--u));
+  }
 
-.tags li {
-  position: relative;
-}
+  .nav,
+  .theme {
+    height: calc(52 * var(--u));
+    --glass-r: calc(26 * var(--u));
+  }
 
-.tags li:nth-child(3) {
-  margin-left: calc(1 * var(--u));
-}
+  .tab,
+  .tab:last-child {
+    width: auto;
+    padding: 0 calc(11 * var(--u));
+    border-radius: calc(22 * var(--u));
+  }
 
-.tags li + li::before {
-  content: "";
-  position: absolute;
-  top: calc(8 * var(--u));
-  left: calc(-12 * var(--u));
-  width: calc(4 * var(--u));
-  height: calc(4 * var(--u));
-  border-radius: 50%;
-}
+  .knob {
+    display: none;
+  }
 
-/* The same two-corner light, on something four pixels wide. */
-.tags li + li::before,
-.dots i:not([data-on])::after {
-  padding: calc(0.7 * var(--u));
-  background: linear-gradient(45deg, rgb(255 255 255 / 0.6) 25%, rgb(255 255 255 / 0.12) 50%, rgb(255 255 255 / 0.6) 75%);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
+  .half {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+  }
 
-.title {
-  font-family: var(--font-display);
-  font-size: calc(48 * var(--u));
-  font-weight: 700;
-  line-height: calc(72 * var(--u));
-  margin-bottom: calc(9 * var(--u));
-}
+  .halfIcon {
+    opacity: 1;
+  }
 
-.blurb {
-  color: rgb(255 255 255 / 0.6);
-  font-size: calc(17 * var(--u));
-  line-height: calc(27 * var(--u));
-}
+  :global(html[data-theme="light"]) .half[data-half="light"],
+  :global(html[data-theme="dark"]) .half[data-half="dark"] {
+    display: none;
+  }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: calc(24 * var(--u));
-  margin-top: calc(32 * var(--u));
-}
+  .profile {
+    --glass-r: calc(26 * var(--u));
+    --glass-c: calc(26 * var(--u));
 
-.read {
-  --glass-body: 0.45;
-  --glass-r: calc(24 * var(--u));
-  --ring-l: 0.55;
-  --ring-m: 0.42;
-  --ring-r: 0.75;
-  --dim: 0.5;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc(52 * var(--u));
+    padding-bottom: 0;
+    corner-shape: round;
+    transition:
+      width var(--dur-base) var(--ease-out),
+      border-radius var(--dur-base) var(--ease-out);
+  }
 
-  display: flex;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  height: calc(48 * var(--u));
-  padding: 0 calc(17 * var(--u));
-  font-weight: 600;
-}
+  .profile[data-open] {
+    --glass-r: calc(34 * var(--u));
+    --glass-body: 0.97;
 
-.readIcon {
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
-}
+    width: calc(100cqw - 24 * var(--u));
+  }
 
-.readName,
-.stats {
-  position: relative;
-  top: calc(0.4 * var(--u));
-}
+  .profileHead {
+    height: calc(52 * var(--u));
+    padding: 0 calc(6 * var(--u));
+    overflow: hidden;
+    transition:
+      height var(--dur-base) var(--ease-out),
+      padding var(--dur-base) var(--ease-out);
+  }
 
-.stats {
-  top: calc(1.15 * var(--u));
-  color: rgb(255 255 255 / 0.6);
-  font-weight: 500;
-  text-decoration: underline;
-}
+  .profile[data-open] .profileHead {
+    height: calc(84 * var(--u));
+    padding: 0 calc(20 * var(--u));
+  }
 
-/* --- The reel ------------------------------------------------------------ */
+  .who,
+  .drawer {
+    opacity: 0;
+    transition:
+      opacity var(--dur-quick) ease,
+      rotate var(--dur-base) var(--ease-out);
+  }
 
-.reel {
-  position: absolute;
-  right: calc(32 * var(--u));
-  bottom: calc(32 * var(--u));
-}
+  .who {
+    white-space: nowrap;
+  }
 
-.thumbs {
-  display: flex;
-  gap: calc(16 * var(--u));
-}
+  .profile[data-open] .who,
+  .profile[data-open] .drawer {
+    opacity: 1;
+  }
 
-.thumb {
-  --sq-r: calc(29 * var(--u));
+  .avatar {
+    top: 0;
+  }
 
-  position: relative;
-  width: calc(142 * var(--u));
-  height: calc(80 * var(--u));
-  overflow: hidden;
-  opacity: 0.6;
-}
+  .fold {
+    width: calc(366 * var(--u));
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-out),
+      opacity var(--dur-quick) ease,
+      visibility 0s var(--dur-base);
+  }
 
-.thumb[data-on] {
-  opacity: 1;
-}
+  .profile[data-open] .fold {
+    visibility: visible;
+    transition-delay: 0s;
+  }
 
-.thumb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: calc(2 * var(--u));
-  border-radius: inherit;
-  corner-shape: inherit;
-  background: rgb(255 255 255 / 0.2);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
+  /* Shut, the panel is wider than the circle it lives in. */
+  .profile:not([data-open]) {
+    height: calc(52 * var(--u));
+    overflow: hidden;
+  }
 
-.thumb[data-on]::after {
-  background: linear-gradient(
-    120deg,
-    #ffffff 0%,
-    rgb(255 255 255 / 0.8) 18%,
-    rgb(255 255 255 / 0.35) 55%,
-    rgb(255 255 255 / 0.35) 100%
-  );
-}
+  .foldInner {
+    margin-inline: calc(20 * var(--u));
+  }
 
-/* The picture sits inside the ring on three sides and runs under it along
-   the bottom, because the film is a hair taller than the opening. */
-.view {
-  position: absolute;
-  inset: calc(2 * var(--u)) calc(2 * var(--u)) 0;
-  overflow: hidden;
-}
+  .controls {
+    margin-left: auto;
+  }
 
-.still {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
+  .lead {
+    padding: calc(100 * var(--u)) calc(20 * var(--u)) 0;
+  }
 
-.slate {
-  background-color: #0e1826;
-}
+  .hello {
+    min-height: calc(88 * var(--u));
+    font-size: calc(34 * var(--u));
+    line-height: calc(44 * var(--u));
+  }
 
-.calendar,
-.comms {
-  position: absolute;
-  max-width: none;
-}
+  .hello em {
+    display: block;
+    left: 0;
+  }
 
-.calendar {
-  top: calc(3.5 * var(--u));
-  left: calc(60.1 * var(--u));
-  width: calc(81.4 * var(--u));
-  height: calc(43.4 * var(--u));
-  border-radius: calc(1 * var(--u));
-}
+  .about {
+    margin-top: calc(12 * var(--u));
+    font-size: calc(16 * var(--u));
+    line-height: calc(24 * var(--u));
+  }
 
-.comms {
-  top: calc(15.6 * var(--u));
-  left: calc(52.1 * var(--u));
-  width: calc(56.2 * var(--u));
-  height: calc(35.5 * var(--u));
-  border-radius: calc(2 * var(--u));
-}
-
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: calc(24 * var(--u));
-  margin-top: calc(24 * var(--u));
-}
-
-.dots {
-  display: flex;
-  gap: calc(5 * var(--u));
-}
-
-.dots i {
-  width: calc(6 * var(--u));
-  height: calc(6 * var(--u));
-  border-radius: 50%;
-  background-color: rgb(255 255 255 / 0.15);
-}
-
-.dots i:not([data-on])::after {
-  content: "";
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-}
-
-.dots i[data-on] {
-  background-color: #ffffff;
-}
-
-.arrows {
-  --glass-r: calc(16 * var(--u));
-  --ring-l: 0.65;
-  --ring-m: 0.4;
-  --ring-r: 0.4;
-  --dim-r: calc(9 * var(--u));
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: calc(58 * var(--u));
-  height: calc(32 * var(--u));
-  padding: 0 calc(9 * var(--u));
-}
-
-.arrow {
-  width: calc(14 * var(--u));
-  height: calc(8 * var(--u));
-}
-
-.prev {
-  scale: -1 1;
-  opacity: 0.35;
+  .wide {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fold,
-  .drawer {
+  .drawer,
+  .knob {
     transition: none;
   }
 }

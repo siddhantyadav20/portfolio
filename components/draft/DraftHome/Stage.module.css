@@ -1,0 +1,691 @@
+/* The case-study card and everything on it. Lengths in `--u`, from .page.
+   Whatever the theme, this is a picture with white words on it, so it carries
+   its own dark tokens and nothing in here changes with the page. */
+
+.track {
+  /* The window less 32 above and below, so the card is held 32 from all four
+     sides whatever shape the window is. The floor keeps the story clear of the
+     navigation in a very short one. */
+  --card-h: max(calc(100svh - 64 * var(--u)), calc(404 * var(--u)));
+
+  height: calc(var(--card-h) + var(--n) * 95svh);
+  margin: calc(72 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u));
+}
+
+/* Three large corners and one small one, top right, where the frame draws it.
+   A squircle is fuller than a circle of the same radius, so each corner is a
+   bigger number where the browser has the shape and a smaller one where not. */
+.card {
+  --ink: 255 255 255;
+  --body: 34 34 34;
+  --shine: 1;
+  --lift: 0 0 0 transparent;
+
+  position: sticky;
+  top: calc(32 * var(--u));
+  height: var(--card-h);
+  overflow: hidden;
+  border-radius: calc(51 * var(--u)) calc(25 * var(--u)) calc(51 * var(--u)) calc(51 * var(--u));
+  background-color: #1b1b1b;
+  color: #ffffff;
+}
+
+@supports (corner-shape: squircle) {
+  .card {
+    border-radius: calc(89 * var(--u)) calc(44 * var(--u)) calc(89 * var(--u)) calc(89 * var(--u));
+    corner-shape: squircle;
+  }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.layer[data-on] {
+  visibility: visible;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A still is held by a hand, not a tripod, until its trailer arrives. */
+@keyframes drift {
+  to {
+    scale: 1.07;
+    translate: -1.2% -1%;
+  }
+}
+
+.film[data-drift] {
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(90deg, rgb(34 34 34 / 0.72), rgb(34 34 34 / 0) calc(496 * var(--u))),
+    linear-gradient(0deg, rgb(24 24 24 / 0.5), rgb(24 24 24 / 0) calc(260 * var(--u))),
+    rgb(34 34 34 / 0.19);
+  pointer-events: none;
+}
+
+/* --- The words ----------------------------------------------------------- */
+
+.story {
+  position: absolute;
+  bottom: calc(32 * var(--u));
+  left: calc(32 * var(--u));
+  z-index: 4;
+  transition: opacity var(--dur-base) ease;
+}
+
+.card[data-stats] .story,
+.card[data-stats] .reel {
+  opacity: 0;
+}
+
+.row {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: calc(3 * var(--u));
+}
+
+.row > *,
+.actions {
+  transition:
+    translate 620ms var(--ease-out),
+    opacity 420ms ease;
+}
+
+.row > span {
+  display: block;
+}
+
+/* In: line after line, once the picture has most of the card. Out: together,
+   and quickly, because nobody is reading what they have just left. */
+.story[data-state="on"] .row > * {
+  transition-delay: 420ms;
+}
+
+.story[data-state="on"] .row:nth-child(2) > * {
+  transition-delay: 480ms;
+}
+
+.story[data-state="on"] .blurb .row > * {
+  transition-delay: 550ms;
+}
+
+.story[data-state="on"] .blurb .row:nth-child(2) > * {
+  transition-delay: 610ms;
+}
+
+.story[data-state="on"] .actions {
+  transition-delay: 690ms;
+}
+
+.story[data-state="off"] {
+  visibility: hidden;
+}
+
+.story[data-state="off"] .row > *,
+.story[data-state="off"] .actions {
+  translate: 0 105%;
+  opacity: 0;
+  transition: none;
+}
+
+.story[data-state="leave"] .row > *,
+.story[data-state="leave"] .actions {
+  translate: 0 -70%;
+  opacity: 0;
+  transition-timing-function: var(--ease-in), ease;
+  transition-duration: 280ms, 240ms;
+}
+
+.story[data-state="leave"][data-back] .row > *,
+.story[data-state="leave"][data-back] .actions {
+  translate: 0 70%;
+}
+
+.story[data-state="off"] .actions {
+  translate: 0 calc(14 * var(--u));
+}
+
+.story[data-state="leave"] .actions,
+.story[data-state="leave"][data-back] .actions {
+  translate: 0 0;
+}
+
+.tags {
+  display: flex;
+  gap: calc(20 * var(--u));
+  margin-bottom: calc(10 * var(--u));
+  color: rgb(255 255 255 / 0.8);
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+  line-height: calc(21 * var(--u));
+}
+
+.tags li {
+  position: relative;
+  white-space: nowrap;
+}
+
+.tags li + li::before {
+  content: "";
+  position: absolute;
+  top: calc(8 * var(--u));
+  left: calc(-12 * var(--u));
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+}
+
+/* The same two-corner light, on something four pixels wide. */
+.tags li + li::before,
+.dots i:not([data-on])::after {
+  padding: calc(0.7 * var(--u));
+  background: linear-gradient(45deg, rgb(255 255 255 / 0.6) 25%, rgb(255 255 255 / 0.12) 50%, rgb(255 255 255 / 0.6) 75%);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: calc(48 * var(--u));
+  font-weight: 700;
+  line-height: calc(72 * var(--u));
+  margin-bottom: calc(9 * var(--u));
+}
+
+.blurb {
+  color: rgb(255 255 255 / 0.72);
+  font-size: calc(17 * var(--u));
+  line-height: calc(27 * var(--u));
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--u));
+  margin-top: calc(32 * var(--u));
+}
+
+.read {
+  --glass-body: 0.45;
+  --glass-r: calc(24 * var(--u));
+  --ring-l: 0.55;
+  --ring-m: 0.42;
+  --ring-r: 0.75;
+  --dim: 0.5;
+
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(48 * var(--u));
+  padding: 0 calc(17 * var(--u));
+  font-weight: 600;
+}
+
+/* Says when, does nothing yet, and does not pretend otherwise. */
+.soon {
+  --ring-l: 0.2;
+  --ring-m: 0.14;
+  --ring-r: 0.26;
+
+  color: rgb(255 255 255 / 0.66);
+  font-weight: 500;
+}
+
+.readIcon {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+.readName {
+  position: relative;
+  top: calc(0.4 * var(--u));
+}
+
+.stats {
+  position: relative;
+  top: calc(1.15 * var(--u));
+  color: rgb(255 255 255 / 0.72);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color var(--dur-quick) ease;
+}
+
+.stats:hover {
+  color: #ffffff;
+}
+
+/* --- The reel ------------------------------------------------------------ */
+
+.reel {
+  position: absolute;
+  right: calc(32 * var(--u));
+  bottom: calc(32 * var(--u));
+  z-index: 5;
+  transition: opacity var(--dur-base) ease;
+}
+
+.thumbs {
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+.thumb {
+  --sq-r: calc(29 * var(--u));
+  --fill: 0deg;
+
+  position: relative;
+  width: calc(142 * var(--u));
+  height: calc(80 * var(--u));
+  overflow: hidden;
+  background-color: #1b1b1b;
+}
+
+.thumb:hover .view {
+  opacity: 0.85;
+}
+
+.thumb[aria-current] .view {
+  opacity: 1;
+}
+
+.thumb::before,
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: calc(2 * var(--u));
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+.thumb::before {
+  background: rgb(255 255 255 / 0.24);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* The scroll, as a border: it runs clockwise from the top left corner, and
+   when it gets back there the next study opens. */
+.thumb::after {
+  padding: calc(2.5 * var(--u));
+  background: conic-gradient(from -60.6deg, #ffffff, var(--accent) 55%, #ffffff);
+  mask:
+    conic-gradient(from -60.6deg, #000 var(--fill), transparent calc(var(--fill) + 0.5deg)) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+
+.thumb[aria-current]::after {
+  opacity: 1;
+}
+
+/* The picture sits inside the ring on three sides and runs under it along
+   the bottom, because the film is a hair taller than the opening. */
+.view {
+  position: absolute;
+  inset: calc(2 * var(--u)) calc(2 * var(--u)) 0;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity var(--dur-base) ease;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(24 * var(--u));
+  margin-top: calc(24 * var(--u));
+}
+
+.dots {
+  display: flex;
+  gap: calc(5 * var(--u));
+}
+
+.dots i {
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background-color: rgb(255 255 255 / 0.15);
+  transition: background-color var(--dur-base) ease;
+}
+
+.dots i:not([data-on])::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.dots i[data-on] {
+  background-color: #ffffff;
+}
+
+.arrows {
+  --glass-r: calc(16 * var(--u));
+  --ring-l: 0.65;
+  --ring-m: 0.4;
+  --ring-r: 0.4;
+  --dim-r: calc(9 * var(--u));
+
+  display: flex;
+  width: calc(58 * var(--u));
+  height: calc(32 * var(--u));
+}
+
+.arrows button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.arrows button:disabled {
+  opacity: 0.35;
+}
+
+.arrow {
+  width: calc(14 * var(--u));
+  height: calc(8 * var(--u));
+}
+
+.prev {
+  scale: -1 1;
+}
+
+/* --- Stats for Nerds ----------------------------------------------------- */
+
+.nerds {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.night {
+  position: absolute;
+  inset: 0;
+  background-color: #161616;
+  animation: appear 900ms ease 150ms backwards;
+  transition: opacity 500ms ease 700ms;
+}
+
+.board,
+.board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Only a place to measure: the dots gather here. */
+.field {
+  position: absolute;
+  top: calc(120 * var(--u));
+  right: calc(110 * var(--u));
+  bottom: calc(110 * var(--u));
+  width: calc(620 * var(--u));
+}
+
+.lane {
+  /* As tall as dots.ts draws a bar. */
+  --bar: min(20%, 86px);
+
+  position: absolute;
+  left: 0;
+  color: rgb(255 255 255 / 0.62);
+  font-size: calc(15 * var(--u));
+  font-variant-numeric: tabular-nums;
+  animation: appear 500ms ease 1500ms backwards;
+}
+
+.lane span {
+  margin-left: calc(6 * var(--u));
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lane[data-lane="slow"] {
+  bottom: calc(50% + 1.25 * var(--bar) + 10 * var(--u));
+}
+
+.lane[data-lane="fast"] {
+  bottom: calc(50% - 0.75 * var(--bar) + 10 * var(--u));
+}
+
+.count {
+  position: absolute;
+  bottom: calc(32 * var(--u));
+  left: calc(32 * var(--u));
+  width: calc(440 * var(--u));
+  transition: opacity 300ms ease;
+}
+
+.nerds[data-closing] .count,
+.nerds[data-closing] .night {
+  opacity: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(18 * var(--u));
+  }
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-size: calc(88 * var(--u));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  animation: rise 700ms var(--ease-out) 350ms backwards;
+}
+
+.meaning {
+  min-height: calc(81 * var(--u));
+  margin-top: calc(8 * var(--u));
+  color: rgb(255 255 255 / 0.72);
+  font-size: calc(17 * var(--u));
+  line-height: calc(27 * var(--u));
+  animation: rise 700ms var(--ease-out) 450ms backwards;
+}
+
+.count[data-first] .figure {
+  animation-delay: 1100ms;
+}
+
+.count[data-first] .meaning {
+  animation-delay: 1200ms;
+}
+
+.count[data-first] .steps {
+  animation: rise 700ms var(--ease-out) 1350ms backwards;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  margin-top: calc(24 * var(--u));
+}
+
+.pill {
+  height: calc(48 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background-color: #ffffff;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.quiet {
+  color: rgb(255 255 255 / 0.72);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tally {
+  color: rgb(255 255 255 / 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Phone --------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .track {
+    --card-h: max(calc(100svh - 24 * var(--u)), calc(500 * var(--u)));
+
+    height: calc(var(--card-h) + var(--n) * 80svh);
+    margin: calc(36 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+  }
+
+  .card {
+    top: calc(12 * var(--u));
+    border-radius: calc(38 * var(--u));
+    corner-shape: round;
+  }
+
+  .scrim {
+    background:
+      linear-gradient(0deg, rgb(24 24 24 / 0.92) calc(90 * var(--u)), rgb(24 24 24 / 0) calc(440 * var(--u))),
+      rgb(34 34 34 / 0.12);
+  }
+
+  .story {
+    right: calc(20 * var(--u));
+    bottom: calc(94 * var(--u));
+    left: calc(20 * var(--u));
+  }
+
+  .tags {
+    gap: calc(16 * var(--u));
+    margin-bottom: calc(4 * var(--u));
+    font-size: calc(13 * var(--u));
+  }
+
+  .tags li + li::before {
+    left: calc(-10 * var(--u));
+  }
+
+  .title {
+    margin-bottom: calc(4 * var(--u));
+    font-size: calc(40 * var(--u));
+    line-height: calc(54 * var(--u));
+  }
+
+  .blurb {
+    font-size: calc(16 * var(--u));
+    line-height: calc(24 * var(--u));
+  }
+
+  .blurb .row,
+  .blurb .row > span {
+    display: inline;
+  }
+
+  .actions {
+    margin-top: calc(20 * var(--u));
+  }
+
+  .reel {
+    right: calc(20 * var(--u));
+    bottom: calc(20 * var(--u));
+    left: calc(20 * var(--u));
+  }
+
+  .thumbs {
+    gap: calc(8 * var(--u));
+  }
+
+  .thumb {
+    --sq-r: calc(20 * var(--u));
+
+    flex: 1;
+    width: auto;
+    height: calc(48 * var(--u));
+  }
+
+  .pager {
+    display: none;
+  }
+
+  .field {
+    top: calc(90 * var(--u));
+    right: calc(28 * var(--u));
+    bottom: calc(330 * var(--u));
+    left: calc(28 * var(--u));
+    width: auto;
+  }
+
+  .count {
+    right: calc(20 * var(--u));
+    bottom: calc(24 * var(--u));
+    left: calc(20 * var(--u));
+    width: auto;
+  }
+
+  .figure {
+    font-size: calc(64 * var(--u));
+  }
+
+  .meaning {
+    min-height: calc(96 * var(--u));
+    font-size: calc(16 * var(--u));
+    line-height: calc(24 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film[data-drift],
+  .figure,
+  .meaning,
+  .steps,
+  .night,
+  .lane {
+    animation: none;
+  }
+
+  .row > *,
+  .actions {
+    transition: opacity 200ms ease;
+    translate: none !important;
+  }
+}

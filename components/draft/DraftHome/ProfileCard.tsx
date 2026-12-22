@@ -28,7 +28,7 @@ export default function ProfileCard() {
         onClick={() => setOpen((was) => !was)}
       >
         <span className={styles.avatar}>
-          <LogoMark className={styles.mark} />
+          <LogoMark className={styles.mark} data-draft-mark="" />
         </span>
         <span className={styles.who}>
           <span className={styles.name}>Siddhant Yadav</span>

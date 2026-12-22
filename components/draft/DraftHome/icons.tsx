@@ -44,7 +44,7 @@ export function CraftIcon({ className }: IconProps) {
       />
       <path
         d="m8.45 5.6 3.2.85M7.8 8.2l2.05.5"
-        stroke="#222"
+        stroke="var(--ground)"
         strokeWidth="0.95"
         strokeLinecap="round"
       />

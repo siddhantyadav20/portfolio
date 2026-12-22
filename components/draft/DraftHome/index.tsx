@@ -1,8 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import SmoothScroll from "@/components/interaction/SmoothScroll";
+import { BOOT_SCRIPT } from "./arrival";
+import Footer from "./Footer";
 import Ground from "./Ground";
-import HeroCard from "./HeroCard";
 import ProfileCard from "./ProfileCard";
+import Loader from "./Loader";
+import Stage from "./Stage";
+import ThemeSwitch from "./ThemeSwitch";
+import TypedWord from "./TypedWord";
 import { BriefcaseIcon, CraftIcon } from "./icons";
 import styles from "./DraftHome.module.css";
 
@@ -20,7 +26,10 @@ import styles from "./DraftHome.module.css";
 export default function DraftHome() {
   return (
     <main id="main" className={styles.page}>
+      {/* Before paint, and above everything it might have to cover. */}
+      <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       <Ground />
+      <SmoothScroll />
       <header className={styles.header}>
         <ProfileCard />
         <div className={styles.controls}>
@@ -45,39 +54,26 @@ export default function DraftHome() {
               <span className={styles.tabName}>About</span>
             </span>
           </nav>
-          {/* Dark is the only theme drawn so far, so this shows a state and
-              does not offer the other one. */}
-          <div className={`${styles.glass} ${styles.theme}`} role="img" aria-label="Dark theme">
-            <span className={styles.half}>
-              <span
-                className={`inkIcon ${styles.sun}`}
-                style={{ ["--icon" as string]: "url(/icons/sun-bold.svg)" }}
-              />
-            </span>
-            <span className={styles.half} data-on="">
-              <span
-                className={`inkIcon ${styles.moon}`}
-                style={{ ["--icon" as string]: "url(/icons/moon-line.svg)" }}
-              />
-            </span>
-          </div>
+          <ThemeSwitch />
         </div>
       </header>
 
-      <div className={styles.lead}>
+      <div className={styles.lead} data-draft-lead="">
         <h1 className={styles.hello}>
-          Hi, I’m Siddhant. I <em>design.</em>
+          Hi, I’m Siddhant. I <TypedWord />
         </h1>
         <p className={styles.about}>
           I am a self taught designer with over 5 years of experience.
-          <br />
+          <br className={styles.wide} />{" "}
           I am good with understanding complex problems by finding
-          <br />
+          <br className={styles.wide} />{" "}
           root causes to then design and deliver with code.
         </p>
       </div>
 
-      <HeroCard />
+      <Stage />
+      <Footer />
+      <Loader />
     </main>
   );
 }
