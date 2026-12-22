@@ -96,6 +96,14 @@ const ALLOWED_LARGE = {
     "wants ffmpeg, which this machine does not have.",
 };
 
+/**
+ * The next homepage, being tested live at /temp. Its media is weighed on its
+ * own, in MB, so a draft cannot use up the real site's headroom and the real
+ * site's budget did not have to be raised to let it in. When it becomes the
+ * homepage, delete this and let its files answer to the budgets above.
+ */
+const DRAFT = { dir: "media/draft-home/", max: 9 };
+
 const KB = 1024;
 const MB = 1024 * 1024;
 const failures = [];
@@ -176,10 +184,18 @@ function walk(dir, out = []) {
 
 const publicDir = join(ROOT, "public");
 if (existsSync(publicDir)) {
-  const files = walk(publicDir).map((at) => ({
+  const everything = walk(publicDir).map((at) => ({
     path: relative(publicDir, at),
     size: statSync(at).size,
   }));
+
+  const isDraft = (file) => file.path.startsWith(DRAFT.dir);
+  const files = everything.filter((file) => !isDraft(file));
+
+  const draft = everything.filter(isDraft).reduce((n, f) => n + f.size, 0) / MB;
+  const draftLine = `draft media   ${draft.toFixed(1)}MB / ${DRAFT.max}MB`;
+  if (draft > DRAFT.max) failures.push(draftLine);
+  else notes.push(draftLine);
 
   const total = files.reduce((n, f) => n + f.size, 0);
   const totalLine = `public/       ${(total / MB).toFixed(1)}MB / ${
