@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { ASK_MODEL, ASK_SYSTEM } from "@/lib/ask";
+import { ASK_MODEL, ASK_SYSTEM, ASK_SYSTEM_WORK } from "@/lib/ask";
 import { askGemini, GeminiError } from "@/lib/gemini";
 import { requester, throttled } from "@/lib/mail";
 import { FAILED_MARK, MAX_QUESTION, REFUSED_MARK, RESET_MARK } from "@/components/palette/askStream";
@@ -29,14 +29,12 @@ import { FAILED_MARK, MAX_QUESTION, REFUSED_MARK, RESET_MARK } from "@/component
 export const maxDuration = 60;
 
 /**
- * ONE RETRY, AFTER A BREATH, FOR AN ANSWER THAT BROKE.
+ * ONE RETRY, AFTER A BREATH, ON CLAUDE.
  *
  * Announced with RESET_MARK first, so the page throws away a broken word or two
  * instead of printing the answer twice. A second failure is reported as one.
- *
- * On Gemini, only for one that broke off part way. If nobody said a word then
- * three models have already been tried (lib/gemini.ts), the visitor has waited
- * long enough, and the honest thing is to say so.
+ * Gemini has done its retrying, across several models, by the time it fails
+ * here: see lib/gemini.ts.
  */
 const RETRY_AFTER_MS = 2500;
 
@@ -53,10 +51,13 @@ export async function POST(request: Request) {
   }
 
   let question = "";
+  let system = ASK_SYSTEM;
   try {
     const body: unknown = await request.json();
     if (body && typeof body === "object" && "question" in body && typeof body.question === "string") {
       question = body.question.trim();
+      // The next homepage shows work this one does not.
+      if ("page" in body && body.page === "work") system = ASK_SYSTEM_WORK;
     }
   } catch {
     // Not JSON. Falls through to the length check.
@@ -71,8 +72,8 @@ export async function POST(request: Request) {
 
   const answer = (): AsyncIterable<Piece> =>
     provider === "gemini"
-      ? askGemini(ASK_SYSTEM, question, request.signal)
-      : fromClaude(question, request.signal);
+      ? fromGemini(system, question, request.signal)
+      : fromClaude(system, question, request.signal);
 
   const encoder = new TextEncoder();
   const write = (controller: ReadableStreamDefaultController<Uint8Array>, text: string) =>
@@ -81,10 +82,8 @@ export async function POST(request: Request) {
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       for (let attempt = 1; attempt <= 2; attempt++) {
-        let began = false;
         try {
           for await (const piece of answer()) {
-            began = true;
             if ("text" in piece) write(controller, piece.text);
             else write(controller, `\n${REFUSED_MARK}`);
           }
@@ -93,7 +92,7 @@ export async function POST(request: Request) {
           if (request.signal.aborted) break;
           console.error(`[ask] ${provider} attempt ${attempt} failed`, err);
 
-          if (attempt === 1 && (began || provider === "anthropic")) {
+          if (attempt === 1 && provider === "anthropic") {
             write(controller, `\n${RESET_MARK}`);
             await pause(RETRY_AFTER_MS, request.signal);
             if (request.signal.aborted) break;
@@ -146,8 +145,12 @@ function pause(ms: number, signal: AbortSignal) {
 
 type Piece = { text: string } | { declined: true };
 
+async function* fromGemini(system: string, question: string, signal: AbortSignal): AsyncGenerator<Piece> {
+  yield await askGemini(system, question, signal);
+}
+
 /** Claude Opus 5, for when an Anthropic key is what is configured. */
-async function* fromClaude(question: string, signal: AbortSignal): AsyncGenerator<Piece> {
+async function* fromClaude(system: string, question: string, signal: AbortSignal): AsyncGenerator<Piece> {
   anthropic ??= new Anthropic();
   const stream = anthropic.beta.messages.stream(
     {
@@ -163,7 +166,7 @@ async function* fromClaude(question: string, signal: AbortSignal): AsyncGenerato
       fallbacks: "default",
       /* The site's content, cached: the same for every visitor, so only the
          question is new each time. */
-      system: [{ type: "text", text: ASK_SYSTEM, cache_control: { type: "ephemeral", ttl: "1h" } }],
+      system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }],
       messages: [{ role: "user", content: `<question>${question}</question>` }],
     },
     // The visitor closing the panel stops the generation, and the bill.

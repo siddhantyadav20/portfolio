@@ -104,7 +104,7 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question }),
+          body: JSON.stringify({ question, page: "work" }),
           signal: ctrl.signal,
         });
         if (!res.ok || !res.body) {

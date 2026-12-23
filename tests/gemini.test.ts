@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { firstToSpeak, GeminiError, pieceOf, readSse, streamGemini, type GeminiModel } from "@/lib/gemini";
+import { firstToFinish, GeminiError, pieceOf, readSse, streamGemini, type GeminiModel } from "@/lib/gemini";
 
 describe("readSse", () => {
   it("reads complete events and holds back the one still arriving", () => {
@@ -99,54 +99,52 @@ describe("streamGemini", () => {
   });
 });
 
-describe("firstToSpeak", () => {
+describe("firstToFinish", () => {
   const models: GeminiModel[] = ["a", "b", "c"].map((id) => ({ id, thinking: "minimal" }));
   type Turn = { after: number; fails?: string };
 
-  async function race(turns: Record<string, Turn>) {
+  async function race(turns: Record<string, Turn>, signal = new AbortController().signal) {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const asked: string[] = [];
     const dropped: string[] = [];
-    const heard: string[] = [];
-    const run = firstToSpeak(
+    const answer = await firstToFinish(
       models,
-      async function* (model, signal) {
+      async function* (model, stop) {
         asked.push(model.id);
-        signal.addEventListener("abort", () => dropped.push(model.id));
         const { after, fails } = turns[model.id];
-        await new Promise((r) => setTimeout(r, after));
-        if (fails) throw new GeminiError(fails, fails);
         yield { text: model.id };
+        await new Promise((resolve, reject) => {
+          setTimeout(resolve, after);
+          stop.addEventListener("abort", () => {
+            dropped.push(model.id);
+            reject(stop.reason);
+          });
+        });
+        if (fails) throw new GeminiError(fails, fails);
         yield { text: "." };
       },
-      new AbortController().signal,
+      signal,
       30,
     );
-    for await (const piece of run) if ("text" in piece) heard.push(piece.text);
-    return { asked, dropped, heard };
+    return { asked, answer, dropped };
   }
   afterEach(() => vi.restoreAllMocks());
 
   it("asks one model when that one answers", async () => {
-    expect(await race({ a: { after: 5 }, b: { after: 5 }, c: { after: 5 } })).toEqual({
-      asked: ["a"],
-      dropped: [],
-      heard: ["a", "."],
-    });
+    const { asked, answer } = await race({ a: { after: 5 }, b: { after: 5 }, c: { after: 5 } });
+    expect({ asked, answer }).toEqual({ asked: ["a"], answer: { text: "a." } });
   });
 
-  it("goes with the next when the first is slow, and drops the slow one", async () => {
-    expect(await race({ a: { after: 200 }, b: { after: 5 }, c: { after: 5 } })).toEqual({
-      asked: ["a", "b"],
-      dropped: ["a"],
-      heard: ["b", "."],
-    });
+  it("goes with the next when the first stalls part way, and drops the first", async () => {
+    const { asked, answer, dropped } = await race({ a: { after: 300 }, b: { after: 5 }, c: { after: 5 } });
+    expect({ asked, answer }).toEqual({ asked: ["a", "b"], answer: { text: "b." } });
+    expect(dropped).toContain("a");
   });
 
-  it("does not wait out the head start of one that has failed", async () => {
+  it("does not wait out the head start of one that has failed, or show what it had written", async () => {
     const from = performance.now();
-    const { heard } = await race({ a: { after: 0, fails: "503" }, b: { after: 0, fails: "429" }, c: { after: 0 } });
-    expect(heard).toEqual(["c", "."]);
+    const { answer } = await race({ a: { after: 0, fails: "503" }, b: { after: 0, fails: "429" }, c: { after: 0 } });
+    expect(answer).toEqual({ text: "c." });
     expect(performance.now() - from).toBeLessThan(30);
   });
 
@@ -154,5 +152,13 @@ describe("firstToSpeak", () => {
     await expect(
       race({ a: { after: 90, fails: "silent" }, b: { after: 5, fails: "503" }, c: { after: 5, fails: "429" } }),
     ).rejects.toMatchObject({ code: "silent,503,429" });
+  });
+
+  it("stops when it is told to", async () => {
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(new GeminiError("late", "")), 45);
+    await expect(
+      race({ a: { after: 900 }, b: { after: 900 }, c: { after: 900 } }, stop.signal),
+    ).rejects.toMatchObject({ code: expect.stringContaining("late") });
   });
 });
