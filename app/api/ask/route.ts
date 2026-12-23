@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { ASK_MODEL, ASK_SYSTEM } from "@/lib/ask";
-import { GEMINI_MODELS, GeminiError, streamGemini } from "@/lib/gemini";
+import { askGemini, GeminiError } from "@/lib/gemini";
 import { requester, throttled } from "@/lib/mail";
 import { FAILED_MARK, MAX_QUESTION, REFUSED_MARK, RESET_MARK } from "@/components/palette/askStream";
 
@@ -29,13 +29,14 @@ import { FAILED_MARK, MAX_QUESTION, REFUSED_MARK, RESET_MARK } from "@/component
 export const maxDuration = 60;
 
 /**
- * ONE MORE TRY, AND NEVER A SILENCE.
+ * ONE RETRY, AFTER A BREATH, FOR AN ANSWER THAT BROKE.
  *
- * On Gemini the second try is a different model, straight away: see
- * GEMINI_MODELS for why, and for the clock each one is on. On Claude it is the
- * same model after a breath. Either way the retry is announced with RESET_MARK
- * first, so the page throws away a broken word or two instead of printing the
- * answer twice, and a second failure is reported as one.
+ * Announced with RESET_MARK first, so the page throws away a broken word or two
+ * instead of printing the answer twice. A second failure is reported as one.
+ *
+ * On Gemini, only for one that broke off part way. If nobody said a word then
+ * three models have already been tried (lib/gemini.ts), the visitor has waited
+ * long enough, and the honest thing is to say so.
  */
 const RETRY_AFTER_MS = 2500;
 
@@ -68,10 +69,10 @@ export async function POST(request: Request) {
     return Response.json({ reason: "throttled" }, { status: 429 });
   }
 
-  const tries: (() => AsyncIterable<Piece>)[] =
+  const answer = (): AsyncIterable<Piece> =>
     provider === "gemini"
-      ? GEMINI_MODELS.map((model) => () => streamGemini(model, ASK_SYSTEM, question, request.signal))
-      : [() => fromClaude(question, request.signal), () => fromClaude(question, request.signal)];
+      ? askGemini(ASK_SYSTEM, question, request.signal)
+      : fromClaude(question, request.signal);
 
   const encoder = new TextEncoder();
   const write = (controller: ReadableStreamDefaultController<Uint8Array>, text: string) =>
@@ -79,32 +80,33 @@ export async function POST(request: Request) {
 
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const codes: string[] = [];
-      for (const [n, answer] of tries.entries()) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        let began = false;
         try {
           for await (const piece of answer()) {
+            began = true;
             if ("text" in piece) write(controller, piece.text);
             else write(controller, `\n${REFUSED_MARK}`);
           }
           break;
         } catch (err) {
           if (request.signal.aborted) break;
-          console.error(`[ask] ${provider} try ${n + 1} failed`, err);
-          codes.push(codeOf(err));
+          console.error(`[ask] ${provider} attempt ${attempt} failed`, err);
 
-          if (n < tries.length - 1) {
+          if (attempt === 1 && (began || provider === "anthropic")) {
             write(controller, `\n${RESET_MARK}`);
-            if (provider === "anthropic") await pause(RETRY_AFTER_MS, request.signal);
+            await pause(RETRY_AFTER_MS, request.signal);
             if (request.signal.aborted) break;
             continue;
           }
 
-          /* What each try failed with rides after the marker — "§failed
-             silent,429" — and nothing else from the errors does. The visitor
-             sees the same sentence either way; the codes are what let a
-             failure be told apart from outside without the server logs: 429 is
-             the free tier's quota, `silent` and 5xx are Google's side. */
-          write(controller, `\n${FAILED_MARK} ${codes.join(",")}`);
+          /* What it failed with rides after the marker, one code a model
+             ("§failed silent,503,429"), and nothing else from the errors does.
+             The visitor sees the same sentence either way; the codes are what
+             let a failure be told apart from outside without the server logs:
+             429 is the free tier's quota, `silent` and 5xx are Google's side. */
+          write(controller, `\n${FAILED_MARK} ${codeOf(err)}`);
+          break;
         }
       }
       controller.close();

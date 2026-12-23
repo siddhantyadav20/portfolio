@@ -25,28 +25,35 @@ import "server-only";
 export type GeminiModel = {
   id: string;
   thinking: "minimal" | "low";
-  /** How long it may go without a word, before the first and between any two. */
-  patience: number;
 };
 
 /**
- * WHO ANSWERS, AND WHO ANSWERS WHEN THEY DO NOT.
+ * WHO ANSWERS: WHICHEVER OF THESE SPEAKS FIRST.
  *
  * It was `gemini-3.8-flash` alone, retried once, with no limit on either wait.
- * In December 2026 that model began accepting questions and then saying
- * nothing, so every one sat until the page gave up. Two things follow. A
- * silence is a failure, with a clock on it. And the second try goes to a
- * different model, because one that is overloaded or out of its own per-model
- * quota will be so again a moment later.
+ * In December 2026 the free tier was busy enough that it answered 503 or took
+ * the question and said nothing, and every visitor sat until the page gave up.
+ * Trying models one after another only added their silences together, since any
+ * of them can stall on any question.
  *
- * Helium first: free tier too, and the one with `minimal` thinking, which is
- * what a ninety-word answer read out of the prompt needs. 3.8 Flash refuses
- * that setting, so it keeps `low`.
+ * So they are staggered. The first starts alone; if it has said nothing after
+ * HEAD_START_MS, or the moment it fails, the next joins it. The first with a
+ * word to say is the answer and the others are dropped. Most questions cost
+ * one request, and one stuck model costs a couple of seconds.
+ *
+ * All free. Helium for the best answers, Flash-Lite because it is the quickest
+ * and has room when the others do not. Both have `minimal` thinking, which is
+ * what ninety words read out of the prompt need. 3.8 Flash refuses it.
  */
 export const GEMINI_MODELS: readonly GeminiModel[] = [
-  { id: "gemini-helium", thinking: "minimal", patience: 7_000 },
-  { id: "gemini-3.8-flash", thinking: "low", patience: 9_000 },
+  { id: "gemini-helium", thinking: "minimal" },
+  { id: "gemini-3.5-flash-lite", thinking: "minimal" },
+  { id: "gemini-3.8-flash", thinking: "low" },
 ];
+const HEAD_START_MS = 2_500;
+
+/** How long one may go without a word, before the first and between any two. */
+const PATIENCE_MS = 12_000;
 
 /** A failure, by the name or status Google gives it, or one of ours. */
 export class GeminiError extends Error {
@@ -85,7 +92,8 @@ type Event = {
   error?: { message?: string; code?: number | string };
 };
 
-export type GeminiPiece = { text: string } | { declined: true } | { done: true };
+type Words = { text: string } | { declined: true };
+export type GeminiPiece = Words | { done: true };
 
 /**
  * What one streamed event contributes.
@@ -113,19 +121,20 @@ export function pieceOf(event: Event): GeminiPiece | null {
 
 /**
  * The answer, a piece at a time. Throws a `GeminiError` on anything but a
- * whole answer: a status that is not 200, a silence longer than the model's
- * patience, or a stream that stops before Google says it is finished.
+ * whole answer: a status that is not 200, a silence longer than
+ * `patience`, or a stream that stops before Google says it is finished.
  */
 export async function* streamGemini(
   model: GeminiModel,
   system: string,
   question: string,
   signal: AbortSignal,
-): AsyncGenerator<Exclude<GeminiPiece, { done: true }>> {
+  patience = PATIENCE_MS,
+): AsyncGenerator<Words> {
   const silence = new AbortController();
   const giveUp = () =>
-    silence.abort(new GeminiError("silent", `${model.id} said nothing for ${model.patience}ms`));
-  let clock = setTimeout(giveUp, model.patience);
+    silence.abort(new GeminiError("silent", `${model.id} said nothing for ${patience}ms`));
+  let clock = setTimeout(giveUp, patience);
 
   try {
     const res = await fetch(ENDPOINT, {
@@ -186,7 +195,7 @@ export async function* streamGemini(
         }
         // Only words count. It can open a stream and then think for ever.
         clearTimeout(clock);
-        clock = setTimeout(giveUp, model.patience);
+        clock = setTimeout(giveUp, patience);
         wrote = true;
         yield piece;
       }
@@ -196,3 +205,60 @@ export async function* streamGemini(
     clearTimeout(clock);
   }
 }
+
+type Ask = (model: GeminiModel, signal: AbortSignal) => AsyncGenerator<Words>;
+
+/**
+ * The answer from whichever model speaks first. Throws only when all of them
+ * have failed, with each one's code in the order of the list, or when the one
+ * that was answering breaks off.
+ */
+export async function* firstToSpeak(
+  models: readonly GeminiModel[],
+  ask: Ask,
+  signal: AbortSignal,
+  headStart = HEAD_START_MS,
+): AsyncGenerator<Words> {
+  const runs: { words: AsyncGenerator<Words>; stop: AbortController }[] = [];
+  const codes: string[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  type Run = (typeof runs)[number];
+  const { winner, first } = await new Promise<{ winner: Run; first: IteratorResult<Words> }>((resolve, reject) => {
+    let won = false;
+    let failed = 0;
+    const join = () => {
+      clearTimeout(timer);
+      const n = runs.length;
+      const stop = new AbortController();
+      const run = { stop, words: ask(models[n], AbortSignal.any([signal, stop.signal])) };
+      runs.push(run);
+      if (runs.length < models.length) timer = setTimeout(join, headStart);
+      run.words.next().then(
+        (word) => {
+          won = true;
+          clearTimeout(timer);
+          resolve({ winner: run, first: word });
+        },
+        (err: unknown) => {
+          if (won) return;
+          failed += 1;
+          codes[n] = err instanceof GeminiError ? err.code : "error";
+          if (!signal.aborted) console.error(`[ask] ${models[n].id} failed`, err);
+          if (signal.aborted || failed === models.length) {
+            clearTimeout(timer);
+            reject(new GeminiError(codes.join(","), "No model answered"));
+          } else if (failed === runs.length) join();
+        },
+      );
+    };
+    join();
+  });
+
+  for (const run of runs) if (run !== winner) run.stop.abort();
+  if (!first.done) yield first.value;
+  yield* winner.words;
+}
+
+export const askGemini = (system: string, question: string, signal: AbortSignal) =>
+  firstToSpeak(GEMINI_MODELS, (model, s) => streamGemini(model, system, question, s), signal);

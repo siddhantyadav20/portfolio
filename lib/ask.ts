@@ -35,8 +35,8 @@ export const ASK_MODEL = "claude-opus-5";
  * It is NOT what fixes the back-to-back failures on Gemini's free tier, and
  * an earlier note here overstated it: the entries are short, and leaving them
  * out took the context from 57,275 characters to 52,585 — about 8%. The bulk
- * is the studies' own prose, which is the part answers need. The second
- * model in lib/gemini.ts is what carries a question past a quota blip.
+ * is the studies' own prose, which is the part answers need. The other
+ * models in lib/gemini.ts are what carry a question past a quota blip.
  */
 export const LEFT_OUT = new Set(["board", "listen"]);
 

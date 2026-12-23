@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pieceOf, readSse, streamGemini, type GeminiModel } from "@/lib/gemini";
+import { firstToSpeak, GeminiError, pieceOf, readSse, streamGemini, type GeminiModel } from "@/lib/gemini";
 
 describe("readSse", () => {
   it("reads complete events and holds back the one still arriving", () => {
@@ -49,7 +49,7 @@ describe("pieceOf", () => {
 });
 
 describe("streamGemini", () => {
-  const model: GeminiModel = { id: "test", thinking: "minimal", patience: 40 };
+  const model: GeminiModel = { id: "test", thinking: "minimal" };
   const say = (text: string) => `data: ${JSON.stringify({ event_type: "step.delta", delta: { type: "text", text } })}\n\n`;
   const DONE = 'data: {"event_type":"interaction.completed"}\n\n';
 
@@ -68,7 +68,7 @@ describe("streamGemini", () => {
   }
   async function ask(signal = new AbortController().signal) {
     const pieces = [];
-    for await (const piece of streamGemini(model, "", "?", signal)) pieces.push(piece);
+    for await (const piece of streamGemini(model, "", "?", signal, 40)) pieces.push(piece);
     return pieces;
   }
   afterEach(() => vi.unstubAllGlobals());
@@ -96,5 +96,63 @@ describe("streamGemini", () => {
   it("carries the status of a refusal", async () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("quota", { status: 429 })));
     await expect(ask()).rejects.toMatchObject({ code: "429" });
+  });
+});
+
+describe("firstToSpeak", () => {
+  const models: GeminiModel[] = ["a", "b", "c"].map((id) => ({ id, thinking: "minimal" }));
+  type Turn = { after: number; fails?: string };
+
+  async function race(turns: Record<string, Turn>) {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const asked: string[] = [];
+    const dropped: string[] = [];
+    const heard: string[] = [];
+    const run = firstToSpeak(
+      models,
+      async function* (model, signal) {
+        asked.push(model.id);
+        signal.addEventListener("abort", () => dropped.push(model.id));
+        const { after, fails } = turns[model.id];
+        await new Promise((r) => setTimeout(r, after));
+        if (fails) throw new GeminiError(fails, fails);
+        yield { text: model.id };
+        yield { text: "." };
+      },
+      new AbortController().signal,
+      30,
+    );
+    for await (const piece of run) if ("text" in piece) heard.push(piece.text);
+    return { asked, dropped, heard };
+  }
+  afterEach(() => vi.restoreAllMocks());
+
+  it("asks one model when that one answers", async () => {
+    expect(await race({ a: { after: 5 }, b: { after: 5 }, c: { after: 5 } })).toEqual({
+      asked: ["a"],
+      dropped: [],
+      heard: ["a", "."],
+    });
+  });
+
+  it("goes with the next when the first is slow, and drops the slow one", async () => {
+    expect(await race({ a: { after: 200 }, b: { after: 5 }, c: { after: 5 } })).toEqual({
+      asked: ["a", "b"],
+      dropped: ["a"],
+      heard: ["b", "."],
+    });
+  });
+
+  it("does not wait out the head start of one that has failed", async () => {
+    const from = performance.now();
+    const { heard } = await race({ a: { after: 0, fails: "503" }, b: { after: 0, fails: "429" }, c: { after: 0 } });
+    expect(heard).toEqual(["c", "."]);
+    expect(performance.now() - from).toBeLessThan(30);
+  });
+
+  it("fails only when they all have, and says how each did", async () => {
+    await expect(
+      race({ a: { after: 90, fails: "silent" }, b: { after: 5, fails: "503" }, c: { after: 5, fails: "429" } }),
+    ).rejects.toMatchObject({ code: "silent,503,429" });
   });
 });
