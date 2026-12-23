@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 import LogoMark from "@/components/brand/LogoMark";
-import { intro, linkedin } from "@/content/site";
+import { linkedin } from "@/content/site";
 import { DrawerIcon, GoogleIcon } from "./icons";
+import { useMail } from "./Mail";
 import styles from "./DraftHome.module.css";
 
 const MADE = [
@@ -17,6 +18,7 @@ const MADE = [
 export default function ProfileCard() {
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const mail = useMail();
 
   return (
     <section className={`${styles.glass} ${styles.profile}`} data-open={open || undefined}>
@@ -65,9 +67,9 @@ export default function ProfileCard() {
           <div className={styles.dash} />
           <h2 className={styles.label}>Drop a message</h2>
           <div className={styles.contacts}>
-            <a className={styles.contact} href={`mailto:${intro.email}`} aria-label="Email">
+            <button {...mail.button} className={styles.contact} aria-label={mail.label}>
               <GoogleIcon className={styles.contactIcon} />
-            </a>
+            </button>
             <a
               className={styles.contact}
               href={linkedin.href}

@@ -3,22 +3,26 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { intro, linkedin } from "@/content/site";
+import CtaPill from "@/components/primitives/CtaPill";
+import { externalLinkProps } from "@/lib/externalLink";
 import Chat from "./Chat";
+import { useMail } from "./Mail";
 import { H, thread, W } from "./thread";
 import styles from "./Footer.module.css";
 
 /**
- * Thanks, two places to go next, and somebody to talk to.
+ * A question, somebody to put it to, and thanks for coming.
  *
- * The thread runs in from the edge of the page to the chat. It arrives in a
- * knot, comes undone as you scroll, and goes back into one for as long as a
- * question is being thought about.
+ * The thread runs from the question to the chat, which is where it gets
+ * answered. It arrives in a knot, comes undone as you scroll, and goes back
+ * into one for as long as a question is being thought about.
  */
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
   const path = useRef<SVGPathElement>(null);
   const busy = useRef(false);
   const wake = useRef(() => {});
+  const mail = useMail();
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,8 +39,13 @@ export default function Footer() {
     /** Undone by the scroll and not by a clock: you are the one pulling. */
     const pulled = () => {
       const box = line.ownerSVGElement!.getBoundingClientRect();
-      const seen = (innerHeight - box.top) / innerHeight;
-      const pull = Math.min(1, Math.max(0, (seen - 0.12) / 0.55));
+      const seen = innerHeight - box.top;
+      /* How far up it will ever get, so that it is always undone by the end
+         of the page and never a little before it can be seen. */
+      const most = document.documentElement.scrollHeight - (box.top + scrollY);
+      const from = Math.min(box.height * 0.8, most * 0.4);
+      const to = Math.min(most * 0.97, innerHeight * 0.75);
+      const pull = Math.min(1, Math.max(0, (seen - from) / (to - from)));
       return 1 - pull * pull * (3 - 2 * pull);
     };
     const draw = (now: number) => {
@@ -105,12 +114,31 @@ export default function Footer() {
   return (
     <footer ref={root} className={styles.footer}>
       <div className={styles.columns}>
+        <div className={styles.question}>
+          <h2>Got a knotty problem?</h2>
+          <p>I like pulling on those until they’re simple.</p>
+          <div className={styles.reach}>
+            <CtaPill {...mail.button} icon={<Ink name="chat" />}>{mail.label}</CtaPill>
+            {intro.resumeHref && (
+              <CtaPill as="a" href={intro.resumeHref} target="_blank" rel="noreferrer" icon={<Ink name="note" />}>
+                Résumé
+              </CtaPill>
+            )}
+            <a className={`liquid ${styles.disc}`} data-press="" href={linkedin.href} {...externalLinkProps(linkedin.href)} aria-label="LinkedIn">
+              <Ink name="linkedin" />
+            </a>
+            {intro.availability && <span className={styles.open}><i />{intro.availability}</span>}
+          </div>
+        </div>
+
         <svg className={styles.thread} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           <path ref={path} d={thread(1)} vectorEffect="non-scaling-stroke" />
         </svg>
 
-        <div className={styles.words}>
-          <h2 className={styles.thanks}>Thanks for stopping by!</h2>
+        <Chat onBusy={onBusy} />
+
+        <div className={styles.thanks}>
+          <h3>Thanks for stopping by!</h3>
           <p>
             Visit <Link className={styles.craft} href="/canvas">Craft</Link> if you wanna see my live creations and little
             experiments
@@ -119,23 +147,7 @@ export default function Footer() {
             Visit <Link className={styles.aboutLink} href="/">About</Link> if you wanna know more about me and my journey in
             design
           </p>
-          <div className={styles.reach}>
-            <a className={styles.round} href={linkedin.href} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <span className="inkIcon" style={{ ["--icon" as string]: "url(/icons/linkedin.svg)" }} />
-            </a>
-            <a className={styles.round} href={`mailto:${intro.email}`} aria-label="Send me an email">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3.600 3.200H12.400C13.600 3.200 14.400 4 14.400 5.200V10.800C14.400 12 13.600 12.800 12.400 12.800H3.600C2.400 12.800 1.600 12 1.600 10.800V5.200C1.600 4 2.400 3.200 3.600 3.200ZM4.200 6 7 8.100C7.600 8.550 8.400 8.550 9 8.100L11.800 6" stroke="currentColor" strokeWidth="1.300" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
-            {intro.resumeHref && (
-              <a className={styles.cv} href={intro.resumeHref} target="_blank" rel="noreferrer">Résumé</a>
-            )}
-            {intro.availability && <span className={styles.open}><i />{intro.availability}</span>}
-          </div>
         </div>
-
-        <Chat onBusy={onBusy} />
       </div>
 
       <div className={styles.base}>
@@ -145,4 +157,8 @@ export default function Footer() {
       </div>
     </footer>
   );
+}
+
+function Ink({ name }: { name: string }) {
+  return <span className="inkIcon" style={{ ["--icon" as string]: `url(/icons/${name}.svg)` }} />;
 }

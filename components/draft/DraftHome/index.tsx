@@ -6,6 +6,7 @@ import Footer from "./Footer";
 import Ground from "./Ground";
 import ProfileCard from "./ProfileCard";
 import Loader from "./Loader";
+import { MailProvider } from "./Mail";
 import Stage from "./Stage";
 import ThemeSwitch from "./ThemeSwitch";
 import TypedWord from "./TypedWord";
@@ -30,49 +31,51 @@ export default function DraftHome() {
       <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       <Ground />
       <SmoothScroll />
-      <header className={styles.header}>
-        <ProfileCard />
-        <div className={styles.controls}>
-          <nav className={`${styles.glass} ${styles.nav}`} aria-label="Primary">
-            <span className={styles.tab} aria-current="page">
-              <BriefcaseIcon className={styles.tabIcon} />
-              <span className={styles.tabName}>Work</span>
-            </span>
-            <Link href="/canvas" className={styles.tab}>
-              <CraftIcon className={styles.tabIcon} />
-              <span className={styles.tabName}>Craft</span>
-            </Link>
-            <span className={styles.tab}>
-              <Image
-                src="/media/draft-home/about.jpg"
-                alt=""
-                width={16}
-                height={16}
-                unoptimized
-                className={`${styles.tabIcon} ${styles.face}`}
-              />
-              <span className={styles.tabName}>About</span>
-            </span>
-          </nav>
-          <ThemeSwitch />
+      <MailProvider>
+        <header className={styles.header}>
+          <ProfileCard />
+          <div className={styles.controls}>
+            <nav className={`${styles.glass} ${styles.nav}`} aria-label="Primary">
+              <span className={styles.tab} aria-current="page">
+                <BriefcaseIcon className={styles.tabIcon} />
+                <span className={styles.tabName}>Work</span>
+              </span>
+              <Link href="/canvas" className={styles.tab}>
+                <CraftIcon className={styles.tabIcon} />
+                <span className={styles.tabName}>Craft</span>
+              </Link>
+              <span className={styles.tab}>
+                <Image
+                  src="/media/draft-home/about.jpg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  unoptimized
+                  className={`${styles.tabIcon} ${styles.face}`}
+                />
+                <span className={styles.tabName}>About</span>
+              </span>
+            </nav>
+            <ThemeSwitch />
+          </div>
+        </header>
+
+        <div className={styles.lead} data-draft-lead="">
+          <h1 className={styles.hello}>
+            Hi, I’m Siddhant. I <TypedWord />
+          </h1>
+          <p className={styles.about}>
+            I am a self taught designer with over 5 years of experience.
+            <br className={styles.wide} />{" "}
+            I am good with understanding complex problems by finding
+            <br className={styles.wide} />{" "}
+            root causes to then design and deliver with code.
+          </p>
         </div>
-      </header>
 
-      <div className={styles.lead} data-draft-lead="">
-        <h1 className={styles.hello}>
-          Hi, I’m Siddhant. I <TypedWord />
-        </h1>
-        <p className={styles.about}>
-          I am a self taught designer with over 5 years of experience.
-          <br className={styles.wide} />{" "}
-          I am good with understanding complex problems by finding
-          <br className={styles.wide} />{" "}
-          root causes to then design and deliver with code.
-        </p>
-      </div>
-
-      <Stage />
-      <Footer />
+        <Stage />
+        <Footer />
+      </MailProvider>
       <Loader />
     </main>
   );

@@ -6,6 +6,7 @@ import { MAX_QUESTION, readAsk } from "@/components/palette/askStream";
 import { intro } from "@/content/site";
 import { useMounted } from "@/lib/clientValue";
 import { copyToClipboard } from "@/lib/clipboard";
+import { useMail } from "./Mail";
 import { thread } from "./thread";
 import styles from "./Footer.module.css";
 
@@ -96,7 +97,7 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
       try {
         if (question === KNOTTY) {
           await new Promise((r) => setTimeout(r, 1100));
-          if (!ctrl.signal.aborted) say("My favourite kind. I like pulling on those until they’re simple. Send it over?", true);
+          if (!ctrl.signal.aborted) say("My favourite kind. Send it over and I’ll start pulling.", true);
           return;
         }
         const res = await fetch("/api/ask", {
@@ -176,7 +177,7 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
               {line.text}
               {line.mail && (
                 <span className={styles.mailRow}>
-                  <a href={`mailto:${intro.email}`}>Send me an email</a>
+                  <MailButton />
                   <button type="button" onClick={copy}>{copied ? "Copied" : "Copy address"}</button>
                 </span>
               )}
@@ -223,6 +224,13 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
       </form>
       <p className={styles.small}>AI answers, only from what’s on this site.</p>
     </section>
+  );
+}
+
+function MailButton() {
+  const mail = useMail();
+  return (
+    <button {...mail.button} className={styles.mailNow}>{mail.label}</button>
   );
 }
 
