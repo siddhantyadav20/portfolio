@@ -44,14 +44,20 @@ const listener = () =>
  * His "Ask me anything", answered by the same service as the search bar on the
  * rest of the site: from what is written here, and nothing else.
  *
+ * At rest it is one field. Going to it opens the conversation upwards, over
+ * space that is there anyway, so the field never moves and neither does the
+ * page. Leaving puts it away with everything said still in it.
+ *
  * `onBusy` is how the thread outside finds out there is something to untangle.
  */
-export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
+export default function Chat({ onBusy, onOpen }: { onBusy: (busy: boolean) => void; onOpen: (open: boolean) => void }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState("");
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [hearing, setHearing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const going = useRef<AbortController | null>(null);
@@ -68,6 +74,20 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" });
   }, [lines, busy]);
+
+  useEffect(() => onOpen(open), [open, onOpen]);
+
+  /* A click and not a press, or a thumb scrolling the page would shut it. The
+     email window hangs outside this and is still part of the conversation. */
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      const at = e.target as Element;
+      if (at.isConnected && !root.current?.contains(at) && !at.closest("[role=dialog]")) setOpen(false);
+    };
+    document.addEventListener("click", away);
+    return () => document.removeEventListener("click", away);
+  }, [open]);
 
   const ask = useCallback(
     async (raw: string) => {
@@ -157,6 +177,7 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
       field.current?.focus({ preventScroll: true });
     };
     setHearing(true);
+    setOpen(true);
     l.start();
   };
 
@@ -166,64 +187,83 @@ export default function Chat({ onBusy }: { onBusy: (busy: boolean) => void }) {
     window.setTimeout(() => setCopied(false), 1800);
   };
 
+  /* One button at a time: the microphone until there is something to send. */
+  const listens = canHear && (hearing || !draft.trim());
+
   return (
-    <section className={styles.chat} aria-label="Ask me anything">
-      <div ref={log} className={styles.log} data-lenis-prevent={lines.length > 1 ? "" : undefined} aria-live="polite" aria-busy={busy}>
-        <Said>Still scrolling huh, is there anything that I can help with?</Said>
-        {lines.map((line, i) =>
-          line.by === "you" ? (
-            <p key={i} className={styles.yours}>{line.text}</p>
-          ) : (
-            <Said key={i}>
-              {line.text}
-              {line.mail && (
-                <span className={styles.mailRow}>
-                  <MailButton />
-                  <button type="button" onClick={copy}>{copied ? "Copied" : "Copy address"}</button>
-                </span>
-              )}
-            </Said>
-          ),
-        )}
-        {busy && (
-          <Said>
-            <span className={styles.srOnly}>Thinking</span>
-            <Untangling />
-          </Said>
-        )}
-      </div>
-
-      {lines.length === 0 && (
-        <div className={styles.openers}>
-          {OPENERS.map((q) => (
-            <button key={q} type="button" onClick={() => void ask(q)}>{q}</button>
-          ))}
-        </div>
-      )}
-
+    <section
+      ref={root}
+      className={styles.chat}
+      data-open={open || undefined}
+      aria-label="Ask me anything"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
       <form className={styles.composer} onSubmit={send}>
         <input
           ref={field}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setOpen(true);
+          }}
           maxLength={MAX_QUESTION}
           placeholder={hearing ? "Listening…" : "Ask me anything…"}
           aria-label="Ask me anything"
           autoComplete="off"
           enterKeyHint="send"
         />
-        {canHear && (
+        {listens ? (
           <button type="button" className={styles.mic} data-on={hearing || undefined} onClick={hear} aria-label={hearing ? "Stop listening" : "Ask out loud"}>
             <span className="inkIcon" style={{ ["--icon" as string]: "url(/icons/mic.svg)" }} />
           </button>
+        ) : (
+          <button type="submit" className={styles.send} disabled={!draft.trim() || busy} aria-label="Send">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.500 4V6.500C2.500 8.200 3.600 9 5.200 9H13M9.800 5.600 13.200 9 9.800 12.400" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         )}
-        <button type="submit" className={styles.send} disabled={!draft.trim() || busy} aria-label="Send">
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.500 4V6.500C2.500 8.200 3.600 9 5.200 9H13M9.800 5.600 13.200 9 9.800 12.400" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
       </form>
-      <p className={styles.small}>AI answers, only from what’s on this site.</p>
+
+      <div className={styles.talk} inert={!open}>
+        <div ref={log} className={styles.log} data-lenis-prevent={open && lines.length > 1 ? "" : undefined} aria-live="polite" aria-busy={busy}>
+          <Said>Still scrolling huh, is there anything that I can help with?</Said>
+          {lines.map((line, i) =>
+            line.by === "you" ? (
+              <p key={i} className={styles.yours}>{line.text}</p>
+            ) : (
+              <Said key={i}>
+                {line.text}
+                {line.mail && (
+                  <span className={styles.mailRow}>
+                    <MailButton />
+                    <button type="button" onClick={copy}>{copied ? "Copied" : "Copy address"}</button>
+                  </span>
+                )}
+              </Said>
+            ),
+          )}
+          {busy && (
+            <Said>
+              <span className={styles.srOnly}>Thinking</span>
+              <Untangling />
+            </Said>
+          )}
+        </div>
+
+        {lines.length === 0 && (
+          <div className={styles.openers}>
+            {OPENERS.map((q) => (
+              <button key={q} type="button" onClick={() => void ask(q)}>{q}</button>
+            ))}
+          </div>
+        )}
+        <p className={styles.small}>AI answers, only from what’s on this site.</p>
+      </div>
     </section>
   );
 }

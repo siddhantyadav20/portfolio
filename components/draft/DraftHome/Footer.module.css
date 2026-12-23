@@ -1,10 +1,10 @@
-/* His layout, his words, a chat that answers, and one thread between them. */
+/* A question, a thread, and somewhere to put it. Then the ways out. */
 
 .footer {
-  --card: rgb(var(--ink) / 0.045);
+  --card: #e9e9e8;
   --bubble: #ffffff;
 
-  padding: calc(120 * var(--u)) calc(48 * var(--u)) calc(32 * var(--u));
+  padding: calc(152 * var(--u)) calc(48 * var(--u)) calc(32 * var(--u));
 }
 
 :global(html[data-theme="dark"]) .footer {
@@ -12,21 +12,9 @@
   --bubble: #1d1d1d;
 }
 
-/* The question, the thread and the thanks down one side; the chat is all of
-   the other. */
-.columns {
-  display: grid;
-  grid-template:
-    "question chat" auto
-    "thread chat" 1fr
-    "thanks chat" auto / 1fr calc(520 * var(--u));
-  column-gap: calc(64 * var(--u));
-}
-
 /* --- The question -------------------------------------------------------- */
 
 .question {
-  grid-area: question;
   color: var(--ink-2);
   font-size: calc(22 * var(--u));
   line-height: calc(34 * var(--u));
@@ -41,70 +29,20 @@
   text-wrap: balance;
 }
 
-/* The buttons are the homepage's own, and take their ink from here. Dark glass
-   there sits on a near-black page; this one is greyer, so the plate goes up by
-   as much or it reads as a hole. */
-.reach {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--u));
-  margin-top: calc(24 * var(--u));
-  color: rgb(var(--ink));
-}
-
-:global(html[data-theme="dark"]) .reach {
-  --liquid-fill: 50 50 52;
-}
-
-.disc {
-  display: grid;
-  place-items: center;
-  width: calc(48 * var(--u));
-  height: calc(48 * var(--u));
-  border-radius: 50%;
-}
-
-.disc > span {
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
-}
-
-.disc:hover {
-  --liquid-body: var(--liquid-body-hi);
-  --liquid-shade: var(--liquid-shade-hi);
-  --liquid-gloss: var(--liquid-gloss-hi);
-  --liquid-spec: var(--liquid-spec-hi);
-
-  transform: scale(1.015);
-  box-shadow: var(--liquid-cast-hi);
-}
-
-.open {
-  display: flex;
-  align-items: center;
-  gap: calc(8 * var(--u));
-  margin-left: calc(8 * var(--u));
-  color: var(--ink-2);
-  font-size: calc(15 * var(--u));
-}
-
-.open i {
-  width: calc(8 * var(--u));
-  height: calc(8 * var(--u));
-  border-radius: 50%;
-  background-color: #3fa66a;
-}
-
 /* --- The thread ---------------------------------------------------------- */
 
-/* From the edge of the page to the edge of the chat. */
+/* From the edge of the page into the field, at the height of its middle. */
+.line {
+  display: grid;
+  grid-template-columns: 1fr calc(520 * var(--u));
+  align-items: center;
+  margin: calc(20 * var(--u)) 0 calc(20 * var(--u)) calc(-48 * var(--u));
+}
+
 .thread {
-  grid-area: thread;
-  width: calc(100% + 112 * var(--u));
+  width: 100%;
   max-width: none;
-  height: 100%;
-  min-height: calc(190 * var(--u));
-  margin-left: calc(-48 * var(--u));
+  height: calc(220 * var(--u));
   overflow: visible;
   pointer-events: none;
 }
@@ -118,69 +56,53 @@
   stroke-linejoin: round;
 }
 
-/* --- The thanks ---------------------------------------------------------- */
-
-.thanks {
-  grid-area: thanks;
-  color: var(--ink-2);
-  font-size: calc(17 * var(--u));
-  line-height: calc(26 * var(--u));
-}
-
-.thanks h3 {
-  margin-bottom: calc(10 * var(--u));
-  color: rgb(var(--ink));
-  font-family: var(--font-display);
-  font-size: calc(28 * var(--u));
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.thanks p + p {
-  margin-top: calc(4 * var(--u));
-}
-
-.thanks a {
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  transition: text-underline-offset var(--dur-quick) ease;
-}
-
-.thanks a:hover {
-  text-underline-offset: 0.3em;
-}
-
-.craft {
-  color: #a8590f;
-}
-
-.aboutLink {
-  color: #23753f;
-}
-
-:global(html[data-theme="dark"]) .craft {
-  color: #e8a33d;
-}
-
-:global(html[data-theme="dark"]) .aboutLink {
-  color: #5cc46f;
-}
-
 /* --- Chat ---------------------------------------------------------------- */
 
 .chat {
-  grid-area: chat;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: calc(500 * var(--u));
-  padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u));
-  border-radius: calc(44 * var(--u));
-  background-color: var(--card);
   font-size: calc(16 * var(--u));
   line-height: calc(24 * var(--u));
+}
+
+/* The conversation opens out of the field, which stays exactly where it is:
+   this is behind it, and as much bigger as the padding. */
+.talk {
+  --rim: calc(16 * var(--u));
+  --below: calc(38 * var(--u));
+
+  position: absolute;
+  right: calc(-1 * var(--rim));
+  bottom: calc(-1 * var(--below));
+  left: calc(-1 * var(--rim));
+  display: flex;
+  flex-direction: column;
+  height: calc(440 * var(--u));
+  padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(78 * var(--u) + var(--below));
+  border-radius: calc(44 * var(--u));
+  background-color: var(--card);
+  visibility: hidden;
+  clip-path: inset(calc(100% - 64 * var(--u) - var(--below)) var(--rim) var(--below) round calc(32 * var(--u)));
+  transition:
+    clip-path 260ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s 260ms;
+}
+
+.chat[data-open] .talk {
+  visibility: visible;
+  clip-path: inset(0 0 0 round calc(44 * var(--u)));
+  transition:
+    clip-path 460ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    visibility 0s;
+}
+
+.talk > * {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.chat[data-open] .talk > * {
+  opacity: 1;
+  transition: opacity 260ms ease 120ms;
 }
 
 .log {
@@ -189,7 +111,6 @@
   flex-direction: column;
   gap: calc(12 * var(--u));
   min-height: 0;
-  margin-bottom: calc(14 * var(--u));
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -270,7 +191,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: calc(8 * var(--u));
-  margin-bottom: calc(14 * var(--u));
+  margin-top: calc(14 * var(--u));
 }
 
 .openers button {
@@ -290,12 +211,14 @@
 }
 
 .composer {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: calc(6 * var(--u));
-  height: calc(56 * var(--u));
-  padding: 0 calc(8 * var(--u)) 0 calc(20 * var(--u));
-  border-radius: calc(28 * var(--u));
+  height: calc(64 * var(--u));
+  padding: 0 calc(10 * var(--u)) 0 calc(24 * var(--u));
+  border-radius: calc(32 * var(--u));
   background-color: var(--bubble);
   box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.14);
   transition: box-shadow var(--dur-quick) ease;
@@ -314,7 +237,7 @@
   outline: none;
   background: none;
   color: inherit;
-  font-size: max(16px, calc(16 * var(--u)));
+  font-size: max(16px, calc(18 * var(--u)));
 }
 
 .composer input::placeholder {
@@ -327,8 +250,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: calc(40 * var(--u));
-  height: calc(40 * var(--u));
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
   border-radius: 50%;
 }
 
@@ -360,7 +283,10 @@
 }
 
 .small {
-  margin-top: calc(10 * var(--u));
+  position: absolute;
+  right: 0;
+  bottom: calc(12 * var(--u));
+  left: 0;
   color: var(--ink-3);
   font-size: calc(12 * var(--u));
   line-height: calc(16 * var(--u));
@@ -375,36 +301,64 @@
   clip-path: inset(50%);
 }
 
-/* --- Last line ----------------------------------------------------------- */
+/* --- The ways out -------------------------------------------------------- */
 
 .base {
   display: flex;
-  gap: calc(28 * var(--u));
-  margin-top: calc(48 * var(--u));
+  align-items: center;
+  justify-content: space-between;
   color: var(--ink-3);
   font-size: calc(14 * var(--u));
 }
 
-.base button {
-  margin-left: auto;
+.base p span:first-child {
+  margin-right: calc(16 * var(--u));
   color: var(--ink-2);
 }
 
-.base button:hover {
+/* The buttons are the homepage's own, and take their ink from here. Dark glass
+   there sits on a near-black page; this one is greyer, so the plate goes up by
+   as much or it reads as a hole. */
+.reach {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
   color: rgb(var(--ink));
+}
+
+:global(html[data-theme="dark"]) .reach {
+  --liquid-fill: 50 50 52;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: 50%;
+}
+
+.disc > span {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+.disc:hover {
+  --liquid-body: var(--liquid-body-hi);
+  --liquid-shade: var(--liquid-shade-hi);
+  --liquid-gloss: var(--liquid-gloss-hi);
+  --liquid-spec: var(--liquid-spec-hi);
+
+  transform: scale(1.015);
+  box-shadow: var(--liquid-cast-hi);
 }
 
 @media (max-width: 700px) {
   .footer {
-    padding: calc(96 * var(--u)) calc(12 * var(--u)) calc(28 * var(--u));
-  }
-
-  .columns {
-    display: block;
+    padding: calc(96 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
   }
 
   .question {
-    padding: 0 calc(8 * var(--u));
     font-size: calc(18 * var(--u));
     line-height: calc(27 * var(--u));
   }
@@ -415,30 +369,25 @@
     line-height: 1.08;
   }
 
-  .reach {
-    flex-wrap: wrap;
-  }
-
-  .open {
-    width: 100%;
-    margin-left: 0;
+  .line {
+    display: block;
+    margin: calc(12 * var(--u)) 0 calc(48 * var(--u));
   }
 
   .thread {
-    width: calc(100% + 24 * var(--u));
+    width: calc(100% + 40 * var(--u));
     height: calc(150 * var(--u));
-    min-height: 0;
-    margin: calc(16 * var(--u)) calc(-12 * var(--u));
+    margin: 0 calc(-20 * var(--u)) calc(4 * var(--u));
+    transition: opacity var(--dur-quick) ease;
   }
 
-  .thanks {
-    padding: calc(36 * var(--u)) calc(8 * var(--u)) 0;
+  /* The conversation opens over it here, and leaves two loose ends showing. */
+  .line[data-talking] .thread {
+    opacity: 0;
   }
 
-  .chat {
-    height: calc(500 * var(--u));
-    padding: calc(16 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u));
-    border-radius: calc(36 * var(--u));
+  .talk {
+    --rim: calc(12 * var(--u));
   }
 
   .bubble,
@@ -447,9 +396,14 @@
   }
 
   .base {
-    flex-wrap: wrap;
-    gap: calc(4 * var(--u)) calc(16 * var(--u));
-    margin-top: calc(32 * var(--u));
-    padding: 0 calc(8 * var(--u));
+    display: block;
+  }
+
+  .base p {
+    margin-top: calc(28 * var(--u));
+  }
+
+  .base p span {
+    display: block;
   }
 }

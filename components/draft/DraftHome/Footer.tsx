@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { intro, linkedin } from "@/content/site";
 import CtaPill from "@/components/primitives/CtaPill";
@@ -11,10 +10,13 @@ import { H, thread, W } from "./thread";
 import styles from "./Footer.module.css";
 
 /**
- * A question, somebody to put it to, and thanks for coming.
+ * A question, and one line running to where it gets answered.
  *
- * The thread runs from the question to the chat, which is where it gets
- * answered. It arrives in a knot, comes undone as you scroll, and goes back
+ * That is all of it on purpose. The chat rests as a single field and opens over
+ * the space above it, and the menu is pinned on screen the whole time, so
+ * nothing in here says again what is already being said up there.
+ *
+ * The thread runs from the edge of the page into the chat. It arrives in a knot, comes undone as you scroll, and goes back
  * into one for as long as a question is being thought about.
  */
 export default function Footer() {
@@ -23,7 +25,7 @@ export default function Footer() {
   const busy = useRef(false);
   const wake = useRef(() => {});
   const mail = useMail();
-  const [time, setTime] = useState<string | null>(null);
+  const [talking, setTalking] = useState(false);
 
   useEffect(() => {
     const el = root.current;
@@ -100,60 +102,35 @@ export default function Footer() {
     wake.current();
   }, []);
 
-  useEffect(() => {
-    const clock = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-    const tick = () => setTime(clock.format(new Date()));
-    const first = window.setTimeout(tick, 0);
-    const every = window.setInterval(tick, 15_000);
-    return () => {
-      window.clearTimeout(first);
-      window.clearInterval(every);
-    };
-  }, []);
-
   return (
     <footer ref={root} className={styles.footer}>
-      <div className={styles.columns}>
-        <div className={styles.question}>
-          <h2>Got a knotty problem?</h2>
-          <p>I like pulling on those until they’re simple.</p>
-          <div className={styles.reach}>
-            <CtaPill {...mail.button} icon={<Ink name="chat" />}>{mail.label}</CtaPill>
-            {intro.resumeHref && (
-              <CtaPill as="a" href={intro.resumeHref} target="_blank" rel="noreferrer" icon={<Ink name="note" />}>
-                Résumé
-              </CtaPill>
-            )}
-            <a className={`liquid ${styles.disc}`} data-press="" href={linkedin.href} {...externalLinkProps(linkedin.href)} aria-label="LinkedIn">
-              <Ink name="linkedin" />
-            </a>
-            {intro.availability && <span className={styles.open}><i />{intro.availability}</span>}
-          </div>
-        </div>
+      <div className={styles.question}>
+        <h2>Got a knotty problem?</h2>
+        <p>I like pulling on those until they’re simple.</p>
+      </div>
 
+      <div className={styles.line} data-talking={talking || undefined}>
         <svg className={styles.thread} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           <path ref={path} d={thread(1)} vectorEffect="non-scaling-stroke" />
         </svg>
-
-        <Chat onBusy={onBusy} />
-
-        <div className={styles.thanks}>
-          <h3>Thanks for stopping by!</h3>
-          <p>
-            Visit <Link className={styles.craft} href="/canvas">Craft</Link> if you wanna see my live creations and little
-            experiments
-          </p>
-          <p>
-            Visit <Link className={styles.aboutLink} href="/">About</Link> if you wanna know more about me and my journey in
-            design
-          </p>
-        </div>
+        <Chat onBusy={onBusy} onOpen={setTalking} />
       </div>
 
       <div className={styles.base}>
-        <span>© 2026 - Coded by me and Claude</span>
-        <span>{time ? `${time} in India` : "India"}</span>
-        <button type="button" onClick={() => scrollTo({ top: 0, behavior: "smooth" })}>Back to top</button>
+        <div className={styles.reach}>
+          <CtaPill {...mail.button} icon={<Ink name="chat" />}>{mail.label}</CtaPill>
+          {intro.resumeHref && (
+            <CtaPill as="a" href={intro.resumeHref} target="_blank" rel="noreferrer" icon={<Ink name="note" />}>
+              Résumé
+            </CtaPill>
+          )}
+          <a className={`liquid ${styles.disc}`} data-press="" href={linkedin.href} {...externalLinkProps(linkedin.href)} aria-label="LinkedIn">
+            <Ink name="linkedin" />
+          </a>
+        </div>
+        <p>
+          <span>Thanks for stopping by!</span> <span>© 2026 - Coded by me and Claude</span>
+        </p>
       </div>
     </footer>
   );
