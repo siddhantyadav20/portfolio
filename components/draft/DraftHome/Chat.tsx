@@ -15,8 +15,9 @@ type Line = { by: "him" | "you"; text: string; mail?: boolean };
 const KNOTTY = "I have a knotty problem";
 const OPENERS = [KNOTTY, "What are you best at?", "What did you do at WIN?"];
 
-/** How long a question may go without a word back before he owns up. */
-const PATIENCE = 12_000;
+/** How long a question may go without a word back before he owns up. Longer than
+ *  the service gives both of its tries, so this is only for a dead connection. */
+const PATIENCE = 20_000;
 
 const SAID = {
   slow: "I’m taking too long over that one. Send it to me by email and you’ll get a proper answer.",

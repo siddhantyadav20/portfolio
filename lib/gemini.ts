@@ -22,7 +22,41 @@ import "server-only";
    that without changing a line here.
    =========================================================================== */
 
-export const GEMINI_MODEL = "gemini-3.8-flash";
+export type GeminiModel = {
+  id: string;
+  thinking: "minimal" | "low";
+  /** How long it may go without a word, before the first and between any two. */
+  patience: number;
+};
+
+/**
+ * WHO ANSWERS, AND WHO ANSWERS WHEN THEY DO NOT.
+ *
+ * It was `gemini-3.8-flash` alone, retried once, with no limit on either wait.
+ * In December 2026 that model began accepting questions and then saying
+ * nothing, so every one sat until the page gave up. Two things follow. A
+ * silence is a failure, with a clock on it. And the second try goes to a
+ * different model, because one that is overloaded or out of its own per-model
+ * quota will be so again a moment later.
+ *
+ * Helium first: free tier too, and the one with `minimal` thinking, which is
+ * what a ninety-word answer read out of the prompt needs. 3.8 Flash refuses
+ * that setting, so it keeps `low`.
+ */
+export const GEMINI_MODELS: readonly GeminiModel[] = [
+  { id: "gemini-helium", thinking: "minimal", patience: 7_000 },
+  { id: "gemini-3.8-flash", thinking: "low", patience: 9_000 },
+];
+
+/** A failure, by the name or status Google gives it, or one of ours. */
+export class GeminiError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse";
 
@@ -68,76 +102,97 @@ export function pieceOf(event: Event): GeminiPiece | null {
     case "interaction.completed":
       return { done: true };
     case "error":
-      throw new Error(`Gemini error event: ${event.error?.code ?? ""} ${event.error?.message ?? ""}`.trim());
+      throw new GeminiError(
+        String(event.error?.code ?? "error"),
+        `Gemini error event: ${event.error?.code ?? ""} ${event.error?.message ?? ""}`.trim(),
+      );
     default:
       return null;
   }
 }
 
-/** The answer, a piece at a time. Throws on anything but a 200. */
+/**
+ * The answer, a piece at a time. Throws a `GeminiError` on anything but a
+ * whole answer: a status that is not 200, a silence longer than the model's
+ * patience, or a stream that stops before Google says it is finished.
+ */
 export async function* streamGemini(
+  model: GeminiModel,
   system: string,
   question: string,
   signal: AbortSignal,
 ): AsyncGenerator<Exclude<GeminiPiece, { done: true }>> {
-  const res = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
-    },
-    body: JSON.stringify({
-      model: GEMINI_MODEL,
-      system_instruction: system,
-      input: `<question>${question}</question>`,
-      stream: true,
-      generation_config: {
-        // Low: a short, grounded answer, where the wait is the experience.
-        thinking_level: "low",
-        // Thought tokens count toward this, hence the headroom over ninety
-        // words.
-        max_output_tokens: 4096,
+  const silence = new AbortController();
+  const giveUp = () =>
+    silence.abort(new GeminiError("silent", `${model.id} said nothing for ${model.patience}ms`));
+  let clock = setTimeout(giveUp, model.patience);
+
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
       },
-    }),
-    signal,
-  });
+      body: JSON.stringify({
+        model: model.id,
+        system_instruction: system,
+        input: `<question>${question}</question>`,
+        stream: true,
+        // Nothing here is ever continued, so Google need not keep it.
+        store: false,
+        generation_config: {
+          thinking_level: model.thinking,
+          // Thought tokens count toward this, hence the headroom over ninety
+          // words.
+          max_output_tokens: 4096,
+        },
+      }),
+      signal: AbortSignal.any([signal, silence.signal]),
+    });
 
-  if (!res.ok || !res.body) {
-    // 429 is the free tier's quota, which is worth being able to tell apart
-    // in the logs from a bad key.
-    throw new Error(`Gemini ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
-  }
-
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let wrote = false;
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const { events, rest } = readSse(buffer);
-    buffer = rest;
-    for (const data of events) {
-      let event: Event;
-      try {
-        event = JSON.parse(data) as Event;
-      } catch {
-        continue;
-      }
-      const piece = pieceOf(event);
-      if (!piece) continue;
-      if ("done" in piece) {
-        /* Finished without a word of answer: Gemini declined without saying
-           so. The visitor gets the polite line, not an empty panel. */
-        if (!wrote) yield { declined: true };
-        return;
-      }
-      if ("text" in piece) wrote = true;
-      yield piece;
+    if (!res.ok || !res.body) {
+      // 429 is the free tier's quota, which is worth being able to tell apart
+      // in the logs from a bad key.
+      const said = (await res.text().catch(() => "")).slice(0, 300);
+      throw new GeminiError(String(res.status), `${model.id} ${res.status}: ${said}`);
     }
-  }
 
-  if (!wrote) yield { declined: true };
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let wrote = false;
+
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const { events, rest } = readSse(buffer);
+      buffer = rest;
+      for (const data of events) {
+        let event: Event;
+        try {
+          event = JSON.parse(data) as Event;
+        } catch {
+          continue;
+        }
+        const piece = pieceOf(event);
+        if (!piece) continue;
+        if ("done" in piece) {
+          /* Finished without a word of answer: Gemini declined without saying
+             so. The visitor gets the polite line, not an empty panel. */
+          if (!wrote) yield { declined: true };
+          return;
+        }
+        // Only words count. It can open a stream and then think for ever.
+        clearTimeout(clock);
+        clock = setTimeout(giveUp, model.patience);
+        wrote = true;
+        yield piece;
+      }
+    }
+    throw new GeminiError("cut_short", `${model.id} stopped before it had finished`);
+  } finally {
+    clearTimeout(clock);
+  }
 }
