@@ -14,16 +14,20 @@ import styles from "./Stage.module.css";
  */
 export default function Film({
   study,
-  live,
+  up,
+  live: near,
   onFrame,
 }: {
   study: Case;
-  /** On screen, and not taken apart for its numbers. */
+  /** The one showing, and not taken apart for its numbers. */
+  up: boolean;
+  /** Enough of the card is on screen for it to be worth moving. */
   live: boolean;
   /** Every time the film presents a frame. Must be stable. */
   onFrame: (film: HTMLVideoElement) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
+  const live = up && near;
 
   useEffect(() => {
     const film = video.current;
@@ -94,7 +98,7 @@ export default function Film({
       unoptimized
       loading="lazy"
       className={styles.film}
-      data-drift={live || undefined}
+      data-drift={up ? (near ? "on" : "held") : undefined}
     />
   );
 }

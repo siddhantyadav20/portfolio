@@ -30,10 +30,25 @@
   color: #ffffff;
 }
 
+/* The browser rounds a moving picture itself when the corner is a plain circle.
+   A squircle has to be cut out with a mask, frame by frame, and that mask gets
+   dropped: the card came back square after a scroll to the bottom. So where
+   there are squircles the card is a rectangle, and what rounds it is the page's
+   own colour, painted over the four corners from outside the shape. */
 @supports (corner-shape: squircle) {
   .card {
+    border-radius: 0;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
     border-radius: calc(89 * var(--u)) calc(44 * var(--u)) calc(89 * var(--u)) calc(89 * var(--u));
     corner-shape: squircle;
+    box-shadow: 0 0 0 calc(60 * var(--u)) var(--ground);
+    pointer-events: none;
   }
 }
 
@@ -66,6 +81,11 @@
 
 .film[data-drift] {
   animation: drift 16s ease-in-out infinite alternate;
+}
+
+/* Where it was, so that nobody sees it stop. */
+.film[data-drift="held"] {
+  animation-play-state: paused;
 }
 
 .scrim {
@@ -580,7 +600,10 @@
   .card {
     top: calc(12 * var(--u));
     border-radius: calc(38 * var(--u));
-    corner-shape: round;
+  }
+
+  .card::after {
+    content: none;
   }
 
   .scrim {

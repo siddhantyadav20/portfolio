@@ -205,7 +205,13 @@ export default function Stage() {
   useEffect(() => {
     const el = card.current;
     if (!el) return;
-    const eye = new IntersectionObserver(([e]) => setNear(e.isIntersecting));
+    /* Once it is mostly gone off the top, the header's glass is lying across
+       what is left of it, and a picture still moving under two panes of blur
+       makes them flicker. So it holds still there. */
+    const eye = new IntersectionObserver(
+      ([e]) => setNear(e.isIntersecting && (e.boundingClientRect.top > 0 || e.intersectionRatio > 0.34)),
+      { threshold: [0, 0.34, 0.35] },
+    );
     eye.observe(el);
     return () => eye.disconnect();
   }, []);
@@ -278,7 +284,8 @@ export default function Stage() {
           >
             <Film
               study={study}
-              live={near && !stats && (i === shown || i === from)}
+              up={!stats && (i === shown || i === from)}
+              live={near}
               onFrame={copyFrame}
             />
           </div>
