@@ -42,18 +42,24 @@ layout(location=0) in vec4 aPos;
 layout(location=1) in vec4 aNor;
 layout(location=2) in vec4 aCol;
 layout(location=3) in uvec4 aBone;
-void place(out vec3 p, out vec3 n) {
+vec3 open(vec2 b) {
+  vec2 e = (b * 255.0 - 128.0) / 127.0;
+  vec3 m = vec3(e, 1.0 - abs(e.x) - abs(e.y));
+  float t = max(-m.z, 0.0);
+  m.x += m.x >= 0.0 ? -t : t; m.y += m.y >= 0.0 ? -t : t;
+  return m;
+}
+void place(out vec3 p, out vec3 n, out vec3 way) {
   int a = int(aBone.x) * 3; int b = int(aBone.y) * 3; float w = aCol.a;
   vec4 r0 = mix(uBones[a], uBones[b], w);
   vec4 r1 = mix(uBones[a+1], uBones[b+1], w);
   vec4 r2 = mix(uBones[a+2], uBones[b+2], w);
   vec4 q = vec4(aPos.xyz * 0.01, 1.0);
   p = vec3(dot(r0, q), dot(r1, q), dot(r2, q));
-  vec2 e = (aNor.xy * 255.0 - 128.0) / 127.0;
-  vec3 m = vec3(e, 1.0 - abs(e.x) - abs(e.y));
-  float t = max(-m.z, 0.0);
-  m.x += m.x >= 0.0 ? -t : t; m.y += m.y >= 0.0 ? -t : t;
+  vec3 m = open(aNor.xy);
   n = normalize(vec3(dot(r0.xyz, m), dot(r1.xyz, m), dot(r2.xyz, m)));
+  m = open(aCol.xy);
+  way = vec3(dot(r0.xyz, m), dot(r1.xyz, m), dot(r2.xyz, m));
 }`;
 
 const SUN = [-0.46, 0.68, 0.72].map((v, _, a) => v / Math.hypot(...a)) as [number, number, number];
@@ -62,9 +68,9 @@ const VERT = `#version 300 es
 precision highp float;
 ${POSE}
 uniform vec4 uView; uniform vec3 uEye; uniform mat4 uSun;
-out vec3 vP; out vec3 vN; out vec3 vC; out vec4 vS; out float vAO; flat out int vM;
+out vec3 vP; out vec3 vN; out vec3 vT; out vec3 vC; out vec4 vS; out float vAO; flat out int vM;
 void main() {
-  place(vP, vN);
+  place(vP, vN, vT);
   float w = (${FAR}.0 - vP.z) / ${FAR}.0;
   vec2 q = vP.xy - uEye.xy + uEye.xy * w;
   gl_Position = vec4(q * uView.xy + uView.zw * w, -vP.z / 500.0 * w, w);
@@ -75,7 +81,7 @@ void main() {
 const FRAG = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
-in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vS; in float vAO; flat in int vM;
+in vec3 vP; in vec3 vN; in vec3 vT; in vec3 vC; in vec4 vS; in float vAO; flat in int vM;
 uniform vec3 uEye; uniform vec3 uSunAt; uniform float uEdge; uniform float uDark; uniform vec3 uMouth;
 uniform sampler2DShadow uShade;
 out vec4 color;
@@ -108,39 +114,54 @@ void main() {
   float nv = max(dot(n, v), 0.0);
   vec3 r = reflect(-v, n);
   if (vM == 7) {
-    // Glass: almost nothing, and then the window in it.
+    // Glass: almost nothing, and then the window in it, and the blue it throws back.
     vec2 q = (vC.rg - 0.502) * 255.0 / 6.0;
-    float band = smoothstep(1.2, 0.0, abs(q.x * 0.8 - q.y - 11.0 + r.x * 26.0) - 2.6) + 0.55 * smoothstep(1.0, 0.0, abs(q.x * 0.8 - q.y - 4.6 + r.x * 26.0) - 0.7);
-    float a = 0.05 + 0.26 * band + 0.3 * pow(1.0 - nv, 3.0);
-    color = vec4(vec3(0.72, 0.87, 1.0) * a, a * 0.75);
+    float at = q.x * 0.85 - q.y + r.x * 24.0;
+    float band = smoothstep(1.3, 0.0, abs(at - 12.5) - 2.2) + 0.5 * smoothstep(1.0, 0.0, abs(at - 6.8) - 0.6);
+    float blue = smoothstep(9.0, 0.0, length((q - vec2(-7.0 + r.x * 10.0, -6.5)) * vec2(0.8, 1.5))) + smoothstep(8.0, 0.0, length((q - vec2(9.0 + r.x * 10.0, 7.0)) * vec2(0.8, 1.4)));
+    float a = 0.04 + 0.2 * band + 0.3 * pow(1.0 - nv, 3.0);
+    vec3 c = vec3(0.74, 0.87, 1.0) * a + vec3(0.24, 0.36, 1.0) * blue * 0.26;
+    color = vec4(c, max(a * 0.75, blue * 0.2));
     return;
   }
   vec3 base = lin(vC);
   float alpha = 1.0;
   int m = vM;
   float ao = vAO;
+  float across = (vC.b - 0.502) * 28.0;
+  float strand = 0.0;
+  if (m == 1) {
+    strand = sin(across * 2.1) * 0.5 + sin(across * 3.9 + 1.7) * 0.3 + sin(across * 0.9 + 0.6) * 0.3;
+    base = lin(vec3(0.125, 0.105, 0.115)) * (1.0 + strand * 0.35);
+  }
   if (m == 8) {
-    vec2 q = vec2((vC.r - 0.5) * 38.0, vC.g * 30.0 - 14.0);
-    float open = uMouth.x; float w = 11.5 * uMouth.z;
+    vec2 q = vec2((vC.r - 0.5) * 44.0, vC.g * 30.0 - 15.0);
+    float open = uMouth.x; float w = 14.2 * uMouth.z;
     float x = clamp(q.x / w, -1.0, 1.0);
-    float bow = uMouth.y * (x * x * 4.2 - 1.6);
+    float ax = abs(x);
+    float bow = uMouth.y * (pow(ax, 2.3) * 4.7 - 0.9);
     float arch = sqrt(max(0.0, 1.0 - x * x));
-    float top = bow + open * 4.6 * arch;
+    float top = bow + open * 4.4 * arch;
     float low = bow - open * 11.5 * arch;
-    float side = (abs(q.x) - w) * 1.0;
+    float side = abs(q.x) - w;
     float d = max(max(q.y - top, low - q.y), side);
     float aa = fwidth(q.y) * 0.9 + 0.05;
-    float thick = mix(1.15, 0.9, open);
-    float corner = smoothstep(1.0, 0.75, abs(x));
-    float lip = 1.0 - smoothstep(thick - aa, thick + aa, d + (1.0 - corner) * 0.5);
-    float in_ = 1.0 - smoothstep(-aa, aa, d + 0.3);
-    in_ *= smoothstep(0.02, 0.12, open);
+    // The line where they meet, thicker in the corners.
+    float line = 1.0 - smoothstep(0.62 - aa, 0.62 + aa, d + smoothstep(0.86, 1.0, ax) * 0.25);
+    float in_ = (1.0 - smoothstep(-aa, aa, d + 0.3)) * smoothstep(0.02, 0.12, open);
+    // Lips: a dip in the middle of the top one, and the bottom one fuller.
+    float taper = pow(max(0.0, 1.0 - ax * ax), 0.6);
+    float up = taper * (2.5 - 0.7 * exp(-x * x * 40.0)) * mix(1.0, 0.8, open);
+    float dn = pow(max(0.0, 1.0 - ax * ax * 1.25), 0.6) * 3.9 * mix(1.0, 0.85, open);
+    float lips = max(smoothstep(up + 0.5, up - 0.5, q.y - top) * step(low, q.y), smoothstep(dn + 0.6, dn - 0.6, low - q.y) * step(q.y, top)) * smoothstep(0.4, -0.6, side);
+    lips *= 0.78;
+    float lip = max(line, lips);
     if (lip < 0.01) discard;
-    vec3 c = lin(vec3(0.33, 0.14, 0.11));
-    vec3 hole = lin(vec3(0.32, 0.07, 0.08));
+    vec3 c = mix(lin(vec3(0.70, 0.43, 0.36)), lin(vec3(0.27, 0.12, 0.10)), line);
+    vec3 hole = lin(vec3(0.30, 0.07, 0.08));
     float tongue = smoothstep(0.8, -0.8, length((q - vec2(0.0, low + 0.5)) / vec2(w * 0.62, open * 6.5 + 0.01)) * 4.0 - 4.0);
-    hole = mix(hole, lin(vec3(0.88, 0.42, 0.38)), tongue);
-    float teeth = smoothstep(aa, -aa, top - 0.6 - min(3.6, open * 7.0) - q.y);
+    hole = mix(hole, lin(vec3(0.84, 0.42, 0.38)), tongue);
+    float teeth = smoothstep(aa, -aa, top - 0.6 - min(3.8, open * 7.5) - q.y);
     hole = mix(hole, vec3(0.93, 0.9, 0.85), teeth);
     base = mix(c, hole, in_);
     alpha = lip; ao = 0.95; m = 0;
@@ -153,10 +174,10 @@ void main() {
   vec3 key = vec3(1.0, 0.95, 0.88) * 1.02;
   vec3 sky = mix(vec3(0.40, 0.33, 0.30), vec3(0.58, 0.66, 0.80), n.y * 0.5 + 0.5) * mix(0.72, 0.6, uDark);
   float fill = max(dot(n, normalize(vec3(0.75, 0.1, 0.6))), 0.0) * 0.16;
-  vec3 dim = mix(vec3(ao), pow(vec3(ao), vec3(0.62, 0.92, 1.0)), m == 0 ? 1.0 : 0.0);
+  vec3 dim = mix(vec3(ao), pow(vec3(ao), vec3(0.74, 0.94, 1.0)), m == 0 ? 1.0 : 0.0);
   vec3 c = base * (key * sun + (sky + fill) * dim);
   // Light comes through skin where it turns from it.
-  if (m == 0) c += base * vec3(0.55, 0.13, 0.06) * smoothstep(0.42, 0.0, abs(nl - 0.06)) * mix(0.35, 1.0, lit) * ao * 0.8;
+  if (m == 0) c += base * vec3(0.42, 0.11, 0.05) * smoothstep(0.42, 0.0, abs(nl - 0.06)) * mix(0.35, 1.0, lit) * ao * 0.8;
   float rough = m == 0 ? 0.62 : m == 1 ? 0.5 : m == 2 ? 1.0 : m == 3 ? 0.55 : m == 4 ? 0.22 : m == 5 ? 0.18 : 0.05;
   float f0 = m == 5 ? 0.55 : 0.04;
   float fres = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - rough * 0.8);
@@ -166,12 +187,12 @@ void main() {
   float spec = pow(nh, gloss) * (gloss + 8.0) / 60.0 * (m == 2 ? 0.0 : 1.0);
   if (m == 1) {
     // Combed: the shine runs across the strands and not along them.
-    float strand = sin(vP.x * 1.1 + vP.y * 0.35) * 0.4;
-    vec3 t = normalize(cross(n, vec3(0.85, 0.15, 0.35)));
-    float th = dot(t, h) + strand * 0.07;
-    float band = pow(max(1.0 - th * th, 0.0), 42.0);
-    c += vec3(0.16, 0.135, 0.14) * band * mix(0.25, 1.0, sun) * ao;
-    
+    vec3 t = normalize(vT - n * dot(vT, n));
+    float th = dot(normalize(t + n * (0.12 + strand * 0.10)), h);
+    float tk = dot(normalize(t + n * (-0.16 + strand * 0.14)), h);
+    float band = pow(max(1.0 - th * th, 0.0), 34.0);
+    float glow = pow(max(1.0 - tk * tk, 0.0), 12.0);
+    c += (vec3(0.125, 0.12, 0.132) * band + vec3(0.030, 0.025, 0.027) * glow) * mix(0.3, 1.0, sun) * smoothstep(-0.2, 0.5, nl) * ao;
   }
   if (m == 2) {
     // Cloth catches light at its edges, where the nap stands up.
@@ -179,8 +200,8 @@ void main() {
     float weave = sin((vP.x + vP.y) * 5.0) * sin((vP.x - vP.y) * 5.0);
     c *= 1.0 + weave * 0.03;
   }
-  c += key * spec * 0.16 * sun * (m == 0 ? 0.55 : 1.0) * (m == 6 ? 3.0 : 1.0);
-  c += room(r, rough) * fres * mix(ao, 1.0, 0.3) * (m == 2 ? 0.1 : m == 1 ? 0.2 : 1.0) * (m == 5 ? base * 1.6 + 0.1 : vec3(1.0));
+  c += key * spec * 0.16 * sun * (m == 0 ? 0.55 : m == 1 ? 0.0 : 1.0) * (m == 6 ? 3.0 : 1.0);
+  c += room(r, rough) * fres * mix(ao, 1.0, 0.3) * (m == 2 ? 0.1 : m == 1 ? 0.06 : 1.0) * (m == 5 ? base * 1.6 + 0.1 : vec3(1.0));
   // A light behind him, both sides, so he comes off the page.
   float edge = pow(1.0 - nv, 2.6) * smoothstep(-0.1, 0.6, n.y * 0.5 + abs(n.x) * 0.8);
   c += mix(vec3(0.5, 0.53, 0.6) * 0.32, vec3(0.95, 0.9, 0.86) * 0.85, uDark) * edge * ao * (base * 0.6 + 0.24);
@@ -196,7 +217,7 @@ const SHADE_VERT = `#version 300 es
 precision highp float;
 ${POSE}
 uniform mat4 uSun;
-void main() { vec3 p; vec3 n; place(p, n); gl_Position = uSun * vec4(p, 1.0); }`;
+void main() { vec3 p; vec3 n; vec3 t; place(p, n, t); gl_Position = uSun * vec4(p, 1.0); }`;
 const SHADE_FRAG = `#version 300 es
 precision mediump float;
 void main() {}`;

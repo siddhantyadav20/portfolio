@@ -105,8 +105,8 @@ const THIGH = Math.hypot(1, 35.3);
 const SHIN = Math.hypot(1, 34.7);
 const THIGH_0 = facing(sub(KNEE, HIP), [-1, 0, 0]);
 const SHIN_0 = facing(sub(ANKLE, KNEE), [-1, 0, 0]);
-const EYE: V3 = [17.5, 211.5, 28.45];
-const BROW: V3 = [18, 227, 36];
+const EYE: V3 = [18, 215.5, 25.87];
+const BROW: V3 = [18, 229, 34];
 /** Where something held is, from his wrist, in the hand's own terms. */
 export const GRIP: V3 = [19.5, -7.5, 0];
 
@@ -200,9 +200,9 @@ export function pose(b: Body, out: Float32Array, place?: { turn: M3; at: V3 }) {
     const eye = 26 + s * 3;
     const e = m(EYE);
     const [x, y] = b.look;
-    bone(eye, times(headTurn, euler(x * 0.5, y * 0.42, 0)), e, inHead(e));
+    bone(eye, times(headTurn, euler(x * 0.5 + (s ? -0.07 : 0.07), y * 0.42, 0)), e, inHead(e));
     // The lid goes where the eye does, a little.
-    const lid = -0.72 - b.wide * 0.35 + y * 0.2 + b.blink * (1.32 + b.wide * 0.35 - y * 0.2);
+    const lid = -0.44 - b.wide * 0.5 + y * 0.2 + b.blink * (0.94 + b.wide * 0.5 - y * 0.2);
     bone(eye + 1, times(headTurn, about([1, 0, 0], lid)), e, inHead(e));
     const w = m(BROW);
     bone(eye + 2, times(headTurn, about([0, 0, 1], (s ? 1 : -1) * b.brow[1] * 0.35)), w, inHead(add(w, [0, b.brow[0] * 5 - b.blink * 1.5, b.brow[0] * -0.8])));
