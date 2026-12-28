@@ -48,9 +48,18 @@ const listener = () =>
  * space that is there anyway, so the field never moves and neither does the
  * page. Leaving puts it away with everything said still in it.
  *
- * `onBusy` is how the thread outside finds out there is something to untangle.
+ * `onBusy` is how the line outside finds out there is something to untangle, and
+ * `onType` how whoever is standing on it finds out about every key.
  */
-export default function Chat({ onBusy, onOpen }: { onBusy: (busy: boolean) => void; onOpen: (open: boolean) => void }) {
+export default function Chat({
+  onBusy,
+  onOpen,
+  onType,
+}: {
+  onBusy: (busy: boolean) => void;
+  onOpen: (open: boolean) => void;
+  onType: () => void;
+}) {
   const [lines, setLines] = useState<Line[]>([]);
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
@@ -209,6 +218,7 @@ export default function Chat({ onBusy, onOpen }: { onBusy: (busy: boolean) => vo
           onChange={(e) => {
             setDraft(e.target.value);
             setOpen(true);
+            onType();
           }}
           maxLength={MAX_QUESTION}
           placeholder={hearing ? "Listening…" : "Ask me anything…"}

@@ -1,0 +1,298 @@
+/* The designer. Flat colour, one shade of each, and a single line around the
+   lot of him: dark on the light page, light on the dark one. */
+
+.inks {
+  --line: #211d1c;
+  --rim-w: 5;
+}
+
+:global(html[data-theme="dark"]) .inks {
+  --line: #f1e9dc;
+}
+
+/* --- Skin ---------------------------------------------------------------- */
+
+.skin {
+  fill: #dc9f70;
+}
+
+.skinLow {
+  fill: #c08153;
+}
+
+.neck {
+  fill: #b57648;
+}
+
+.arm,
+.armLow,
+.digit {
+  fill: none;
+  stroke: #dc9f70;
+  stroke-width: 12.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.armLow {
+  stroke: #c08153;
+  stroke-width: 15;
+}
+
+.digit {
+  stroke-width: var(--w);
+}
+
+.crease,
+.nose {
+  fill: none;
+  stroke: #a5673c;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.nose {
+  stroke-width: 2;
+}
+
+.blush {
+  stroke: #ee7f55;
+  stroke-width: 11;
+  stroke-linecap: round;
+  opacity: 0.24;
+}
+
+.stubble {
+  fill: #5a3a28;
+  opacity: 0.075;
+}
+
+/* --- Face ---------------------------------------------------------------- */
+
+.hair,
+.iris {
+  fill: #231e20;
+}
+
+.hairLit {
+  fill: #463d42;
+}
+
+.white,
+.tooth {
+  fill: #fffaf0;
+}
+
+.lid,
+.lip,
+.brow {
+  fill: none;
+  stroke: #231e20;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lip {
+  stroke-width: 2.6;
+}
+
+.brow {
+  stroke-width: 3.6;
+}
+
+.lens {
+  fill: #9cc8ff;
+  fill-opacity: 0.16;
+  stroke: #4c525c;
+  stroke-width: 2;
+}
+
+.frame {
+  fill: none;
+  stroke: #4c525c;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.glint {
+  fill: none;
+  stroke: #6cb2ff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.mouth {
+  fill: #6e241f;
+}
+
+.tongue {
+  fill: #e0705e;
+}
+
+/* --- Clothes ------------------------------------------------------------- */
+
+.cloth {
+  fill: #3d4350;
+}
+
+.clothLow {
+  fill: #323744;
+}
+
+.collar {
+  fill: #515867;
+}
+
+.sleeve,
+.sleeveLow {
+  fill: none;
+  stroke: #3d4350;
+  stroke-width: 20;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Also what parts his arm from his chest when one is over the other. */
+.sleeveLow {
+  stroke: #2b2f3a;
+  stroke-width: 23;
+}
+
+.cuff {
+  fill: #59616f;
+}
+
+.fold,
+.seam,
+.pocket {
+  fill: none;
+  stroke: #2b2f3a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button {
+  stroke: #aab0bb;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.denim,
+.denimLow {
+  fill: none;
+  stroke: #6b87ab;
+  stroke-width: 18.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.denimLow {
+  stroke: #536d90;
+  stroke-width: 22;
+}
+
+.denimFill {
+  fill: #536d90;
+}
+
+.shoe {
+  fill: #fbf4e6;
+}
+
+.sole {
+  fill: #d3c7b2;
+}
+
+.tab {
+  fill: #ff8a3d;
+}
+
+.lace {
+  stroke: #b3a68f;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* --- Pen ----------------------------------------------------------------- */
+
+.barrel {
+  fill: #ff8a3d;
+}
+
+.barrelLow {
+  fill: #de6c22;
+}
+
+.ferrule {
+  fill: #a9a294;
+}
+
+.nib {
+  fill: #fbf4e6;
+}
+
+.slit {
+  stroke: #231e20;
+  stroke-width: 1.8;
+}
+
+.hole {
+  fill: #231e20;
+}
+
+/* --- Fingers on an edge -------------------------------------------------- */
+
+.fingerEdge,
+.finger,
+.nail {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.finger {
+  stroke: #dc9f70;
+  stroke-width: 7.6;
+}
+
+.nail {
+  stroke: #f3c9a6;
+  stroke-width: 4;
+}
+
+/* --- The line around him ------------------------------------------------- */
+
+.rim :is(.skin, .hair, .cloth, .collar, .cuff, .denimFill, .neck, .shoe, .barrel, .ferrule, .nib) {
+  fill: var(--line);
+  stroke: var(--line);
+  stroke-width: calc(var(--rim-w) * 1px);
+  stroke-linejoin: round;
+}
+
+.rim .armLow {
+  stroke: var(--line);
+  stroke-width: calc((15 + var(--rim-w)) * 1px);
+}
+
+.rim .sleeveLow {
+  stroke: var(--line);
+  stroke-width: calc((23 + var(--rim-w)) * 1px);
+}
+
+.rim .denimLow {
+  stroke: var(--line);
+  stroke-width: calc((22 + var(--rim-w)) * 1px);
+}
+
+.rim .digit {
+  stroke: var(--line);
+  stroke-width: calc((var(--w) + var(--rim-w)) * 1px);
+}
+
+.rim :is(.arm, .sleeve, .denim, .skinLow, .clothLow, .barrelLow, .hairLit, .crease, .nose, .blush, .stubble, .white, .iris, .tooth, .lid, .lip, .brow, .lens, .frame, .glint, .mouth, .tongue, .fold, .seam, .pocket, .button, .sole, .tab, .lace, .slit, .hole) {
+  display: none;
+}

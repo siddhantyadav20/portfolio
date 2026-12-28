@@ -5,7 +5,7 @@ import { LOGO_BOX, LOGO_PARTS } from "@/content/logo";
 import { lockPage } from "@/lib/pageLock";
 import { arrive, BOOT, booting } from "./arrival";
 import { CASES } from "./cases";
-import Designer, { Fingers, Pen, puppet } from "./Designer";
+import Designer, { Fingers, inks, LoosePen, puppet } from "./Designer";
 import { REST, type Pose } from "./pose";
 import styles from "./Loader.module.css";
 
@@ -118,7 +118,7 @@ export default function Loader() {
     const logo = find<SVGSVGElement>("logo");
     const flying = find<SVGGElement>("flying");
     const pour = find<SVGRectElement>("pour");
-    const inks = every<SVGPathElement>("ink");
+    const strokes = every<SVGPathElement>("ink");
     const guides = every<SVGLineElement>("guide");
     const nodes = every<SVGGElement>("node").map((g) => ({
       part: Number(g.dataset.part),
@@ -148,7 +148,7 @@ export default function Loader() {
     const oy = (b.top - a.top) / unit - FEET[1];
 
     /* One span of the clock per path, with a hop between them. */
-    const lens = inks.map((p) => p.getTotalLength());
+    const lens = strokes.map((p) => p.getTotalLength());
     const paces = LOGO_PARTS.map((part, i) => pacing(lens[i], part.nodes));
     const cost = paces.reduce((n, p) => n + p.cost, 0);
     let t0 = HELLO;
@@ -166,7 +166,7 @@ export default function Loader() {
     const end = drop + GONE;
 
     const point = (i: number, f: number) => {
-      const q = inks[i].getPointAtLength(f * lens[i]);
+      const q = strokes[i].getPointAtLength(f * lens[i]);
       return [ox + q.x * s, oy + q.y * s] as const;
     };
     const start = point(0, 0);
@@ -192,6 +192,7 @@ export default function Loader() {
     let struck = false;
     let tip: readonly [number, number] = REST.tip;
     let reach = 0;
+    let away = 0;
     let look: readonly [number, number] = [0, 0];
 
     const bump = (deep: number, ms: number) =>
@@ -221,7 +222,7 @@ export default function Loader() {
       spans.forEach((span, i) => {
         const f = clamp((clock - span.from) / (span.to - span.from));
         const e = paces[i].at(f);
-        inks[i].style.strokeDasharray = `${e * lens[i]} 9999`;
+        strokes[i].style.strokeDasharray = `${e * lens[i]} 9999`;
         if (clock < span.from) return;
         inking = f < 1;
         goal = point(i, e);
@@ -245,7 +246,7 @@ export default function Loader() {
       });
       const wash = clamp((clock - drawn) / FILL);
       pour.setAttribute("x", `${mix(-250, 0, inOut(wash))}`);
-      for (const p of inks) p.style.opacity = `${1 - smooth(wash)}`;
+      for (const p of strokes) p.style.opacity = `${1 - smooth(wash)}`;
       guides.forEach((g, i) => {
         const on = inOut(clamp((clock - 120 - i * 70) / 620));
         const off = smooth(clamp((clock - drawn - 60 - i * 40) / 420));
@@ -280,8 +281,10 @@ export default function Loader() {
       }
       pose.tip = tip;
       reach = mix(reach, clamp((tip[0] - 110) / 155), near(150));
-      pose.lean = mix(-2, 13, reach) + breath * 0.5;
-      pose.hip = [reach * 26, reach * 5 + breath * 0.4];
+      // Too close to draw comfortably: he leans away from it.
+      away = mix(away, clamp((112 - tip[0]) / 45) * (1 - done) * step(clock, HELLO * 0.45, HELLO), near(150));
+      pose.lean = mix(-2, 13, reach) - away * 7 + breath * 0.5;
+      pose.hip = [reach * 26 - away * 13, reach * 5 + away * 2 + breath * 0.4];
       pose.step = smooth(clamp((reach - 0.35) / 0.4));
 
       // His eyes are on the point of the pen, and his face goes after them.
@@ -423,7 +426,7 @@ export default function Loader() {
   }, []);
 
   return (
-    <div ref={root} className={styles.loader} aria-hidden="true">
+    <div ref={root} className={`${styles.loader} ${inks}`} aria-hidden="true">
       <div className={styles.above} data-l="above" />
       <div className={styles.below} data-l="below" />
       <div className={styles.scene} data-l="scene">
@@ -439,7 +442,7 @@ export default function Loader() {
               <Designer />
             </g>
             <g data-l="flying" style={{ display: "none" }}>
-              <Pen />
+              <LoosePen />
             </g>
           </svg>
         </div>

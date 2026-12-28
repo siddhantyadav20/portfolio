@@ -1,47 +1,55 @@
 import type { ReactNode } from "react";
-import { HAIR, HEAD, NECK, SLEEVE, SLEEVE_2, TORSO } from "./art";
 import { COLLAR, figure, REST, type Pose } from "./pose";
-import styles from "./Loader.module.css";
+import styles from "./Designer.module.css";
 
 const F = figure(REST);
 type Moves = keyof typeof F.transform;
 type Shows = keyof typeof F.show;
+type Lines = keyof typeof F.d;
+
+/** What he is wrapped in. Goes on the <svg>, or anything around it. */
+export const inks = styles.inks;
 
 /**
  * The designer. Rendered in the resting pose, so he is already standing there
  * in the first frame; `puppet` moves him after.
  *
- * His face looks one way or another by sliding the features over the head they
- * sit on, glasses a little further than eyes: cut paper, not three dimensions.
+ * Drawn twice. The first time in one flat colour and a little fatter, which is
+ * the only outline he has: it goes round all of him and never between one part
+ * and the next, so he is a person and not a set of pieces.
  */
 export default function Designer() {
   return (
     <g>
-      <Taper name="leg2" tone="denim" />
-      <Moving by="shoe2"><Shoe /></Moving>
-      <Taper name="leg1" tone="denim" />
-      <Moving by="shoe1"><Shoe /></Moving>
+      <g className={styles.rim}><Parts /></g>
+      <Parts />
+    </g>
+  );
+}
 
-      <Taper name="fore2" tone="skin" />
-      <Moving by="open2" show="open2"><OpenHand /></Moving>
-      <Moving by="sleeve2"><Sleeve d={SLEEVE_2} /></Moving>
-
+function Parts() {
+  return (
+    <>
+      {/* Behind him, or the far end of it shows through his chest. */}
+      <Moving by="pen" show="pen"><Pen /></Moving>
+      <Leg n={2} />
+      <Leg n={1} />
       <Moving by="body">
-        <g transform={`translate(${COLLAR[0]} ${COLLAR[1]})`}>
-          <Shirt />
-          <path d={NECK} className={styles.shade} />
-          <path className={styles.collar} d="M-15 1C-17 6 -16 12 -13 17L-2 21C-7 14 -11 8 -12 0Z" />
-          <path className={styles.collar} d="M14 0C16 5 16 11 13 17L1 22C6 14 10 8 11 -1Z" />
-        </g>
+        <g transform={`translate(${COLLAR[0]} ${COLLAR[1]})`}><Shirt /></g>
         <Moving by="head"><Face /></Moving>
       </Moving>
-
-      <Moving by="pen" show="grip"><Pen /></Moving>
-      <Taper name="fore1" tone="skin" />
+      <Moving by="pole" show="pole"><g transform="translate(112 0)"><Pen length={224} /></g></Moving>
+      <Arm n={2} />
+      <Moving by="open2" show="open2"><OpenHand /></Moving>
+      <Moving by="easy2" show="easy2"><EasyHand /></Moving>
+      <Moving by="fist2" show="pole"><Fist /></Moving>
+      <Sleeve n={2} />
+      <Arm n={1} />
       <Moving by="open1" show="open1"><OpenHand /></Moving>
       <Moving by="grip" show="grip"><Grip /></Moving>
-      <Moving by="sleeve1"><Sleeve d={SLEEVE} /></Moving>
-    </g>
+      <Moving by="fist1" show="pole"><Fist /></Moving>
+      <Sleeve n={1} />
+    </>
   );
 }
 
@@ -57,115 +65,143 @@ function Mouth({ is, children }: { is: Shows; children: ReactNode }) {
   return <g data-v={is} display={F.show[is] ? undefined : "none"}>{children}</g>;
 }
 
-/** Something with an edge, and the side of it that is in shadow. */
-function Taper({ name, tone }: { name: "leg1" | "leg2" | "fore1" | "fore2"; tone: "denim" | "skin" }) {
+const Line = ({ name, className }: { name: Lines; className: string }) => (
+  <path data-p={name} d={F.d[name]} className={className} />
+);
+
+function Leg({ n }: { n: 1 | 2 }) {
   return (
     <>
-      <path data-p={name} d={F.d[name]} className={styles[tone]} />
-      <path data-p={`${name}s`} d={F.d[`${name}s`]} className={styles[`${tone}Shade`]} />
+      <Line name={`leg${n}`} className={styles.denimLow} />
+      <g transform="translate(-1.800 0)"><Line name={`leg${n}`} className={styles.denim} /></g>
+      <Moving by={`shoe${n}`}><Shoe /></Moving>
     </>
   );
 }
 
-/** His outline, with the folds drawn into it: where the light falls, then
-    where the cloth pulls. */
+function Arm({ n }: { n: 1 | 2 }) {
+  return (
+    <>
+      <Line name={`fore${n}`} className={styles.armLow} />
+      <g transform="translate(-1.200 -.8)"><Line name={`fore${n}`} className={styles.arm} /></g>
+    </>
+  );
+}
+
+function Sleeve({ n }: { n: 1 | 2 }) {
+  return (
+    <>
+      <Line name={`sleeve${n}`} className={styles.sleeveLow} />
+      <g transform="translate(-1 -1)"><Line name={`sleeve${n}`} className={styles.sleeve} /></g>
+      <Moving by={`cuff${n}`}>
+        <rect className={styles.cuff} x={3} y={-12} width={9.500} height={24} rx={3.200} />
+      </Moving>
+    </>
+  );
+}
+
+/** 0, 0 is between his shoulders; the hem is at 82. */
 function Shirt() {
   return (
     <>
-      <path d={TORSO} className={styles.cloth} />
-      <path className={styles.clothLit} d="M4 14 26 4C29 24 27 48 28 66 29 76 29 80 26 84 18 89 10 91 3 92Z" />
-      <path className={styles.clothLow} d="M-25 20C-20 30 -20 44 -24 58L-26 58C-25 46 -25 32 -25 20ZM28 60C20 60 12 66 6 76 14 72 22 70 29 70ZM26 34C20 36 14 42 9 52 16 47 22 44 26 43Z" />
-      <path className={styles.clothBright} d="M-20 70C-14 66 -8 65 -3 66 -8 69 -14 73 -20 76ZM-21 8C-17 14 -12 18 -5 20 -11 21 -18 18 -22 13ZM27 72C20 74 13 79 8 87 15 83 22 81 27 80Z" />
-      <path className={styles.stitch} d="M0 22V92M4 21V91.500M10 27H22V38L16 41 10 38Z" />
-      <path className={styles.button} d="M2 32V32M2 46V46M2 60V60M2 74V74" />
+      <path className={styles.denimFill} d="M-23 60H23V82C23 90 4 92 0 88 -4 92 -23 90 -23 82Z" />
+      <path className={styles.neck} d="M-10 -14H10V6C6 13 -6 13 -10 6Z" />
+      <path
+        className={styles.cloth}
+        d="M-12 -1C-20 2 -30 3 -34 11 -35 30 -31 54 -31 77 -31 81 -28 82 -24 82.500 -10 85 10 85 24 82.500 28 82 31 81 31 77 31 54 35 30 34 11 30 3 20 2 12 -1L1 16Z"
+      />
+      {/* The side away from the light, and two places the cloth pulls. */}
+      <path className={styles.clothLow} d="M34 11C35 30 31 54 31 77 31 81 28 82 24 82.500 18 83.500 12 84 6 84.300 17 78 22 62 22 42 22 30 24 18 27 6 30 7 33 8 34 11Z" />
+      <path className={styles.fold} d="M-26 40C-22 45 -17 47 -11 47M-27 70C-22 67 -17 66 -12 67" />
+      <path className={styles.seam} d="M1 17V84" />
+      <path className={styles.button} d="M-3.500 27V27M-3.500 42V42M-3.500 57V57M-3.500 72V72" />
+      <path className={styles.pocket} d="M9 27H21V37C21 39 16 41 15 41 14 41 9 39 9 37Z" />
+      {/* Open at the neck. */}
+      <path className={styles.skinLow} d="M-9 1 1 17 10 1C5 6 -4 6 -9 1Z" />
+      <path className={styles.collar} d="M-11 -6C-15 -3 -17 2 -16 8L-9 15 1 17C-5 11 -9 4 -11 -6Z" />
+      <path className={styles.collar} d="M11 -6C15 -3 17 2 16 8L10 15 1 17C6 11 9 4 11 -6Z" />
     </>
   );
 }
 
-function Sleeve({ d }: { d: string }) {
-  return (
-    <>
-      <path d={d} className={styles.cloth} />
-      <path className={styles.clothBright} d="M7 -7C15 -8 22 -6 28 -3 21 -3 13 -3 7 -4ZM22 5C28 3 33 4 36 6 31 7 26 8 22 8Z" />
-      <path className={styles.clothLow} d="M10 6C16 3 24 0 30 1 24 3 17 7 12 9Z" />
-      <path className={styles.stitch} d="M37 -7C39 -2 39 4 37 9" />
-    </>
-  );
-}
+const LENS = "M-13 -8.500C-12.500 -11 -11 -11.700 -8 -11.800 -3 -12 4 -12 8.500 -11.600 12 -11.300 13.500 -10 13.400 -6.500 13.200 -1 12.500 4 9.500 7.500 7 10.300 3 10.800 -1 10.700 -6 10.500 -9.500 9 -11.300 5 -13 1 -13.700 -4 -13 -8.500Z";
 
-const LENS_1 = "M310 560C309 548 318 536 340 531 365 526 396 526 418 533 436 539 443 550 442 566 441 588 430 611 409 624 388 634 356 634 338 621 320 607 311 582 310 560Z";
-const LENS_2 = "M488 550C489 535 502 525 524 520 548 514 580 512 603 517 620 522 627 535 626 552 625 577 616 600 596 611 575 621 541 622 521 611 499 598 487 574 488 550Z";
-
-/** Drawn over his photograph, in its pixels, then set on his neck. */
+/** 0, 0 is where his chin meets his collar. */
 function Face() {
   return (
-    <g transform="scale(0.192 0.174) rotate(4) translate(-478 -826)">
-      <path d={HEAD} className={styles.head} />
-      {/* The side away from the light, and under his chin. */}
-      <path
-        className={styles.shade}
-        d="M309 560C312 610 318 660 328 700 342 752 372 806 424 838 462 856 520 852 552 826 520 834 470 832 440 806 408 782 392 760 380 742 356 712 342 640 338 560Z"
-      />
-      <path className={styles.shade} d="M641 588C652 600 650 640 640 668 636 640 636 610 641 588ZM292 620C300 640 304 660 306 684 296 672 290 646 292 620Z" />
+    <g transform="translate(0 -5)">
+      <Moving by="ears">
+        <path className={styles.skin} d="M-37 -56C-47 -60 -49 -48 -45 -40 -43 -35 -38 -33 -35 -37ZM37 -56C47 -60 49 -48 45 -40 43 -35 38 -33 35 -37Z" />
+        <path className={styles.crease} d="M-43 -51C-40 -50 -39 -45 -41 -41M43 -51C40 -50 39 -45 41 -41" />
+      </Moving>
+      <path className={styles.skin} d="M-40 -66C-41 -44 -40 -29 -33 -16 -26 -4 -12 1 0 1 12 1 26 -4 33 -16 40 -29 41 -44 40 -66 39 -96 -39 -96 -40 -66Z" />
+      {/* One soft side, so that he is round. */}
+      <path className={styles.skinLow} d="M40 -66C41 -44 40 -29 33 -16 26 -4 12 1 0 1 -4 1 -9 .4 -13 -.9 9 -1 25 -11 31 -28 34 -40 35 -54 34 -70Z" />
       <Moving by="features">
-        <path
-          className={styles.shade}
-          d="M318 500H632C628 520 622 534 610 540 580 526 540 528 508 540 490 552 484 560 476 556 462 548 452 552 446 566 440 596 424 620 414 640 408 652 414 662 428 662 446 660 462 664 474 664 446 676 408 668 396 654 400 634 420 606 424 584 400 560 350 552 324 566Z"
-        />
-        <path className={styles.stubble} d="M392 672C420 656 524 654 552 668 584 700 578 780 536 822 500 840 452 840 418 816 376 780 366 706 392 672Z" />
-        {/* Nose, the creases a smile makes, and a day without shaving. */}
-        <path className={styles.ink2} d="M420 645C430 637 444 642 452 650M492 646C500 639 512 640 518 645" />
+        <path className={styles.blush} d="M-25 -30H-25.100M25 -30H25.100" />
+        {/* A day without shaving. */}
+<path className={styles.stubble} d="M-17 -27C-12 -33 -5 -32 0 -31 5 -32 12 -33 17 -27 21 -24 26 -25 30 -27 28 -16 20 -5 0 -4 -20 -5 -28 -16 -30 -27 -26 -25 -21 -24 -17 -27Z" />
+        <path className={styles.nose} d="M-4.500 -36.500C-6 -33 -2.500 -31 0 -32.500 2.500 -31 6 -33 4.500 -36.500" />
         <Mouth is="smile">
-          <path className={styles.shade} d="M394 668C376 680 366 700 374 722 380 706 388 694 404 688ZM556 654C574 668 582 690 574 712 566 696 562 686 548 676Z" />
-          <path className={styles.ink2} d="M386 694C420 712 520 712 556 684" />
-          <path className={styles.shade} d="M418 715C450 728 500 726 526 710 510 740 440 744 418 715ZM436 760C456 752 484 752 500 758 484 772 452 774 436 760Z" />
+          <path className={styles.lip} d="M-12.500 -24.500C-6 -16.500 7 -16.500 13 -25.500" />
+          <path className={styles.nose} d="M-4 -12.500C-1.500 -11.500 2 -11.500 4 -12.500" />
         </Mouth>
         <Mouth is="work">
-          <path className={styles.ink2} d="M414 706C444 698 490 698 522 704" />
-          <path className={styles.tongue} d="M494 702C498 726 526 728 526 704Z" />
-          <path className={styles.shade} d="M436 752C456 744 484 744 500 750 484 764 452 766 436 752Z" />
+          <path className={styles.tongue} d="M4 -21.500C5 -14 12.500 -14.500 11.500 -22.500Z" />
+          <path className={styles.lip} d="M-9 -20.500C-3 -22.500 5 -22 12 -23" />
         </Mouth>
         <Mouth is="oh">
-          <path className={styles.ink2} d="M418 720C432 700 448 726 466 710 484 694 500 724 524 704" />
-          <path className={styles.shade} d="M442 744C458 738 480 738 494 742 480 754 456 756 442 744Z" />
+          <path className={styles.lip} d="M-11 -20C-8 -24.500 -5 -17 -1.500 -20.500 2 -24 5 -17 10.500 -21.500" />
         </Mouth>
         <Mouth is="scream">
-          <path className={styles.mouth} d="M404 690C426 668 530 662 556 682 580 720 566 786 530 806 496 822 446 820 420 802 388 776 386 718 404 690Z" />
-          <path className={styles.tooth} d="M414 688C440 672 520 668 546 682 546 694 540 702 534 704 500 696 460 698 426 708 418 704 414 698 414 688Z" />
-          <path className={styles.tongue} d="M424 792C438 758 520 752 540 786 520 818 446 818 424 792Z" />
+          <path className={styles.mouth} d="M-14 -25C-8 -29.500 8 -29.500 14 -25 17 -15 11 -3.500 0 -3.500 -11 -3.500 -17 -15 -14 -25Z" />
+          <path className={styles.tooth} d="M-12.500 -25.200C-7 -28 7 -28 12.500 -25.200 12 -21.500 10 -20.500 0 -20.500 -10 -20.500 -12 -21.500 -12.500 -25.200Z" />
+          <path className={styles.tongue} d="M-9.500 -8.500C-6 -14.500 6 -14.500 9.500 -8.500 5 -4 -5 -4 -9.500 -8.500Z" />
         </Mouth>
         <Eye n={1} />
         <Eye n={2} />
       </Moving>
-      <Moving by="hair">
-        <path d={HAIR} className={styles.hairMass} />
-        <path
-          className={styles.hair}
-          d="M288 440H660C660 480 654 520 642 552 636 536 630 522 622 502 608 518 590 526 566 530 574 518 574 508 570 496 548 520 520 530 490 530 502 518 506 508 504 498 478 526 448 538 414 538 430 524 436 514 434 504 406 532 376 544 344 550 358 534 364 522 364 510 342 530 326 552 314 592 306 560 296 500 288 440Z"
-        />
-        <path
-          className={styles.hairLit}
-          d="M430 300C360 330 306 380 290 462 312 404 360 350 430 300ZM470 306C420 352 372 410 356 494 392 424 430 364 470 306ZM508 302C500 360 470 430 440 498 494 440 520 372 508 302ZM556 316C580 370 580 440 562 496 602 440 604 370 556 316ZM602 338C640 380 652 430 648 492 664 430 654 374 602 338Z"
-        />
-      </Moving>
+      <Moving by="hair"><Hair /></Moving>
       <Moving by="features">
+        <Moving by="brows">
+          <path className={styles.brow} d="M-26 -65.500C-22 -68.500 -16 -68.500 -11 -66M11 -66C16 -68.500 22 -68.500 26 -65.500" />
+        </Moving>
         <Moving by="glasses">
-          <path className={styles.frame} d={`${LENS_1}${LENS_2}M440 548C456 538 474 536 490 541M311 550 288 546M626 534 648 526`} />
-          <path className={styles.glint} d="M334 588 368 546M352 604 402 544M520 584 552 538" />
+          <g transform="translate(-17.500 -47.500)"><path d={LENS} className={styles.lens} /><path className={styles.glint} d="M-9.800 -3.500 -5.500 -9M-9.800 1.800 -1.500 -9" /></g>
+          <g transform="translate(17.500 -47.500) scale(-1 1)"><path d={LENS} className={styles.lens} /></g>
+          <path className={styles.glint} d="M21.500 -39.500 28 -47.500M26 -39.500 28 -42" />
+          <path className={styles.frame} d="M-4.300 -53C-2 -55.500 2 -55.500 4.300 -53M-30.500 -55.500 -37 -57.500M30.500 -55.500 37 -57.500" />
         </Moving>
       </Moving>
     </g>
   );
 }
 
+/** A great deal of it, down to his eyebrows, pushed over to one side. */
+function Hair() {
+  return (
+    <>
+      <path
+        className={styles.hair}
+        d="M-40 -45C-46 -52 -51 -66 -50 -79 -52 -81 -53 -84 -53 -86 -51 -86 -50 -86 -48 -87 -45 -99 -36 -108 -25 -113 -26 -116 -26 -118 -25 -120 -21 -118 -17 -117 -14 -117 -4 -120 10 -120 20 -116 24 -117 28 -118 32 -117 31 -115 30 -113 30 -111 41 -105 49 -95 50 -83 52 -82 54 -80 55 -78 53 -77 51 -76 50 -75 50 -63 46 -52 40 -45 37 -50 37 -58 36 -66 33 -69 31 -73 30 -77 28 -73 24 -70 19 -68.500 21 -72 21 -75 20 -79 15 -73 8 -69 -1 -68 2 -71 3 -75 3 -79 -4 -73 -12 -69.500 -21 -69 -18 -72 -17 -75 -17 -78 -23 -75 -30 -71 -35 -65 -37 -58 -37 -50 -40 -45Z"
+      />
+      <path
+        className={styles.hairLit}
+        d="M-40 -84C-37 -97 -27 -106 -13 -109 -24 -102 -31 -94 -34 -82 -36 -84 -38 -84 -40 -84ZM-24 -86C-20 -97 -9 -105 6 -107 -4 -101 -12 -94 -16 -84 -19 -86 -21 -86 -24 -86ZM6 -88C10 -96 17 -102 27 -103 20 -98 15 -93 13 -86 10 -88 8 -88 6 -88Z"
+      />
+    </>
+  );
+}
+
 function Eye({ n }: { n: 1 | 2 }) {
   return (
     <Moving by={`eye${n}`}>
-      <path className={styles.white} d="M-32 2C-22 -17 20 -19 32 0 22 15 -18 17 -32 2Z" />
+      <ellipse className={styles.white} rx={8} ry={7.400} />
       <Moving by={`iris${n}`}>
-        <circle className={styles.hair} r={13.5} cy={-1} />
+        <ellipse className={styles.iris} rx={4.700} ry={5.200} />
+        <circle className={styles.white} r={1.500} cx={-1.600} cy={-2} />
       </Moving>
-      <path className={styles.lid} d="M-35 3C-22 -19 20 -22 35 0" />
+      <path className={styles.lid} d="M-8.400 -1.500C-7 -9 7 -9 8.400 -1.500" />
     </Moving>
   );
 }
@@ -173,34 +209,37 @@ function Eye({ n }: { n: 1 | 2 }) {
 function Shoe() {
   return (
     <>
-      <path className={styles.shoe} d="M-9 -7C-3 -9 4 -9 9 -7 10 -3 14 -1 19 1 24 3 25 7 24 11H-9C-11 5 -11 -1 -9 -7Z" />
-      <path className={styles.sole} d="M-10 7H24.6L24 11H-9Z" />
-      <path className={styles.crease} d="M8 -5 4 -2M12 -2 8 1.500M16 0 12.500 3.500" />
+      <path className={styles.shoe} d="M-10 -5C-10 -9 9 -9 10 -4 12 0 24 -1 26 6 26.500 9 26 12 23 12H-8C-11 12 -11 9 -11 5 -11 1 -10 -1 -10 -5Z" />
+      <path className={styles.sole} d="M-11 7.500H26.200C26.300 10 25.500 12 23 12H-8C-11 12 -11 10 -11 7.500Z" />
+      <path className={styles.tab} d="M-10.500 -4C-8 -4 -7 0 -7.500 7.500H-11C-11.300 3 -10.700 0 -10.500 -4Z" />
+      <path className={styles.lace} d="M10 -2.500 6 1M14 -.5 10 3" />
     </>
   );
 }
 
-/* Hands: the wrist is at 0, 0 and the fingers run along x. Every finger is a
-   round line drawn twice, edge first, so five fingers and a palm have one
-   outline between them. */
+/* Hands: the wrist is at 0, 0 and the fingers run along x. */
 function Digits({ d, w }: { d: string[]; w: number[] }) {
-  return (
-    <>
-      {d.map((p, i) => <path key={i} d={p} className={styles.digitEdge} strokeWidth={w[i] + 3.4} />)}
-      {d.map((p, i) => <path key={i} d={p} className={styles.digit} strokeWidth={w[i]} />)}
-    </>
-  );
+  return d.map((p, i) => <path key={i} d={p} className={styles.digit} style={{ ["--w" as string]: w[i] }} />);
 }
 
 function OpenHand() {
   return (
     <>
       <Digits
-        d={["M1 0C6 0 10 1 14 1", "M14 -5C19 -9 24 -12 30 -14", "M16 -2C23 -4 29 -5 36 -5", "M16 2C23 3 29 4 35 5", "M14 6C19 8 24 11 29 13", "M7 -5C9 -11 11 -16 15 -21"]}
-        w={[15, 6.2, 6.4, 6.2, 5.4, 6.4]}
+        d={["M0 0C4 0 7 0 9 0", "M11 -4.500C16 -8 19 -10 23 -13", "M13 -1.500C19 -3 23 -4 28 -5", "M13 2C19 3 23 3.500 27.500 4.500", "M10 5C14 7.500 17 9.500 20 12", "M5 -4C6 -9 7 -12 9 -16"]}
+        w={[14, 6, 6.2, 6, 5.4, 6]}
       />
-      <path className={styles.shade} d="M2 6.500C8 9 14 9 19 7 14 3 8 3 2 6.500Z" />
-      <path className={styles.crease} d="M8 -4C12 -3 14 1 13 5M17 -5 20 -4.500M18.500 .5 21.500 .8M17 5 20 5.500" />
+      <path className={styles.crease} d="M7 4.500C10 4 12.500 1.500 12.500 -1.500" />
+    </>
+  );
+}
+
+/** Doing nothing, by his side. */
+function EasyHand() {
+  return (
+    <>
+      <Digits d={["M0 0C4 0 6 0 8 .5", "M9 -3.500C14 -4 17 -3 20 -1", "M10 .5C15 .5 18 1.500 20.500 3", "M9 4C13 4.500 16 5.500 18 7", "M4 -5C8 -8.500 12 -9.500 15 -8.500"]} w={[14, 5.8, 5.8, 5.4, 5.6]} />
+      <path className={styles.crease} d="M12.500 -1.500 17 -.8M12.500 2.500 17 3.800" />
     </>
   );
 }
@@ -210,43 +249,63 @@ function Grip() {
   return (
     <>
       <Digits
-        d={["M0 1C5 1 10 2 15 3", "M14 -6C22 -10 30 -9 39 -4", "M8 6C16 11 24 10 34 4", "M12 11C18 15 23 15 27 12", "M8 12C12 17 17 18 21 16"]}
-        w={[15, 6.6, 7, 6.2, 5.6]}
+        d={["M0 0C4 0 8 .5 11 1", "M10 -5C17 -8.500 24 -7.500 31 -3", "M9 7C15 10 21 9 27 5", "M7 10C12 13.500 17 13.500 21 10.500"]}
+        w={[14.5, 6.2, 6.4, 5.8]}
       />
-      <path className={styles.shade} d="M3 8C8 12 14 14 20 13 16 9 9 7 3 8Z" />
-      <path className={styles.crease} d="M12 -2C20 -5 28 -5 36 -1M14 7.500C20 8.500 26 7 32 3.500M20 14.500C23 14.500 25 13.500 27 12" />
+      <path className={styles.crease} d="M11 2.500C17 5 23 4.500 28 1.500M11 10.500C15 11.300 19 10.500 22 8" />
+    </>
+  );
+}
+
+/** Knuckles over the pen, held level. The barrel runs along x. */
+function Fist() {
+  return (
+    <>
+      <Digits d={["M-4 -1C-1 -2 3 -2 6 -1", "M-7 -4V6", "M-2 -5V7", "M3.200 -5V7", "M8 -4V6"]} w={[13, 5.8, 6, 6, 5.6]} />
+      <path className={styles.crease} d="M-4.500 -1V7M.6 -1.500V8M5.700 -1V7" />
     </>
   );
 }
 
 /** What is left of him: four fingers over an edge at y = 0. */
 export function Fingers({ flip }: { flip?: boolean }) {
-  const to = [9, 13, 14, 11];
-  const x = [-14, -4.700, 4.700, 14];
+  const to = [8, 11, 11.500, 9.500];
+  const x = [-12, -4, 4, 12];
   return (
     <g transform={flip ? "scale(-1 1)" : undefined}>
+      {x.map((at, i) => <path key={at} className={styles.fingerEdge} d={`M${at} -5V${to[i]}`} />)}
       {x.map((at, i) => (
         <g key={at}>
-          <path className={styles.fingerEdge} d={`M${at} -5V${to[i]}`} />
           <path className={styles.finger} d={`M${at} -5V${to[i]}`} />
-          <path className={styles.nail} d={`M${at} ${to[i] - 1.5}V${to[i] + 0.5}`} />
-          <path className={styles.crease} d={`M${at - 2} 1.500H${at + 2}`} />
+          <path className={styles.nail} d={`M${at} ${to[i] - 1}V${to[i] + 0.5}`} />
         </g>
       ))}
+      <path className={styles.crease} d="M-8 -5V7M0 -5V9M8 -5V8" />
     </g>
   );
 }
 
 /** The pen tool, held like a pen. Its point is at 0, 0 and it faces right. */
-export function Pen() {
+function Pen({ length = 126 }: { length?: number }) {
+  const end = -length;
   return (
     <>
-      <path className={styles.barrel} d="M-132 -6.500 -52 -8.500V8.500L-132 6.500C-136 4 -136 -4 -132 -6.500Z" />
-      <path className={styles.barrelLow} d="M-134.500 1.800 -52 2.500V8.500L-132 6.500C-133.500 5.500 -134.500 4 -134.500 1.800Z" />
-      <path className={styles.ferrule} d="M-58 -9.500H-47V9.500H-58Z" />
-      <path className={styles.nib} d="M0 0C-13 -6 -20 -13 -28 -17L-47 -10V10L-28 17C-20 13 -13 6 0 0Z" />
+      <path className={styles.barrel} d={`M${end} -6L-52 -8V8L${end} 6C${end - 4} 4 ${end - 4} -4 ${end} -6Z`} />
+      <path className={styles.barrelLow} d={`M${end - 2.5} 1.800L-52 2.500V8L${end} 6C${end - 1.5} 5.500 ${end - 2.5} 4 ${end - 2.5} 1.800Z`} />
+      <path className={styles.ferrule} d="M-57 -9.500H-47V9.500H-57Z" />
+      <path className={styles.nib} d="M0 0C-13 -6 -20 -12 -28 -16L-47 -9.500V9.500L-28 16C-20 12 -13 6 0 0Z" />
       <path className={styles.slit} d="M-3 0H-24" />
-      <circle className={styles.hole} cx={-27} cy={0} r={3.4} />
+      <circle className={styles.hole} cx={-27} cy={0} r={3.2} />
+    </>
+  );
+}
+
+/** The pen on its own, with the same line around it that he has. */
+export function LoosePen({ length }: { length?: number }) {
+  return (
+    <>
+      <g className={styles.rim}><Pen length={length} /></g>
+      <Pen length={length} />
     </>
   );
 }
@@ -254,14 +313,20 @@ export function Pen() {
 /** Finds the pieces once, and hands back what puts them in a pose. */
 export function puppet(root: SVGElement) {
   const all = (attr: string, key: string) => [...root.querySelectorAll(`[${attr}="${key}"]`)];
-  const paths = Object.keys(F.d).map((k) => [k as keyof typeof F.d, all("data-p", k)] as const);
+  const paths = Object.keys(F.d).map((k) => [k as Lines, all("data-p", k)] as const);
   const moves = Object.keys(F.transform).map((k) => [k as Moves, all("data-t", k)] as const);
   const shows = Object.keys(F.show).map((k) => [k as Shows, all("data-v", k)] as const);
+  // Most of him is not moving most of the time.
+  const last: Record<string, string | boolean> = {};
+  const changed = (k: string, v: string | boolean) => last[k] !== v && ((last[k] = v), true);
   return (pose: Pose) => {
     const f = figure(pose);
-    for (const [k, els] of paths) for (const el of els) el.setAttribute("d", f.d[k]);
-    for (const [k, els] of moves) for (const el of els) el.setAttribute("transform", f.transform[k]);
+    for (const [k, els] of paths) if (changed(k, f.d[k])) for (const el of els) el.setAttribute("d", f.d[k]);
+    for (const [k, els] of moves) {
+      if (changed(`t${k}`, f.transform[k])) for (const el of els) el.setAttribute("transform", f.transform[k]);
+    }
     for (const [k, els] of shows) {
+      if (!changed(`v${k}`, f.show[k])) continue;
       for (const el of els) {
         if (f.show[k]) el.removeAttribute("display");
         else el.setAttribute("display", "none");

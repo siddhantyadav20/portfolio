@@ -22,6 +22,8 @@
   --lift: 0 0 0 transparent;
 
   position: sticky;
+  /* Over whoever falls out from behind it, further down. */
+  z-index: 2;
   top: calc(32 * var(--u));
   height: var(--card-h);
   overflow: hidden;

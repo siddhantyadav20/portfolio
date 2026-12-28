@@ -1,10 +1,11 @@
-/* A question, a thread, and somewhere to put it. Then the ways out. */
+/* A question, a line with somebody on it, and what is under the line. */
 
 .footer {
   --card: #e9e9e8;
   --bubble: #ffffff;
 
-  padding: calc(152 * var(--u)) calc(48 * var(--u)) calc(32 * var(--u));
+  position: relative;
+  padding: calc(136 * var(--u)) calc(48 * var(--u)) calc(24 * var(--u));
 }
 
 :global(html[data-theme="dark"]) .footer {
@@ -12,48 +13,64 @@
   --bubble: #1d1d1d;
 }
 
-/* --- The question -------------------------------------------------------- */
-
 .question {
-  color: var(--ink-2);
-  font-size: calc(22 * var(--u));
-  line-height: calc(34 * var(--u));
-}
-
-.question h2 {
   color: rgb(var(--ink));
   font-family: var(--font-display);
-  font-size: calc(68 * var(--u));
+  font-size: calc(84 * var(--u));
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.08;
+  text-align: center;
   text-wrap: balance;
 }
 
-/* --- The thread ---------------------------------------------------------- */
+/* --- The line ------------------------------------------------------------ */
 
-/* From the edge of the page into the field, at the height of its middle. */
-.line {
-  display: grid;
-  grid-template-columns: 1fr calc(520 * var(--u));
-  align-items: center;
-  margin: calc(20 * var(--u)) 0 calc(20 * var(--u)) calc(-48 * var(--u));
-}
-
-.thread {
-  width: 100%;
+/* From one edge of the page to the other. He falls in from above it and, if you
+   are not careful, out through the bottom. */
+.scene {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 96 * var(--u));
   max-width: none;
-  height: calc(220 * var(--u));
+  height: calc(354 * var(--u));
+  margin: calc(-10 * var(--u)) calc(-48 * var(--u)) 0;
   overflow: visible;
   pointer-events: none;
 }
 
-.thread path,
+.rope {
+  fill: none;
+  stroke: rgb(var(--ink));
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .untangling path {
   fill: none;
   stroke: rgb(var(--ink));
-  stroke-width: 1.75px;
+  stroke-width: 34px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Something to get hold of it by. */
+.pluck {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 34;
+  cursor: grab;
+  pointer-events: stroke;
+}
+
+.pluck:active {
+  cursor: grabbing;
+}
+
+.walker {
+  cursor: pointer;
+  pointer-events: visiblePainted;
 }
 
 /* --- Chat ---------------------------------------------------------------- */
@@ -159,10 +176,6 @@
   display: block;
   width: calc(84 * var(--u));
   height: calc(24 * var(--u));
-}
-
-.untangling path {
-  stroke-width: 34px;
 }
 
 .mailRow {
@@ -304,16 +317,25 @@
 /* --- The ways out -------------------------------------------------------- */
 
 .base {
-  display: flex;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr calc(460 * var(--u));
   align-items: center;
-  justify-content: space-between;
-  color: var(--ink-3);
-  font-size: calc(14 * var(--u));
 }
 
-.base p span:first-child {
-  margin-right: calc(16 * var(--u));
-  color: var(--ink-2);
+.credit {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(18 * var(--u));
+  color: var(--ink-3);
+  font-size: calc(14 * var(--u));
+  transition: opacity var(--dur-quick) ease;
+}
+
+/* The conversation comes down over the end of it. */
+.footer[data-talking] .credit {
+  opacity: 0;
 }
 
 /* The buttons are the homepage's own, and take their ink from here. Dark glass
@@ -355,35 +377,34 @@
 
 @media (max-width: 700px) {
   .footer {
-    padding: calc(96 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
+    padding: calc(88 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
   }
 
   .question {
-    font-size: calc(18 * var(--u));
-    line-height: calc(27 * var(--u));
+    font-size: calc(54 * var(--u));
   }
 
-  .question h2 {
-    margin-bottom: calc(8 * var(--u));
-    font-size: calc(46 * var(--u));
-    line-height: 1.08;
-  }
-
-  .line {
-    display: block;
-    margin: calc(12 * var(--u)) 0 calc(48 * var(--u));
-  }
-
-  .thread {
+  .scene {
     width: calc(100% + 40 * var(--u));
-    height: calc(150 * var(--u));
-    margin: 0 calc(-20 * var(--u)) calc(4 * var(--u));
+    height: calc(354 * var(--u));
+    margin: calc(-24 * var(--u)) calc(-20 * var(--u)) 0;
     transition: opacity var(--dur-quick) ease;
   }
 
-  /* The conversation opens over it here, and leaves two loose ends showing. */
-  .line[data-talking] .thread {
+  /* The conversation opens over him here, and leaves two loose ends showing. */
+  .footer[data-talking] .scene {
     opacity: 0;
+  }
+
+  .base {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(20 * var(--u));
+  }
+
+  .base .chat {
+    order: -1;
   }
 
   .talk {
@@ -395,15 +416,16 @@
     max-width: calc(270 * var(--u));
   }
 
-  .base {
+  .reach {
+    justify-content: center;
+  }
+
+  .credit {
     display: block;
+    text-align: center;
   }
 
-  .base p {
-    margin-top: calc(28 * var(--u));
-  }
-
-  .base p span {
+  .credit span {
     display: block;
   }
 }
