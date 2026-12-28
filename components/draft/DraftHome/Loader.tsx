@@ -9,6 +9,7 @@ import Designer, { Fingers, inks, LoosePen, puppet } from "./Designer";
 import { Performer } from "./perform";
 import { REST, type Pose } from "./pose";
 import { studio, type Studio } from "./studio";
+import look from "@/components/site/look.module.css";
 import styles from "./Loader.module.css";
 
 /* He stands at (150, 360) in a 480 by 360 box whose bottom is the card's top. */
@@ -515,7 +516,7 @@ export default function Loader() {
   }, []);
 
   return (
-    <div ref={root} className={`${styles.loader} ${inks}`} aria-hidden="true">
+    <div ref={root} className={`${look.tokens} ${styles.loader} ${inks}`} aria-hidden="true">
       <div className={styles.above} data-l="above" />
       <div className={styles.below} data-l="below" />
       <div className={styles.scene} data-l="scene">

@@ -4,6 +4,7 @@
 
 .loader {
   display: none;
+  container-type: inline-size;
 }
 
 :global(html[data-draft-boot]) .loader {

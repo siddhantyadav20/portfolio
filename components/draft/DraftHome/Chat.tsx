@@ -6,7 +6,7 @@ import { MAX_QUESTION, readAsk } from "@/components/palette/askStream";
 import { intro } from "@/content/site";
 import { useMounted } from "@/lib/clientValue";
 import { copyToClipboard } from "@/lib/clipboard";
-import { useMail } from "./Mail";
+import { useMail } from "@/components/site/Mail";
 import { thread } from "./thread";
 import styles from "./Footer.module.css";
 

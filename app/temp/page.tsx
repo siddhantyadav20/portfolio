@@ -11,7 +11,6 @@ import DraftHome from "@/components/draft/DraftHome";
  */
 export const metadata: Metadata = {
   title: "Homepage draft",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/temp" },
 };
 

@@ -1,0 +1,104 @@
+/* The new design's colours, its design pixel and its glass.
+
+   Lengths are design pixels times `--u`, and `--u` is one 1440th of the nearest
+   container: `100vw` would count a classic scrollbar. An element cannot query
+   itself, so a container may set `--u` but not use it.
+
+   The frame was drawn dark (Figma 444:1002); light is the same frame with ink
+   and ground exchanged, and the quiet text a step darker, because grey on white
+   goes sooner than grey on black.
+
+   Worn by the header and by each new page, and never by a wrapper round
+   everything: the case studies have an `--ink` of their own, which is a colour
+   where this one is three numbers. */
+
+.tokens {
+  --u: calc(100cqw / 1440);
+  --ink: 26 26 26;
+  --ground: #f2f2f1;
+  --body: 255 255 255;
+  --ink-2: rgb(var(--ink) / 0.68);
+  --ink-3: rgb(var(--ink) / 0.6);
+  --chip: rgb(var(--ink) / 0.075);
+  --shine: 0.62;
+  --lift: 0 calc(6px) 24px rgb(0 0 0 / 0.05);
+  --mark-s: #1a1a1a;
+  --mark-y: #7d7d7d;
+
+  color: rgb(var(--ink));
+  line-height: 1.5;
+}
+
+:global(html[data-theme="dark"]) .tokens {
+  --ink: 255 255 255;
+  --ground: #222222;
+  --body: 34 34 34;
+  --ink-2: rgb(var(--ink) / 0.6);
+  --ink-3: rgb(var(--ink) / 0.4);
+  --chip: rgb(var(--ink) / 0.127);
+  --shine: 1;
+  --lift: 0 0 0 transparent;
+  --mark-s: #ffffff;
+  --mark-y: #6d6d6d;
+}
+
+@media (max-width: 700px) {
+  .tokens {
+    --u: min(100cqw / 390, 1.345px);
+  }
+}
+
+/* --- Glass ---------------------------------------------------------------
+   Figma's glass effect lit from two corners: the edge is brightest at the
+   bottom left and top right and goes out at the other two. So the ring is a
+   left-to-right ramp, with the unlit corners faded by the mask. */
+
+.glass {
+  --glass-body: 0.82;
+  --glass-r: calc(22 * var(--u));
+  /* How far in from each end the ramp settles to the flat of the edge. */
+  --glass-c: var(--glass-r);
+  --ring-l: 0.28;
+  --ring-m: 0.115;
+  --ring-r: 0.2;
+  /* The unlit corners: how much light is left, and how far the dark reaches. */
+  --dim: 0;
+  --dim-r: calc(12 * var(--u));
+
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--glass-r);
+  box-shadow: var(--lift);
+}
+
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+
+.glass::before {
+  background-color: rgb(var(--body) / var(--glass-body));
+  backdrop-filter: blur(calc(8 * var(--u)));
+}
+
+.glass::after {
+  padding: max(0.5px, calc(0.75 * var(--u)));
+  background: linear-gradient(
+    90deg,
+    rgb(var(--ink) / calc(var(--ring-l) * var(--shine))) calc(var(--glass-c) * 0.3),
+    rgb(var(--ink) / calc(var(--ring-m) * var(--shine))) var(--glass-c),
+    rgb(var(--ink) / calc(var(--ring-m) * var(--shine))) calc(100% - var(--glass-c)),
+    rgb(var(--ink) / calc(var(--ring-r) * var(--shine))) calc(100% - var(--glass-c) * 0.3)
+  );
+  mask:
+    radial-gradient(circle at 0 0, rgb(0 0 0 / var(--dim)) var(--dim-r), #000 calc(var(--dim-r) * 1.9)) intersect,
+    radial-gradient(circle at 100% 100%, rgb(0 0 0 / var(--dim)) var(--dim-r), #000 calc(var(--dim-r) * 1.9)) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}

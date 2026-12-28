@@ -1,3 +1,5 @@
+import { WORK } from "@/components/site/sections";
+
 /**
  * Whether the opening is still on screen, and who is waiting for it.
  *
@@ -12,7 +14,7 @@ const DONE = "sy-draft-arrived";
 
 /** Runs before paint. `?loader` plays it again, for looking at it. If the page's
  *  code never arrives to run the opening, the cover comes off by itself. */
-export const BOOT_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0],q=/[?&]loader\\b/.test(location.search);if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&(q||(!localStorage.getItem("${SEEN}")&&!(n&&n.type==="back_forward"))))document.documentElement.setAttribute("${BOOT}",""),window.__him=fetch("${FIGURE}"),window.__him.catch(function(){}),setTimeout(function(){var d=document.documentElement;d.getAttribute("${BOOT}")===""&&d.removeAttribute("${BOOT}")},9e3)}catch(e){}`;
+export const BOOT_SCRIPT = `try{if(location.pathname.replace(/\\/$/,"")!=="${WORK}")throw 0;var n=performance.getEntriesByType("navigation")[0],q=/[?&]loader\\b/.test(location.search);if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&(q||(!localStorage.getItem("${SEEN}")&&!(n&&n.type==="back_forward"))))document.documentElement.setAttribute("${BOOT}",""),window.__him=fetch("${FIGURE}"),window.__him.catch(function(){}),setTimeout(function(){var d=document.documentElement;d.getAttribute("${BOOT}")===""&&d.removeAttribute("${BOOT}")},9e3)}catch(e){}`;
 
 export const booting = () => document.documentElement.hasAttribute(BOOT);
 

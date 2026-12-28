@@ -1,16 +1,10 @@
-import Image from "next/image";
-import Link from "next/link";
 import SmoothScroll from "@/components/interaction/SmoothScroll";
-import { BOOT_SCRIPT } from "./arrival";
+import look from "@/components/site/look.module.css";
 import Footer from "./Footer";
 import Ground from "./Ground";
-import ProfileCard from "./ProfileCard";
 import Loader from "./Loader";
-import { MailProvider } from "./Mail";
 import Stage from "./Stage";
-import ThemeSwitch from "./ThemeSwitch";
 import TypedWord from "./TypedWord";
-import { BriefcaseIcon, CraftIcon } from "./icons";
 import styles from "./DraftHome.module.css";
 
 /**
@@ -26,40 +20,10 @@ import styles from "./DraftHome.module.css";
  */
 export default function DraftHome() {
   return (
-    <main id="main" className={styles.page}>
-      {/* Before paint, and above everything it might have to cover. */}
-      <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-      <Ground />
-      <SmoothScroll />
-      <MailProvider>
-        <header className={styles.header}>
-          <ProfileCard />
-          <div className={styles.controls}>
-            <nav className={`${styles.glass} ${styles.nav}`} aria-label="Primary">
-              <span className={styles.tab} aria-current="page">
-                <BriefcaseIcon className={styles.tabIcon} />
-                <span className={styles.tabName}>Work</span>
-              </span>
-              <Link href="/canvas" className={styles.tab}>
-                <CraftIcon className={styles.tabIcon} />
-                <span className={styles.tabName}>Craft</span>
-              </Link>
-              <span className={styles.tab}>
-                <Image
-                  src="/media/draft-home/about.jpg"
-                  alt=""
-                  width={16}
-                  height={16}
-                  unoptimized
-                  className={`${styles.tabIcon} ${styles.face}`}
-                />
-                <span className={styles.tabName}>About</span>
-              </span>
-            </nav>
-            <ThemeSwitch />
-          </div>
-        </header>
-
+    <>
+      <main id="main" className={`${look.tokens} ${styles.page}`}>
+        <Ground />
+        <SmoothScroll />
         <div className={styles.lead} data-draft-lead="">
           <h1 className={styles.hello}>
             Hi, I’m Siddhant. I <TypedWord />
@@ -75,8 +39,8 @@ export default function DraftHome() {
 
         <Stage />
         <Footer />
-      </MailProvider>
+      </main>
       <Loader />
-    </main>
+    </>
   );
 }

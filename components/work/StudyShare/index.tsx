@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import GlassAction from "@/components/primitives/GlassAction";
-import { copyToClipboard } from "@/lib/clipboard";
+import { useShare } from "./useShare";
 import styles from "./StudyShare.module.css";
 
 /**
@@ -19,34 +18,7 @@ import styles from "./StudyShare.module.css";
  * server component and this is the only island in its chrome.
  */
 export default function StudyShare() {
-  const [copied, setCopied] = useState(false);
-  /* The URL the copy failed on, so the fallback can show it. A string rather
-     than a flag because there is nothing to read at render time: the address
-     bar is rewritten by `useStudyUrl` when the modal opens, and on the server
-     there is no address bar at all. */
-  const [failed, setFailed] = useState<string | null>(null);
-
-  const share = useCallback(async () => {
-    // Whatever the address bar says, which on the route is already
-    // `/work/<slug>` and which `useStudyUrl` has made `/work/<slug>` inside
-    // the modal. This used to build `/?study=<slug>` by hand, and that URL
-    // serves the homepage to every crawler and link-preview bot: a case study
-    // pasted into Slack previewed as the homepage.
-    const url = window.location.href;
-
-    if (!(await copyToClipboard(url))) {
-      /* Both routes refused. The previous version swallowed this and left the
-         button doing nothing at all, which is indistinguishable from a broken
-         button. Say so, and hand over the URL so there is still a way to take
-         it. */
-      setFailed(url);
-      window.setTimeout(() => setFailed(null), 8000);
-      return;
-    }
-
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  }, []);
+  const { copied, failed, share } = useShare(here);
 
   return (
     <>
@@ -65,6 +37,22 @@ export default function StudyShare() {
         )}
       </GlassAction>
 
+      <ShareNote copied={copied} failed={failed} />
+    </>
+  );
+}
+
+/* Whatever the address bar says, which on the route is already `/work/<slug>`
+   and which `useStudyUrl` has made `/work/<slug>` inside the modal. This used
+   to build `/?study=<slug>` by hand, and that URL serves the homepage to every
+   crawler and link-preview bot: a case study pasted into Slack previewed as the
+   homepage. */
+const here = () => window.location.href;
+
+/** What came of it, for the two cases the button itself cannot say. */
+export function ShareNote({ copied, failed }: { copied: boolean; failed: string | null }) {
+  return (
+    <>
       {/* Only drawn when the copy was refused — the browser can deny the
           clipboard and there is no asking it twice, so the URL itself is the
           fallback and it is selectable. */}
@@ -91,7 +79,7 @@ export default function StudyShare() {
 
 /** Shown for two seconds after a copy. Inline because it swaps in and out of
  *  the same button as the export glyph, and a changing `src` flickers. */
-function TickGlyph() {
+export function TickGlyph() {
   return (
     <svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true">
       <path

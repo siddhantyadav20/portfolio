@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { switched } from "@/components/home/ThemeToggle/switched";
 import { readTheme, revealTheme, serverTheme, subscribeTheme, type Theme } from "@/lib/theme";
-import styles from "./DraftHome.module.css";
+import look from "./look.module.css";
+import styles from "./SiteHeader.module.css";
 
 const HALVES: readonly { theme: Theme; icon: string; label: string }[] = [
   { theme: "light", icon: "/icons/sun-bold.svg", label: "Light mode" },
@@ -21,7 +22,7 @@ export default function ThemeSwitch() {
   const theme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
   return (
     <div
-      className={`${styles.glass} ${styles.theme}`}
+      className={`${look.glass} ${styles.theme}`}
       role="group"
       aria-label="Colour theme"
       data-theme-at={theme}

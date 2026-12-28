@@ -6,9 +6,9 @@ import { SCROLL_PAUSE, SCROLL_RESUME } from "@/lib/viewTransition";
 import { booting } from "./arrival";
 import { CASES, type Case } from "./cases";
 import Film from "./Film";
-import { ArrowIcon } from "./icons";
+import { ArrowIcon } from "@/components/site/icons";
 import Stats from "./Stats";
-import page from "./DraftHome.module.css";
+import look from "@/components/site/look.module.css";
 import styles from "./Stage.module.css";
 
 const N = CASES.length;
@@ -334,7 +334,7 @@ export default function Stage() {
                 <i key={study.id} data-on={i === at || undefined} />
               ))}
             </span>
-            <span className={`${page.glass} ${styles.arrows}`}>
+            <span className={`${look.glass} ${styles.arrows}`}>
               <button type="button" aria-label="Previous case study" disabled={at === 0} onClick={() => go(at - 1)}>
                 <ArrowIcon className={`${styles.arrow} ${styles.prev}`} />
               </button>
@@ -413,18 +413,18 @@ function Story({
       </p>
       <div className={styles.actions}>
         {cta.href === undefined ? (
-          <span className={`${page.glass} ${styles.read} ${styles.soon}`}>{face}</span>
+          <span className={`${look.glass} ${styles.read} ${styles.soon}`}>{face}</span>
         ) : cta.external ? (
           <a
             href={cta.href}
             target="_blank"
             rel="noreferrer"
-            className={`${page.glass} ${styles.read}`}
+            className={`${look.glass} ${styles.read}`}
           >
             {face}
           </a>
         ) : (
-          <Link href={cta.href} className={`${page.glass} ${styles.read}`}>
+          <Link href={cta.href} className={`${look.glass} ${styles.read}`}>
             {face}
           </Link>
         )}

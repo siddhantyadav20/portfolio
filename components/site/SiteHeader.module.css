@@ -1,0 +1,692 @@
+/* The header, above every page. See SiteHeader.tsx for what it does when.
+
+   --- Where it is ----------------------------------------------------------- */
+
+/* Pinned to the top of the window, taking no height, so that pages pass under
+   it. This is also what everything inside is measured against. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 0;
+  container-type: inline-size;
+}
+
+/* 48 in from the corner: clear of the page at first, and 16 inside the case
+   study card on the homepage once that has come up to meet it. */
+.header {
+  position: absolute;
+  inset: calc(48 * var(--u)) calc(48 * var(--u)) auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: calc(14 * var(--u));
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.controls {
+  --fold: var(--dur-base) var(--ease-out);
+
+  display: flex;
+}
+
+/* --- The tabs and the theme ------------------------------------------------ */
+
+.nav,
+.theme {
+  display: flex;
+  height: calc(44 * var(--u));
+  padding: calc(4 * var(--u));
+}
+
+.tab {
+  width: calc(78 * var(--u));
+  /* What it folds from. Never what decides its size. */
+  max-width: calc(110 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border-radius: calc(18 * var(--u));
+  color: var(--ink-2);
+  font-size: calc(13 * var(--u));
+  transition:
+    max-width var(--fold),
+    padding var(--fold),
+    gap var(--fold),
+    opacity var(--dur-quick) ease,
+    visibility 0s,
+    background-color var(--dur-quick) ease,
+    color var(--dur-quick) ease;
+}
+
+.tab[aria-current] {
+  background-color: var(--chip);
+  color: rgb(var(--ink));
+  font-weight: 600;
+}
+
+a.tab:hover {
+  color: rgb(var(--ink));
+}
+
+.tab:last-child {
+  width: calc(82 * var(--u));
+}
+
+/* Figma and the browser seat Outfit in its line box a pixel apart. Every
+   `top: 1` below is that pixel. */
+.tabName,
+.label,
+.madeName {
+  position: relative;
+  top: calc(1 * var(--u));
+}
+
+.tabIcon {
+  flex: none;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+
+.face {
+  border-radius: 50%;
+}
+
+.theme {
+  max-width: calc(80 * var(--u));
+  margin-left: calc(32 * var(--u));
+  transition:
+    max-width var(--fold),
+    margin var(--fold),
+    padding var(--fold),
+    opacity var(--dur-quick) ease,
+    visibility 0s;
+}
+
+.half {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+}
+
+.halfIcon {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  opacity: 0.4;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.half:hover .halfIcon {
+  opacity: 1;
+}
+
+/* Placed by the attribute on <html> and not by React, so that it is on the
+   right half in the first frame. */
+.knob {
+  position: absolute;
+  top: calc(4 * var(--u));
+  left: calc(4 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background-color: var(--chip);
+  transition: left var(--dur-base) var(--spring);
+}
+
+:global(html[data-theme="dark"]) .knob {
+  left: calc(40 * var(--u));
+}
+
+:global(html[data-theme="light"]) .half[data-half="light"] .halfIcon,
+:global(html[data-theme="dark"]) .half[data-half="dark"] .halfIcon {
+  opacity: 1;
+}
+
+/* --- Share, on a case study ------------------------------------------------ */
+
+.shareSlot {
+  position: relative;
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.6;
+  transition:
+    width var(--fold),
+    margin var(--fold),
+    scale var(--fold),
+    opacity var(--dur-quick) ease,
+    visibility 0s var(--dur-quick);
+}
+
+.shareSlot[data-shown] {
+  width: calc(44 * var(--u));
+  margin-right: calc(12 * var(--u));
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition-delay: 0s;
+}
+
+.share {
+  display: grid;
+  place-items: center;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+}
+
+.shareIcon,
+.shareTick {
+  grid-area: 1 / 1;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  transition:
+    opacity var(--dur-quick) ease,
+    scale var(--dur-base) var(--spring);
+}
+
+.shareIcon {
+  opacity: 0.68;
+}
+
+.share:hover .shareIcon {
+  opacity: 1;
+}
+
+.shareTick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* The arrow leaves and the tick is drawn where it was. */
+.share[data-copied] .shareIcon {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.share[data-copied] .shareTick {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition:
+    opacity 80ms ease,
+    stroke-dashoffset 320ms var(--ease-out) 60ms;
+}
+
+.shareNote {
+  position: absolute;
+  top: calc(100% + 8 * var(--u));
+  right: 0;
+  width: max-content;
+}
+
+/* --- The profile card ---------------------------------------------------- */
+
+.profile {
+  padding-bottom: calc(1 * var(--u));
+  --glass-r: calc(44 * var(--u)) calc(25 * var(--u)) calc(27 * var(--u)) calc(24 * var(--u));
+  --glass-c: calc(28 * var(--u));
+  --ring-l: 0.2;
+  --ring-m: 0.065;
+  --ring-r: 0.2;
+  --dim-r: calc(26 * var(--u));
+
+  width: calc(328 * var(--u));
+  transition:
+    width var(--dur-base) var(--ease-out),
+    translate var(--dur-base) var(--ease-out),
+    padding var(--dur-base) var(--ease-out),
+    corner-shape var(--dur-base) var(--ease-out),
+    border-radius var(--dur-base) var(--ease-out);
+}
+
+@supports (corner-shape: squircle) {
+  /* The bottom-left corner is the one plain circle on the card. */
+  .profile {
+    --glass-r: calc(67 * var(--u)) calc(44 * var(--u)) calc(45 * var(--u)) calc(24 * var(--u));
+
+    corner-shape: squircle squircle squircle round;
+  }
+
+  .profile[data-open] {
+    --glass-r: calc(80 * var(--u)) calc(44 * var(--u)) calc(45 * var(--u)) calc(24 * var(--u));
+  }
+}
+
+.profileHead {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  width: 100%;
+  height: calc(90 * var(--u));
+  padding: 0 calc(24 * var(--u));
+  text-align: left;
+  transition:
+    height var(--dur-base) var(--ease-out),
+    padding var(--dur-base) var(--ease-out);
+}
+
+.avatar,
+.drawer {
+  position: relative;
+  top: calc(0.4 * var(--u));
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  background-color: rgb(var(--ink) / 0.077);
+  transition:
+    width var(--dur-base) var(--ease-out),
+    height var(--dur-base) var(--ease-out);
+}
+
+.mark {
+  width: calc(20 * var(--u));
+  height: auto;
+}
+
+.who {
+  position: relative;
+  top: calc(0.5 * var(--u));
+  display: grid;
+  flex: 1;
+  white-space: nowrap;
+  transition: opacity var(--dur-quick) ease;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+  line-height: calc(23 * var(--u));
+}
+
+.role {
+  color: var(--ink-3);
+  font-size: calc(13 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+
+.drawer {
+  flex: none;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  color: var(--ink-3);
+  transition:
+    opacity var(--dur-quick) ease,
+    rotate var(--dur-base) var(--ease-out);
+}
+
+.profile[data-open] .drawer {
+  rotate: 180deg;
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-base) var(--ease-out),
+    opacity var(--dur-quick) ease;
+}
+
+.profile[data-open] .fold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* The header's box already holds the padding under it, and the rule sits
+   closer to the header's content than that — so the panel starts back up. */
+.foldInner {
+  min-height: 0;
+  margin: calc(-7 * var(--u)) calc(24 * var(--u)) 0;
+  overflow: hidden;
+}
+
+.dash {
+  height: calc(1 * var(--u));
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--ink) / 0.12) 0 calc(5 * var(--u)),
+    transparent calc(5 * var(--u)) calc(10 * var(--u))
+  );
+  background-position-x: calc(-2.4 * var(--u));
+}
+
+.label {
+  margin-top: calc(16 * var(--u));
+  color: var(--ink-3);
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: calc(21 * var(--u));
+}
+
+.made {
+  display: grid;
+  gap: calc(24 * var(--u));
+  margin: calc(16 * var(--u)) 0;
+}
+
+.madeRow {
+  display: flex;
+  gap: calc(8 * var(--u));
+  height: calc(43 * var(--u));
+}
+
+.madeIcon {
+  --sq-r: calc(20 * var(--u));
+
+  width: calc(43 * var(--u));
+  height: calc(43 * var(--u));
+}
+
+.madeText {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+}
+
+.madeName {
+  font-weight: 500;
+  line-height: calc(21 * var(--u));
+}
+
+.madeNote,
+.madeKind {
+  font-size: calc(12 * var(--u));
+  line-height: calc(18 * var(--u));
+}
+
+.madeNote {
+  color: var(--ink-2);
+}
+
+.madeNote[data-soon] {
+  color: rgb(var(--ink) / 0.2);
+}
+
+.madeKind {
+  margin-top: calc(1.7 * var(--u));
+  color: var(--ink-3);
+}
+
+.contacts {
+  display: flex;
+  gap: calc(12 * var(--u));
+  margin: calc(16 * var(--u)) 0 calc(23 * var(--u));
+}
+
+.contact {
+  display: grid;
+  place-items: center;
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  border-radius: 50%;
+  background-color: rgb(var(--ink) / 0.06);
+  transition: background-color var(--dur-quick) ease;
+}
+
+.contact:hover {
+  background-color: rgb(var(--ink) / 0.12);
+}
+
+.contactIcon {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+}
+
+.linkedin {
+  color: #4892da;
+}
+
+/* --- Phone ----------------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .header {
+    inset: calc(12 * var(--u)) calc(12 * var(--u)) auto;
+  }
+
+  .theme {
+    margin-left: calc(8 * var(--u));
+  }
+
+  .shareSlot[data-shown] {
+    width: calc(52 * var(--u));
+    margin-right: calc(8 * var(--u));
+  }
+
+  .share {
+    width: calc(52 * var(--u));
+    height: calc(52 * var(--u));
+    --glass-r: calc(26 * var(--u));
+  }
+
+  /* Four things in the row and not three: only the lit tab keeps its name. */
+  .tabName {
+    max-width: calc(60 * var(--u));
+    transition:
+      max-width var(--fold),
+      opacity var(--dur-quick) ease;
+  }
+
+  .header[data-study] .tab:not([aria-current]) {
+    gap: 0;
+  }
+
+  .header[data-study] .tab:not([aria-current]) .tabName {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .nav,
+  .theme {
+    height: calc(52 * var(--u));
+    --glass-r: calc(26 * var(--u));
+  }
+
+  .tab,
+  .tab:last-child {
+    width: auto;
+    padding: 0 calc(11 * var(--u));
+    border-radius: calc(22 * var(--u));
+  }
+
+  .knob {
+    display: none;
+  }
+
+  .half {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+  }
+
+  .halfIcon {
+    opacity: 1;
+  }
+
+  :global(html[data-theme="light"]) .half[data-half="light"],
+  :global(html[data-theme="dark"]) .half[data-half="dark"] {
+    display: none;
+  }
+
+  .profile {
+    --glass-r: calc(26 * var(--u));
+    --glass-c: calc(26 * var(--u));
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc(52 * var(--u));
+    padding-bottom: 0;
+    corner-shape: round;
+    transition:
+      width var(--dur-base) var(--ease-out),
+      border-radius var(--dur-base) var(--ease-out);
+  }
+
+  .profile[data-open] {
+    --glass-r: calc(34 * var(--u));
+    --glass-body: 0.97;
+
+    width: calc(100cqw - 24 * var(--u));
+  }
+
+  .profileHead {
+    height: calc(52 * var(--u));
+    padding: 0 calc(6 * var(--u));
+    overflow: hidden;
+    transition:
+      height var(--dur-base) var(--ease-out),
+      padding var(--dur-base) var(--ease-out);
+  }
+
+  .profile[data-open] .profileHead {
+    height: calc(84 * var(--u));
+    padding: 0 calc(20 * var(--u));
+  }
+
+  .who,
+  .drawer {
+    opacity: 0;
+    transition:
+      opacity var(--dur-quick) ease,
+      rotate var(--dur-base) var(--ease-out);
+  }
+
+  .profile[data-open] .who,
+  .profile[data-open] .drawer {
+    opacity: 1;
+  }
+
+  .avatar {
+    top: 0;
+  }
+
+  .fold {
+    width: calc(366 * var(--u));
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--dur-base) var(--ease-out),
+      opacity var(--dur-quick) ease,
+      visibility 0s var(--dur-base);
+  }
+
+  .profile[data-open] .fold {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* Shut, the panel is wider than the circle it lives in. */
+  .profile:not([data-open]) {
+    height: calc(52 * var(--u));
+    overflow: hidden;
+  }
+
+  .foldInner {
+    margin-inline: calc(20 * var(--u));
+  }
+
+  .controls {
+    margin-left: auto;
+  }
+}
+
+/* --- Reading ---------------------------------------------------------------
+   Going down a case study. The tabs fold into the lit one, which becomes the
+   way back, and the theme goes with them. */
+
+.header[data-down] .tab:not([aria-current]),
+.header[data-down] .theme {
+  max-width: 0;
+  padding-inline: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: clip;
+  transition-delay: 0s, 0s, 0s, 0s, var(--dur-quick);
+}
+
+.header[data-down] .theme {
+  margin-left: 0;
+}
+
+/* The card folds into its logo, and both ends draw in to the margin, 32 from
+   the corner. On a phone the card is that size to begin with. */
+@media (width > 700px) {
+  /* The homepage is one drawing and shrinks as one. A case study's text does
+     not, so on a tablet the header stops here rather than going on without it. */
+  .header[data-study] {
+    --u: max(100cqw / 1440, 0.8px);
+  }
+
+  .controls {
+    transition: translate var(--fold);
+  }
+
+  .header[data-away] .controls {
+    translate: calc(16 * var(--u)) calc(-16 * var(--u));
+  }
+
+  .header[data-away] .profile {
+    translate: calc(-16 * var(--u)) calc(-16 * var(--u));
+  }
+
+  .header[data-away] .profile[data-open] {
+    --glass-body: 0.97;
+  }
+
+  .header[data-away] .profile:not([data-open]) {
+    --glass-r: calc(22 * var(--u));
+    --glass-c: var(--glass-r);
+
+    /* Its height is its head's, below, which can be animated. */
+    width: calc(44 * var(--u));
+    padding-bottom: 0;
+    overflow: hidden;
+    corner-shape: round;
+  }
+
+  .header[data-away] .profile:not([data-open]) .profileHead {
+    height: calc(44 * var(--u));
+    padding: 0 calc(4 * var(--u));
+  }
+
+  .header[data-away] .profile:not([data-open]) .avatar {
+    top: 0;
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+  }
+
+  .header[data-away] .profile:not([data-open]) :is(.who, .drawer) {
+    opacity: 0;
+  }
+
+  /* Laid out at the width it opens to, whatever the card is at. */
+  .foldInner {
+    width: calc(280 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header * {
+    transition-duration: 0s !important;
+  }
+}

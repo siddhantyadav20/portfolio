@@ -1,3 +1,5 @@
+import { studyAt } from "@/components/site/sections";
+
 /**
  * Everything the Work page says about its four pieces of work, in one place.
  *
@@ -60,7 +62,7 @@ export const CASES: readonly Case[] = [
     film: media("hero.mp4"),
     still: media("hero-poster.jpg"),
     accent: "#8ec5ff",
-    cta: { label: "Read Case Study", href: "/work/inspection-photos" },
+    cta: { label: "Read Case Study", href: studyAt("inspection-photos") },
     /* One dot per inspector, which is why it is this number exactly. */
     dots: 12397,
     beats: [

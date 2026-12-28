@@ -5,7 +5,7 @@ import { intro, linkedin } from "@/content/site";
 import CtaPill from "@/components/primitives/CtaPill";
 import { externalLinkProps } from "@/lib/externalLink";
 import Chat from "./Chat";
-import { useMail } from "./Mail";
+import { useMail } from "@/components/site/Mail";
 import Walker, { type Cues } from "./Walker";
 import styles from "./Footer.module.css";
 

@@ -1,0 +1,14 @@
+/* The study starts under the header's card, which is 138 of 1440 down. */
+.page {
+  min-height: 100svh;
+  padding-top: max(120px, 12vw);
+  /* The pinned version strip steps right to clear the header, and on a tablet
+     that is further than the page is wide. */
+  overflow-x: clip;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding-top: 108px;
+  }
+}

@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId } from "react";
 import LogoMark from "@/components/brand/LogoMark";
 import { linkedin } from "@/content/site";
 import { DrawerIcon, GoogleIcon } from "./icons";
 import { useMail } from "./Mail";
-import styles from "./DraftHome.module.css";
+import look from "./look.module.css";
+import styles from "./SiteHeader.module.css";
 
 const MADE = [
   { name: "Suturo", kind: "Web app", note: "172 DAU, 1.1k Signups" },
@@ -14,20 +15,19 @@ const MADE = [
   { name: "Hoops 3v3", kind: "Web app", note: "To be released", soon: true },
 ];
 
-/** The one control the prototype wires up: the card opens into a panel. */
-export default function ProfileCard() {
-  const [open, setOpen] = useState(false);
+/** Who he is, opening into what he has made and how to reach him. */
+export default function ProfileCard({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const panel = useId();
   const mail = useMail();
 
   return (
-    <section className={`${styles.glass} ${styles.profile}`} data-open={open || undefined}>
+    <section className={`${look.glass} ${styles.profile}`} data-open={open || undefined}>
       <button
         type="button"
         className={styles.profileHead}
         aria-expanded={open}
         aria-controls={panel}
-        onClick={() => setOpen((was) => !was)}
+        onClick={onToggle}
       >
         <span className={styles.avatar}>
           <LogoMark className={styles.mark} data-draft-mark="" />
