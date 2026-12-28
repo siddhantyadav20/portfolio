@@ -6,7 +6,9 @@ import { lockPage } from "@/lib/pageLock";
 import { arrive, BOOT, booting } from "./arrival";
 import { CASES } from "./cases";
 import Designer, { Fingers, inks, LoosePen, puppet } from "./Designer";
+import { Performer } from "./perform";
 import { REST, type Pose } from "./pose";
+import { studio, type Studio } from "./studio";
 import styles from "./Loader.module.css";
 
 /* He stands at (150, 360) in a 480 by 360 box whose bottom is the card's top. */
@@ -28,8 +30,19 @@ const HANG = 360;
 const GRAB = 1000;
 const PEN = 1500;
 const GONE = 1840;
+/** The sculpted one takes longer over the last part, because he has a look
+    over the edge first. */
+const PEN_3D = 2050;
+const GONE_3D = 2480;
+/** And he comes up through the floor to start with. */
+const RISE = 620;
+/** How long to wait for him before sending on the drawing instead. */
+const PATIENCE = 2600;
 /** Gravity, in units a second a second, halved. */
 const G = 1030;
+
+/** What the sculpted one is filmed in: from left of his feet, and above them. */
+const VIEW = { left: 240, up: 470, w: 640, h: 520 };
 
 /** The lines the mark is built on: its box, and its two forty-fives. */
 const FAR = 1500;
@@ -163,7 +176,8 @@ export default function Loader() {
     const flown = gate + FLY;
     const froze = flown + WAVE;
     const drop = froze + DREAD;
-    const end = drop + GONE;
+    let pen = PEN;
+    let end = drop + GONE;
 
     const point = (i: number, f: number) => {
       const q = strokes[i].getPointAtLength(f * lens[i]);
@@ -171,17 +185,48 @@ export default function Loader() {
     };
     const start = point(0, 0);
 
+    const narrow = matchMedia("(max-width: 700px)").matches;
+    let over = false;
+    let clock = 0;
     let loaded = false;
     let hurried = false;
     void Promise.race([ready(), new Promise((r) => setTimeout(r, 8000))]).then(() => {
       loaded = true;
     });
+    /* ---- the sculpted one, if he gets here and this browser can show him.
+       The drawing of him stays out of it until that is known. */
+    const cast = find<HTMLElement>("cast");
+    const flat = [him, flying, ...hands];
+    for (const g of flat) g.style.visibility = "hidden";
+    const him3 = new Performer();
+    let real: Studio | null | undefined;
+    let res = 1;
+    const settle = (s: Studio | null) => {
+      if (real !== undefined || over) return s?.end();
+      real = s;
+      if (!s) {
+        for (const g of flat) g.style.visibility = "";
+        return;
+      }
+      clock = -RISE;
+      pen = PEN_3D;
+      end = drop + GONE_3D;
+      const box = s.canvas.style;
+      box.left = `${a.left + (FEET[0] - VIEW.left) * unit}px`;
+      box.top = `${a.bottom - VIEW.up * unit}px`;
+      box.width = `${VIEW.w * unit}px`;
+      box.height = `${VIEW.h * unit}px`;
+      res = Math.min(Math.min(devicePixelRatio, 2) * close.a, 1700 / (VIEW.w * unit));
+      s.size(Math.round(VIEW.w * unit * res), Math.round(VIEW.h * unit * res));
+    };
+    void studio(cast).then(settle);
+    const patience = setTimeout(() => settle(null), PATIENCE);
+
     const hurry = () => {
       hurried = true;
     };
     addEventListener("pointerdown", hurry);
 
-    let clock = 0;
     let pace = 1;
     let idle = 0;
     let held = 0;
@@ -208,6 +253,10 @@ export default function Loader() {
          extra; the fall is always at the speed things fall. */
       const target = clock > drop ? 1 : (loaded && clock < gate ? 1.35 : 1) * (hurried ? 1.7 : 1);
       pace += (target - pace) * Math.min(1, dt / 200);
+      if (real === undefined) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       clock += dt * pace;
       if (clock > gate && !loaded) {
         clock = gate;
@@ -266,6 +315,8 @@ export default function Loader() {
 
       // ---- him
       const pose: Pose = { ...REST };
+      // Side on to work, a step back to admire it, and round to you.
+      pose.yaw = clock < HELLO * 0.3 || clock > gate ? 0 : clock < drawn + 160 ? 0.62 : clock < filled + ADMIRE * 0.45 ? 0.42 : 0;
       const breath = Math.sin(idle / 520);
       const done = step(clock, drawn, drawn + 460);
       if (clock >= drawn) {
@@ -354,6 +405,7 @@ export default function Loader() {
       const air = clock - drop;
       let y = 0;
       let pull = 0;
+      let loose: { x: number; y: number; angle: number } | null = null;
       if (air > 0) {
         const panic = step(air, 0, 110);
         const down = Math.max(0, air - HANG) / 1000;
@@ -369,26 +421,60 @@ export default function Loader() {
         /* The pen goes up out of his hand and out of the picture, and is in no
            hurry to come back. It lands where he was. */
         const t = air / 1000;
-        const T = PEN / 1000;
+        const T = pen / 1000;
         const v = (REST.tip[1] - 40 + G * T * T) / T;
         flying.style.display = "";
-        flying.setAttribute(
+        loose = { x: mix(REST.tip[0], 2, clamp(t / T)), y: REST.tip[1] - v * t + G * t * t, angle: mix(34, 810, clamp(t / T)) };
+        flying.setAttribute("transform", `translate(${FEET[0] + loose.x} ${FEET[1] + loose.y}) rotate(${loose.angle})`);
+      }
+      if (real) {
+        // Up through the floor, a little too fast.
+        const up = clamp((clock + RISE) / RISE);
+        let high = up < 1 ? -340 * (1 - up) ** 2 * (1 - up * 1.9) : -y;
+        let deep = up < 1 ? mix(-60, 0, step(up, 0.45, 0.9)) : -62 * step(air, 0, HANG);
+        if (up < 0.5) pose.hands = [[52, -205], [-52, -205]];
+        let hang = 0;
+        const held = air - GRAB;
+        if (held > -40) {
+          // His hands arrive, and then as much of him as they can lift.
+          hang = 1;
+          const lift = 1 - Math.exp(-Math.max(0, held) / 85) * Math.cos(Math.max(0, held) / 95);
+          const slip = Math.max(0, air - pen - 30) / 1000;
+          high = mix(-330, -190, lift) - 26 * step(held, 700, 1000) - slip * slip * 2600;
+          deep = -62;
+          pose.flail = 0;
+          pose.lean = 0;
+          pose.mouth = "oh";
+          pose.wide = held < 720 ? 0.25 : 1;
+          pose.blink = Math.max(shut(drop + GRAB + 330), shut(drop + GRAB + 500));
+          pose.look = held < 170 ? [0, 0.2] : held < 640 ? [0, 0] : [0.1, -1];
+          pose.turn = pose.look[0];
+          if (air > pen) pose.blink = 1;
+        } else if (air > 0) pose.yaw = 0.75;
+        him3.play(pose, (dt * pace) / 1000, {
+          at: [0, high, deep],
+          hang,
+          loose: loose && { at: [loose.x, -loose.y, 6], angle: loose.angle, length: 168 },
+        });
+        const k = unit * res;
+        real.draw({
+          bones: him3.bones, mouth: him3.mouth, pen: him3.pen, edge: true, dark: dark ? 1 : 0,
+          scale: k, x: VIEW.left * k, y: VIEW.up * k, eye: [40, 150], middle: [20, clamp((high + 40) / 40) * 130],
+        });
+      } else {
+        strike(pose);
+        him.setAttribute(
           "transform",
-          `translate(${FEET[0] + mix(REST.tip[0], 2, clamp(t / T))} ${FEET[1] + REST.tip[1] - v * t + G * t * t}) rotate(${mix(34, 810, clamp(t / T))})`,
+          `translate(${FEET[0]} ${FEET[1] + y}) scale(${1 - pull * 0.05} ${1 + pull * 0.09})`,
         );
       }
-      strike(pose);
-      him.setAttribute(
-        "transform",
-        `translate(${FEET[0]} ${FEET[1] + y}) scale(${1 - pull * 0.05} ${1 + pull * 0.09})`,
-      );
 
       // ---- by the fingertips
       if (!grabbed && air > GRAB) {
         grabbed = true;
         bump(9, 460);
       }
-      if (!struck && air > PEN) {
+      if (!struck && air > pen) {
         struck = true;
         bump(5, 380);
       }
@@ -401,7 +487,8 @@ export default function Loader() {
         h.setAttribute("transform", `translate(${FEET[0] + (i ? 38 : -38) + shake} 0) scale(1 ${slap * (1 - slip)})`);
       });
 
-      if (lead) lead.style.opacity = `${step(air, HANG + 500, GRAB + 420)}`;
+      // On a phone his head is where the words go, so they wait for him.
+      if (lead) lead.style.opacity = `${real && narrow ? step(air, pen + 60, pen + 400) : step(air, HANG + 500, GRAB + 420)}`;
 
       if (clock >= end) {
         finish();
@@ -411,11 +498,13 @@ export default function Loader() {
       frame = requestAnimationFrame(tick);
     };
 
-    let over = false;
+    const dark = document.documentElement.dataset.theme === "dark";
     const finish = () => {
       if (over) return;
       over = true;
       cancelAnimationFrame(frame);
+      clearTimeout(patience);
+      real?.end();
       removeEventListener("pointerdown", hurry);
       if (mark) mark.style.visibility = "";
       if (lead) lead.style.opacity = "";
@@ -446,6 +535,7 @@ export default function Loader() {
             </g>
           </svg>
         </div>
+        <div className={styles.cast} data-l="cast" />
         <svg className={styles.hold} viewBox="0 -12 480 40">
           <g data-l="hand" transform="scale(1 0)"><Fingers /></g>
           <g data-l="hand" transform="scale(1 0)"><Fingers flip /></g>

@@ -6,11 +6,13 @@
  */
 export const BOOT = "data-draft-boot";
 export const SEEN = "sy-work-seen-v1";
+/** Him. See scripts/figure/build.mjs. */
+export const FIGURE = "/media/draft-home/figure.bin";
 const DONE = "sy-draft-arrived";
 
 /** Runs before paint. `?loader` plays it again, for looking at it. If the page's
  *  code never arrives to run the opening, the cover comes off by itself. */
-export const BOOT_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0],q=/[?&]loader\\b/.test(location.search);if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&(q||(!localStorage.getItem("${SEEN}")&&!(n&&n.type==="back_forward"))))document.documentElement.setAttribute("${BOOT}",""),setTimeout(function(){var d=document.documentElement;d.getAttribute("${BOOT}")===""&&d.removeAttribute("${BOOT}")},9e3)}catch(e){}`;
+export const BOOT_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0],q=/[?&]loader\\b/.test(location.search);if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&(q||(!localStorage.getItem("${SEEN}")&&!(n&&n.type==="back_forward"))))document.documentElement.setAttribute("${BOOT}",""),window.__him=fetch("${FIGURE}"),window.__him.catch(function(){}),setTimeout(function(){var d=document.documentElement;d.getAttribute("${BOOT}")===""&&d.removeAttribute("${BOOT}")},9e3)}catch(e){}`;
 
 export const booting = () => document.documentElement.hasAttribute(BOOT);
 

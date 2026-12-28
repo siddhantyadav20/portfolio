@@ -72,6 +72,16 @@
   overflow: visible;
 }
 
+/* The sculpted one. In front of the card, and he knows where its edge is. */
+.cast {
+  position: absolute;
+  inset: 0;
+}
+
+.cast canvas {
+  position: absolute;
+}
+
 /* Over the card, not behind it. */
 .hold {
   position: absolute;

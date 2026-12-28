@@ -40,6 +40,8 @@ export type Pose = {
   flail: number;
   /** Runs while flailing, in seconds. */
   time: number;
+  /** Turned to our right, radians. Only the sculpted one can. */
+  yaw?: number;
 };
 
 export const REST: Pose = {

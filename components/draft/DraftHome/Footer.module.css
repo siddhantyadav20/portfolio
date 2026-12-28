@@ -73,6 +73,43 @@
   pointer-events: visiblePainted;
 }
 
+/* Something to click. The drawing is what is clicked when it is the drawing. */
+.walker > rect {
+  display: none;
+  fill: transparent;
+}
+
+.walker[data-real] > rect {
+  display: block;
+}
+
+.walker[data-real] > g {
+  display: none;
+}
+
+.set {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The sculpted one, who carries his own picture about with him. */
+.booth {
+  position: absolute;
+  inset: 0;
+  /* His picture is wider than a phone, and the page is not to be. */
+  overflow-x: clip;
+}
+
+.booth canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+}
+
 /* --- Chat ---------------------------------------------------------------- */
 
 .chat {

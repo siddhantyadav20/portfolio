@@ -50,6 +50,16 @@ export class Tightrope {
   };
   /** Where somebody has hold of the line. */
   grab: { x: number; y: number } | null = null;
+  /** 0 to 1: how much of his mind is on staying up. Nobody does a flip and
+      frets about it. */
+  steady = 0;
+  /** How fast he is walking along it, and which way he is turned. */
+  vx = 0;
+  heading = 0;
+  private to: number | null = null;
+  private stride = 0;
+  /** On his way up from a jump he meant to do. */
+  private leapt = false;
   /** What he is looking at, if anything: from his face, roughly -1 to 1. */
   watch: P | null = null;
 
@@ -74,7 +84,7 @@ export class Tightrope {
   constructor(
     /** The line's length, where he stands on it, his size, and how far he sinks it. */
     readonly length: number,
-    readonly x: number,
+    public x: number,
     readonly size: number,
     sag: number,
   ) {
@@ -118,6 +128,22 @@ export class Tightrope {
     if (this.phase === "on") this.tipV += side * 2.3;
   }
 
+  /** Along the line to there. */
+  walk(to: number | null) {
+    this.to = to;
+  }
+  get walking() {
+    return this.to !== null;
+  }
+
+  /** Off the line, straight up. */
+  hop(speed: number) {
+    if (this.phase !== "on") return;
+    this.body = Math.min(this.body, this.at(this.x));
+    this.bodyV = -speed;
+    this.leapt = true;
+  }
+
   drop(from = 900, gone = 500) {
     if (this.phase !== "gone") return;
     this.from = from;
@@ -125,6 +151,8 @@ export class Tightrope {
     this.go("falling");
     this.body = -this.from;
     this.bodyV = 500;
+    this.vx = 0;
+    this.to = null;
     this.tip = 0.06;
     this.tipV = 0;
     this.pen.state = "none";
@@ -195,9 +223,10 @@ export class Tightrope {
         this.bodyV -= force * dt;
         this.push(this.x, (force * dt * this.mass) / dx, wide);
         // Thrown, but never as high as the words above him.
-        this.bodyV = Math.max(this.bodyV, -330);
+        if (!this.leapt) this.bodyV = Math.max(this.bodyV, -330);
       }
       this.body += this.bodyV * dt;
+      if (this.bodyV > 0) this.leapt = false;
     }
     for (let i = 1; i < NODES - 1; i++) y[i] = clamp(y[i] + v[i] * dt, -260, 260);
 
@@ -219,9 +248,10 @@ export class Tightrope {
       const sway = calm ? 0 : 0.5 * Math.sin(this.time * 1.7) + 0.4 * Math.sin(this.time * 2.9 + 1);
       // And a drop is a jolt, whichever way he happened to be going.
       const jolt = this.bodyV * 0.022 * Math.sin(this.time * 2.3);
+      this.tipV -= (this.tip * 70 + this.tipV * 12) * this.steady * dt;
       this.tipV += (9 * Math.sin(this.tip) + 14 * s + clamp(ds, -9, 9) * 4.4 + jolt + sway - fight - save) * dt;
       this.tip += this.tipV * dt;
-      const trouble = clamp(Math.abs(this.tip) * 2.6 + Math.abs(this.tipV) * 0.42 + Math.abs(this.bodyV) / 700 - 0.12);
+      const trouble = clamp(Math.abs(this.tip) * 2.6 + Math.abs(this.tipV) * 0.42 + (Math.abs(this.bodyV) / 700) * (1 - this.steady) - 0.12);
       this.worry += (trouble - this.worry) * Math.min(1, dt / (trouble > this.worry ? 0.06 : 0.7));
       this.wheel += dt * (4 + 12 * this.worry);
       if (!calm && this.time > this.gust) {
@@ -239,6 +269,21 @@ export class Tightrope {
       this.tip += Math.sign(this.tip) * 2.4 * dt;
       if (this.body > this.gone) this.go("gone");
     }
+
+    // ---- getting about
+    if (this.phase === "on") {
+      let go = 0;
+      if (this.to !== null) {
+        const far = this.to - this.x;
+        if (Math.abs(far) < 3) this.to = null;
+        else if (this.worry < 0.5) go = clamp(far * 3.2, -96, 96) * this.size;
+      }
+      this.vx += clamp(go - this.vx, -420 * dt, 420 * dt);
+      this.x += this.vx * dt;
+      this.stride = (this.stride + (Math.abs(this.vx) * dt) / (84 * this.size)) % 1;
+      const face = clamp(this.vx / 40, -1, 1);
+      this.heading += (face - this.heading) * Math.min(1, dt / 0.13);
+    } else this.heading = 0;
 
     // ---- the pen
     const { pen } = this;
@@ -300,6 +345,10 @@ export class Tightrope {
     // A leg goes out on the side he is not falling towards.
     this.kick = mix(this.kick, Math.sign(this.tip) * smooth(clamp((Math.abs(this.tip) - 0.2) / 0.34)), near(70));
     const out = this.kick;
+    /** One foot in front of the other, as much as he is walking. */
+    const gait = smooth(clamp(Math.abs(this.vx) / (36 * k)));
+    pose.yaw = this.heading * 1.12;
+    pose.hip = [hip[0], hip[1] + gait * (2.5 - 2.5 * Math.cos(this.stride * Math.PI * 4))];
     const foot = (side: 1 | -1): [P, number] => {
       const up = clamp(-side * out);
       const stand = side * mix(14, 4, Math.abs(out));
@@ -310,6 +359,20 @@ export class Tightrope {
         mix(floor - ANKLE, hip[1] - 84 + 46, up),
       ];
       const tilt = Math.atan2(this.at(this.x + stand * k + 12 * k) - this.at(this.x + stand * k - 12 * k), 24 * k) * deg;
+      if (gait > 0.001) {
+        const u = (this.stride + (side > 0 ? 0 : 0.5)) % 1;
+        const way = Math.sign(this.vx);
+        const swing = clamp((u - 0.5) * 2);
+        const along = way * (u < 0.5 ? 21 - 84 * u : -21 + 42 * smooth(swing));
+        const lift = Math.sin(swing * Math.PI) * 11;
+        const line = Math.min(this.at(this.x + along * k) / k, body);
+        const walk: P = [hip[0] + along, line - ANKLE - lift];
+        const roll = u < 0.5 ? way * clamp((u - 0.3) / 0.2) * 24 : way * (24 - 44 * swing);
+        return [
+          [mix(at[0], walk[0], gait * (1 - up)), mix(at[1], walk[1], gait * (1 - up))],
+          mix(mix(tilt, -side * 32, up), roll, gait * (1 - up)),
+        ];
+      }
       return [at, mix(tilt, -side * 32, up)];
     };
     const [f1, t1] = foot(1);
