@@ -1,0 +1,204 @@
+/* The Hoops card's court, and the room the game opens in. In the card, lengths
+   are design pixels times the frame's `--u`. */
+
+.court {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.court[data-there] {
+  opacity: 1;
+}
+
+/* Everywhere on the card that is not a button of its own. It leaves up and
+   down to the page, so a thumb can still scroll past. */
+.hands {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  corner-shape: inherit;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hands:active {
+  cursor: grabbing;
+}
+
+.hands:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: calc(-8 * var(--u));
+}
+
+.hint {
+  position: absolute;
+  right: calc(32 * var(--u));
+  bottom: calc(32 * var(--u));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: calc(48 * var(--u));
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  text-shadow: 0 0 calc(12 * var(--u)) rgb(20 10 4 / 0.75), 0 1px 2px rgb(20 10 4 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.hint[data-there] {
+  opacity: 1;
+}
+
+.hint span {
+  animation: hoops-said 260ms var(--ease-out);
+}
+
+.hint span[data-good] {
+  color: #8dffb0;
+}
+
+@keyframes hoops-said {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* --- The room ------------------------------------------------------------ */
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  container-type: size;
+  overflow: hidden;
+  background-color: #100c09;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.turn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* The game is a wide one with thumbs at both ends. On an upright phone it opens
+   lying down, so tipping the phone is all there is to do; a phone that turns
+   its own screen stops matching this and finds it the right way up. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .turn {
+    inset: 0 auto auto 100%;
+    width: 100cqh;
+    height: 100cqw;
+    padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top);
+    transform: rotate(90deg);
+    transform-origin: 0 0;
+  }
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 10px;
+}
+
+.back,
+.out {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.82);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.back {
+  padding-left: 8px;
+}
+
+.out {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.back svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .back:hover,
+  .out:hover {
+    color: #ffffff;
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+.back:focus-visible,
+.out:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+/* The gym, dimmed, until the game has drawn its own. */
+.stage {
+  position: relative;
+  background: linear-gradient(rgb(16 12 9 / 0.62), rgb(16 12 9 / 0.62)), url("/media/craft/hoops-gym.webp") center / cover;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.frame[data-in] {
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  .hint {
+    right: calc(24 * var(--u));
+    bottom: calc(24 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .court,
+  .hint,
+  .frame {
+    transition: none;
+  }
+
+  .hint span {
+    animation: none;
+  }
+}

@@ -38,6 +38,7 @@ const MORPH_NAMES = [
   "about-portrait",
   "colophon-frame",
   "canvas-frame",
+  "hoops-frame",
 ] as const;
 
 /** The block this file is about, so a stray `::view-transition` elsewhere in

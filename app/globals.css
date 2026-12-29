@@ -1427,6 +1427,7 @@ html[data-modal-open] body {
 ::view-transition-group(search-frame),
 ::view-transition-group(about-portrait),
 ::view-transition-group(colophon-frame),
+::view-transition-group(hoops-frame),
 ::view-transition-group(canvas-frame) {
   z-index: 1;
 }
@@ -1454,6 +1455,7 @@ html[data-modal-open] body {
 :root[data-morph="search-frame"]::view-transition-group(search-frame),
 :root[data-morph="about-portrait"]::view-transition-group(about-portrait),
 :root[data-morph="colophon-frame"]::view-transition-group(colophon-frame),
+:root[data-morph="hoops-frame"]::view-transition-group(hoops-frame),
 :root[data-morph="canvas-frame"]::view-transition-group(canvas-frame) {
   z-index: 3;
 }
@@ -1486,6 +1488,7 @@ html[data-modal-open] body {
 ::view-transition-image-pair(search-frame),
 ::view-transition-image-pair(about-portrait),
 ::view-transition-image-pair(colophon-frame),
+::view-transition-image-pair(hoops-frame),
 ::view-transition-image-pair(canvas-frame) {
   overflow: clip;
   border-radius: var(--morph-r);
@@ -1501,6 +1504,7 @@ html[data-modal-open] body {
 :root[data-morph-dir="out"]::view-transition-image-pair(search-frame),
 :root[data-morph-dir="out"]::view-transition-image-pair(about-portrait),
 :root[data-morph-dir="out"]::view-transition-image-pair(colophon-frame),
+:root[data-morph-dir="out"]::view-transition-image-pair(hoops-frame),
 :root[data-morph-dir="out"]::view-transition-image-pair(canvas-frame) {
   animation-direction: reverse;
 }
@@ -1535,12 +1539,14 @@ html[data-modal-open] body {
 ::view-transition-old(search-frame),
 ::view-transition-old(about-portrait),
 ::view-transition-old(colophon-frame),
+::view-transition-old(hoops-frame),
 ::view-transition-old(canvas-frame),
 :root[data-morph-dir="out"]::view-transition-new(inspection-frame),
 :root[data-morph-dir="out"]::view-transition-new(design-system-frame),
 :root[data-morph-dir="out"]::view-transition-new(search-frame),
 :root[data-morph-dir="out"]::view-transition-new(about-portrait),
 :root[data-morph-dir="out"]::view-transition-new(colophon-frame),
+:root[data-morph-dir="out"]::view-transition-new(hoops-frame),
 :root[data-morph-dir="out"]::view-transition-new(canvas-frame) {
   width: 100%;
   height: auto;
@@ -1552,12 +1558,14 @@ html[data-modal-open] body {
 ::view-transition-new(search-frame),
 ::view-transition-new(about-portrait),
 ::view-transition-new(colophon-frame),
+::view-transition-new(hoops-frame),
 ::view-transition-new(canvas-frame),
 :root[data-morph-dir="out"]::view-transition-old(inspection-frame),
 :root[data-morph-dir="out"]::view-transition-old(design-system-frame),
 :root[data-morph-dir="out"]::view-transition-old(search-frame),
 :root[data-morph-dir="out"]::view-transition-old(about-portrait),
 :root[data-morph-dir="out"]::view-transition-old(colophon-frame),
+:root[data-morph-dir="out"]::view-transition-old(hoops-frame),
 :root[data-morph-dir="out"]::view-transition-old(canvas-frame) {
   width: 100%;
   height: 100%;
@@ -1594,6 +1602,7 @@ html[data-modal-open] body {
 ::view-transition-old(search-frame),
 ::view-transition-old(about-portrait),
 ::view-transition-old(colophon-frame),
+::view-transition-old(hoops-frame),
 ::view-transition-old(canvas-frame) {
   animation: morph-contents-out calc(var(--morph-dur) * 0.32) ease-out forwards;
   mix-blend-mode: normal;
@@ -1604,6 +1613,7 @@ html[data-modal-open] body {
 ::view-transition-new(search-frame),
 ::view-transition-new(about-portrait),
 ::view-transition-new(colophon-frame),
+::view-transition-new(hoops-frame),
 ::view-transition-new(canvas-frame) {
   animation: morph-contents-in calc(var(--morph-dur) * 0.36) ease-out
     calc(var(--morph-dur) * 0.26) backwards;
