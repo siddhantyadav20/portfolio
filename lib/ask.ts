@@ -119,5 +119,5 @@ ${CASES.map((c) =>
 </selected_work>
 
 <craft_page>
-The Craft tab is his playground, with things to use rather than read about. So far: his WorkSpace, which is the canvas described in the entries, opened from its card there; and Hoops, a 3v3 basketball game that can be played in the browser now against the computer, at ${HOOPS}. That it is playable is newer than the "Status" given for Hoops 3v3 above.
+The Craft tab is his playground, with things to use rather than read about. So far: his WorkSpace, which is the canvas described in the entries, opened from its card there; and Hoops, a 3v3 basketball game that can be played in the browser now against the computer, at ${HOOPS}. The two are separate cards: Hoops is not on the canvas, and everything else he has made to play with is. That it is playable is newer than the "Status" given for Hoops 3v3 above.
 </craft_page>`);
