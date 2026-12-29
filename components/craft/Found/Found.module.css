@@ -1,0 +1,156 @@
+/* The Found card. Lengths are design pixels times the frame's `--u`. */
+
+.over {
+  transition: opacity 320ms ease;
+}
+
+/* The envelope, twice: its back with the inside showing, behind the phone, and
+   the pocket in front of it. */
+.envelope,
+.pocket {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-26 * var(--u));
+  width: calc(248 * var(--u));
+  height: calc(164 * var(--u));
+  margin-left: calc(-124 * var(--u));
+  border-radius: calc(5 * var(--u));
+  transform: rotate(-3deg);
+}
+
+.envelope {
+  background: linear-gradient(180deg, #5f4527, #8a6740);
+  box-shadow: 0 calc(-8 * var(--u)) calc(50 * var(--u)) rgb(0 0 0 / 0.5);
+}
+
+.pocket {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  clip-path: polygon(0 0, 50% 27%, 100% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgb(255 255 255 / 0.16), transparent 60%),
+    repeating-linear-gradient(35deg, rgb(0 0 0 / 0.025) 0 2px, transparent 2px 5px),
+    #b08a58;
+}
+
+.label {
+  position: absolute;
+  left: 11%;
+  bottom: 28%;
+  display: grid;
+  padding: calc(7 * var(--u)) calc(11 * var(--u));
+  background: #f1ece2;
+  color: #1b1a18;
+  font-family: var(--font-display);
+  font-size: calc(13 * var(--u));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(1.5deg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+/* Drawn at the size it is on the canvas, and made smaller. */
+.phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 320px;
+  height: 704px;
+  color: #f5f5f7;
+  /* Where the script has it, until there is one. */
+  transform: translate(calc(148 * var(--u)), calc(277 * var(--u))) translate(-50%, -50%) rotate(8deg)
+    scale(calc(0.3 * tan(atan2(var(--u), 1px))));
+}
+
+/* The rest of the phone is under the button that answers it. */
+.phone[data-out]::after {
+  content: "";
+  position: absolute;
+  inset: 52% 8px 0;
+  background: linear-gradient(transparent, rgb(10 8 7 / 0.94) 46%);
+}
+
+.hands {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  corner-shape: inherit;
+  cursor: grab;
+  /* Up is what this is for. The page still scrolls from anywhere else. */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hands:active {
+  cursor: grabbing;
+}
+
+.hands:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: calc(-8 * var(--u));
+}
+
+.pull {
+  position: absolute;
+  right: calc(34 * var(--u));
+  bottom: calc(30 * var(--u));
+  z-index: 3;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  color: #2b1c0c;
+  pointer-events: none;
+}
+
+.phone + .pocket ~ .answer.answer {
+  --in: 24;
+  --glass-body: 0.16;
+
+  right: calc(var(--in) * var(--u));
+  left: calc(var(--in) * var(--u));
+  z-index: 4;
+  justify-content: center;
+  animation: answer-in 420ms var(--ease-out) 260ms backwards;
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10 * var(--u)));
+  }
+}
+
+@media (max-width: 700px) {
+  /* The card is wider here, and everything in the picture with it. */
+  .envelope,
+  .pocket,
+  .phone {
+    --u: min(100cqw / 310.9, 1.687px);
+  }
+
+  /* A thumb that lands anywhere but the envelope is on its way past. */
+  .hands {
+    top: 44%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .over {
+    transition: none;
+  }
+
+  .phone + .pocket ~ .answer.answer {
+    animation: none;
+  }
+}

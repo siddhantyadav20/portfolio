@@ -1,6 +1,6 @@
 import "server-only";
 
-import { HOOPS } from "@/components/site/sections";
+import { HOOPS, SUTURO } from "@/components/site/sections";
 import { CASES } from "@/components/draft/DraftHome/cases";
 import { PALETTE_INDEX } from "@/content/palette";
 import { profile } from "@/content/canvas";
@@ -119,5 +119,12 @@ ${CASES.map((c) =>
 </selected_work>
 
 <craft_page>
-The Craft tab is his playground, with things to use rather than read about. So far: his WorkSpace, which is the canvas described in the entries, opened from its card there; and Hoops, a 3v3 basketball game that can be played in the browser now against the computer. Its card is a small game too: hold it to shoot and let go on the green. Play Now opens the whole game over the page; it is also at ${HOOPS}. The two are separate cards: Hoops is not on the canvas, and everything else he has made to play with is. That it is playable is newer than the "Status" given for Hoops 3v3 above.
+The Craft tab is his playground, with things to use rather than read about. Each card can be played with where it is, and the bigger ones open over the page:
+- WorkSpace: the canvas described in the entries, small enough to push around; press it for the whole of it.
+- My logo: its anchor points can be pulled, and it springs back.
+- Hoops: a 3v3 basketball game, playable in the browser now against the computer. In the card, hold to shoot and let go on the green; Play Now opens the whole game, which is also at ${HOOPS}. That it is playable is newer than the "Status" given for Hoops 3v3 above. It is not on the canvas.
+- Found: a mystery played on a missing person's phone. Pull the phone out of the envelope, then pick it up to play.
+- Mini me: a 3D figure of him, sculpted in code from distance fields and drawn without a 3D library. Drag to turn him, tap him for a trick, and a button shows the points he is made of.
+- Suturo: drag a rank along the line to see real past medical seat allotments from an official result. It states what happened and never what will; do not give counselling advice or chances. The app is at ${SUTURO}.
+- A scratch card with a design brief under it that can then be sketched, a sheet of stickers that each do a move, a pad to draw on, and a knotted line that can be pulled straight and then played like a string.
 </craft_page>`);

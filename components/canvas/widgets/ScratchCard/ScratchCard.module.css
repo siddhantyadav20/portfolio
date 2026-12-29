@@ -96,6 +96,8 @@
   background: rgba(var(--fg-rgb), 0.1);
   border: 1px solid rgba(var(--fg-rgb), 0.18);
   pointer-events: none;
+  /* The bob carries this too, and is off for anybody who asked for less. */
+  transform: translateX(-50%);
   animation: bob 2.4s ease-in-out infinite;
 }
 

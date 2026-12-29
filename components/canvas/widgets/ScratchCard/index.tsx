@@ -666,7 +666,11 @@ export default function ScratchCard() {
             }}
             onPointerMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              setCursor({ x: e.clientX - r.left, y: e.clientY - r.top });
+              // In the card's own pixels: it is seldom drawn at exactly 320.
+              const k = SIZE / r.width;
+              const x = (e.clientX - r.left) * k;
+              const y = (e.clientY - r.top) * k;
+              setCursor({ x, y });
 
               const d = downAt.current;
               if (!d) return;
@@ -687,7 +691,7 @@ export default function ScratchCard() {
 
               const p = toCard(e);
               scratchAt(p.x, p.y);
-              spawnDust(e.clientX - r.left, e.clientY - r.top);
+              spawnDust(x, y);
 
               /* px/ms since the last move, which is what the grain density and
                  brightness are driven by. Guarded against a zero delta: two

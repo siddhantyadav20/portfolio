@@ -11,8 +11,8 @@ import styles from "./Sticker.module.css";
 /* ===========================================================================
    A die-cut sticker.
 
-   Each one moves like the thing it is a picture of — see effects.ts. Hovering
-   plays it once; hovering again while it is still going does nothing, so you
+   Each one moves like the thing it is a picture of — see effects.ts. Hovering,
+   or a tap, plays it once; hovering again while it is still going does nothing, so you
    cannot stack them.
 
    No foil on any of them. The holographic sheen was a masked `plus-lighter`
@@ -109,6 +109,8 @@ export default function Sticker({
         void play();
       }}
       onMouseLeave={() => setLit(false)}
+      // A finger has nothing to hover with.
+      onClick={() => void play()}
     >
       <motion.span
         className={styles.shadow}

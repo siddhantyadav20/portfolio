@@ -1,0 +1,35 @@
+/* The knotty line's card. */
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.twine {
+  fill: none;
+  stroke: rgb(var(--ink));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hands {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hands:active {
+  cursor: grabbing;
+}
+
+.hands:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: calc(-8 * var(--u));
+}

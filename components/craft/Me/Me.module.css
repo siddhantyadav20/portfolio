@@ -1,0 +1,80 @@
+/* The designer's card. Lengths are design pixels times `--u`. */
+
+.booth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.booth canvas,
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* What he stands on: a shadow, that gets smaller when he leaves it. */
+.floor {
+  position: absolute;
+  bottom: calc(77 * var(--u));
+  left: 50%;
+  width: calc(150 * var(--u));
+  height: calc(22 * var(--u));
+  margin-left: calc(-75 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(70 22 0 / 0.42), transparent);
+  opacity: var(--shade, 1);
+  transform: scale(var(--shade, 1));
+}
+
+.hands {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hands:active {
+  cursor: grabbing;
+}
+
+.hands:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: calc(-8 * var(--u));
+}
+
+.booth ~ .how.how {
+  --in: 24;
+  --glass-body: 0.24;
+
+  right: calc(var(--in) * var(--u));
+  left: calc(var(--in) * var(--u));
+  z-index: 3;
+  justify-content: center;
+}
+
+/* Dimmer, with the lights down. */
+[data-bare] > .booth ~ .how.how {
+  --glass-body: 0.12;
+}
+
+@media (hover: hover) {
+  .booth ~ .how.how:hover {
+    --glass-body: 0.4;
+  }
+
+  [data-bare] > .booth ~ .how.how:hover {
+    --glass-body: 0.2;
+  }
+}
+
+@media (max-width: 700px) {
+  .floor {
+    --u: min(100cqw / 310.9, 1.687px);
+  }
+}

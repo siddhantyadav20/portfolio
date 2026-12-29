@@ -247,7 +247,9 @@
 /* On a phone it is as tall as what has been said, so that what there is to
    play with can be seen under it, and opens to its full height with the first
    question. */
-@media (max-width: 700px) {
+/* On top of the things rather than beside them: as tall as what is said, and
+   full height once there is a conversation. */
+@container (max-width: 1160px) {
   .panel {
     position: relative;
     top: auto;
@@ -260,7 +262,9 @@
   .panel[data-begun] {
     min-height: calc(478 * var(--u));
   }
+}
 
+@media (max-width: 700px) {
   .composer {
     padding-right: calc(10 * var(--u));
   }

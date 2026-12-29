@@ -1,0 +1,228 @@
+/* The Suturo card, in its own colours. Lengths are design pixels times `--u`. */
+
+.go {
+  transition: background-color 160ms ease;
+}
+
+.go svg {
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .go.go:hover {
+    --glass-body: 0.24;
+  }
+}
+
+/* Three rows and a bit of the ones either side. The middle one is yours. */
+.reel {
+  --row: calc(50 * var(--u));
+
+  position: absolute;
+  top: calc(106 * var(--u));
+  right: calc(32 * var(--u));
+  left: calc(32 * var(--u));
+  height: calc(var(--row) * 3);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent);
+}
+
+.reel ol {
+  margin: 0;
+  padding: var(--row) 0;
+  list-style: none;
+  will-change: transform;
+}
+
+.reel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: calc(16 * var(--u));
+  height: var(--row);
+  opacity: 0.12;
+}
+
+.course {
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: calc(23 * var(--u));
+}
+
+.college,
+.seats {
+  font-size: calc(13 * var(--u));
+  line-height: calc(18 * var(--u));
+  color: rgb(255 255 255 / 0.66);
+}
+
+.college {
+  grid-row: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.air {
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  line-height: calc(23 * var(--u));
+  color: #8fd3e0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.seats {
+  text-align: right;
+}
+
+.scale {
+  position: absolute;
+  right: calc(32 * var(--u));
+  bottom: calc(62 * var(--u));
+  left: calc(32 * var(--u));
+  height: calc(52 * var(--u));
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #8fd3e0;
+}
+
+.bars rect {
+  opacity: 0.26;
+}
+
+.tag {
+  position: absolute;
+  top: calc(-9 * var(--u));
+  bottom: 0;
+  width: calc(2 * var(--u));
+  margin-left: calc(-1 * var(--u));
+  background-color: #ffffff;
+  pointer-events: none;
+}
+
+.rank {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  padding: calc(5 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background-color: #ffffff;
+  color: #0b3f4a;
+  font-size: calc(14 * var(--u));
+  font-weight: 700;
+  line-height: calc(18 * var(--u));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+/* The hand's: over the bars and the tag, with nothing of its own to see. Half
+   a thumb wider at each end, so the thumb's middle is on the axis. */
+.range {
+  position: absolute;
+  inset: calc(-38 * var(--u)) calc(-22 * var(--u)) calc(-6 * var(--u));
+  width: calc(100% + 44 * var(--u));
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(44 * var(--u));
+  height: 100%;
+}
+
+.range::-moz-range-track {
+  background: none;
+}
+
+.range::-moz-range-thumb {
+  width: calc(44 * var(--u));
+  height: calc(100 * var(--u));
+  border: 0;
+  background: none;
+}
+
+.range:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: calc(12 * var(--u));
+}
+
+.ends {
+  position: absolute;
+  top: calc(100% + 5 * var(--u));
+  right: 0;
+  left: 0;
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  color: rgb(255 255 255 / 0.6);
+}
+
+.ends span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.ends span:first-child {
+  transform: none;
+}
+
+.source {
+  position: absolute;
+  bottom: calc(17 * var(--u));
+  left: calc(32 * var(--u));
+  z-index: 2;
+  font-size: calc(12 * var(--u));
+  line-height: calc(16 * var(--u));
+  color: rgb(255 255 255 / 0.6);
+}
+
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .reel,
+  .scale {
+    right: calc(24 * var(--u));
+    left: calc(24 * var(--u));
+  }
+
+  .reel {
+    top: calc(96 * var(--u));
+  }
+
+  .course {
+    font-size: calc(16 * var(--u));
+  }
+
+  .scale {
+    bottom: calc(80 * var(--u));
+  }
+
+  .source {
+    right: calc(24 * var(--u));
+    left: calc(24 * var(--u));
+  }
+}

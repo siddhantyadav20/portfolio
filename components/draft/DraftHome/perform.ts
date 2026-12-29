@@ -87,12 +87,13 @@ export class Performer {
    * `at` is where 0, 0 of the pose is, `size` how big he is there, and `spin`
    * how far he has gone over (radians, about his middle). `loose` is a pen that
    * nobody is holding, and stays where it is told whatever he does. `hang` is
-   * his hands on an edge at y = 0, and the rest of him under it.
+   * his hands on an edge at y = 0, and the rest of him under it. `round` is
+   * him on a turntable, radians, whatever he is doing up there.
    */
   play(
     p: Pose,
     dt: number,
-    o: { at?: V3; size?: number; spin?: number; loose?: { at: V3; angle: number; length: number } | null; hang?: number } = {},
+    o: { at?: V3; size?: number; spin?: number; loose?: { at: V3; angle: number; length: number } | null; hang?: number; round?: number } = {},
   ) {
     this.time += dt;
     this.change += dt;
@@ -309,8 +310,9 @@ export class Performer {
     const over = o.spin ?? 0;
     const flip = act === "flip" ? -smooth(clamp((t - 0.06) / 0.86)) * Math.PI * 2 : 0;
     let place: { turn: M3; at: V3 } | undefined;
-    if (size !== 1 || over || flip || o.at) {
-      const r = over || flip ? times(about([0, 0, 1], -over), about([1, 0, 0], flip)) : ONE;
+    if (size !== 1 || over || flip || o.at || o.round) {
+      const own = over || flip ? times(about([0, 0, 1], -over), about([1, 0, 0], flip)) : ONE;
+      const r = o.round ? times(about([0, 1, 0], o.round), own) : own;
       const pivot: V3 = [hips[0], hips[1] + (flip ? 22 : 30), 0];
       const m = r.map((c) => mul(c, size)) as unknown as M3;
       place = { turn: m, at: add(at, sub(mul(pivot, size), turn(m, pivot))) };

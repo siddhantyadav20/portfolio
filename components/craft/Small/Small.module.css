@@ -1,0 +1,80 @@
+/* The canvas's things, on cards. */
+
+/* 320 square inside, whatever the card is. `--k` is the card over 320. */
+.shrunk {
+  --k: 0.7875;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  transform: scale(calc(var(--k) * tan(atan2(var(--u), 1px))));
+  transform-origin: 0 0;
+}
+
+/* Its corners are the card's here, so it keeps still inside them. */
+.ticket.ticket [data-idle],
+.ticket.ticket [data-hovered] {
+  transform: none;
+  animation: none;
+}
+
+/* Sideways is a scratch, and up and down is still the page. */
+.ticket canvas {
+  touch-action: pan-y;
+}
+
+/* What is stuck on it can leave: one of them is a rocket. */
+.sheet.sheet {
+  z-index: 1;
+  overflow: visible;
+}
+
+.stuck {
+  position: absolute;
+  width: 144px;
+  height: 144px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: scale 200ms var(--ease-out);
+}
+
+.stuck[data-held] {
+  scale: 1.08;
+  cursor: grabbing;
+}
+
+.sleep {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  touch-action: pan-y;
+}
+
+.sleep span {
+  padding: 9px 16px;
+  border-radius: 20px;
+  background-color: rgb(var(--ink) / 0.9);
+  color: var(--ground);
+}
+
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+@media (max-width: 700px) {
+  .shrunk {
+    --k: 1.09375;
+  }
+}

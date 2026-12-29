@@ -137,7 +137,7 @@ function usePaper() {
   return theme === "dark" ? "#ECE4D2" : "#FDFAF3";
 }
 
-export default function Studio() {
+export default function Studio({ back = "Board" }: { back?: string }) {
   const studio = useSyncExternalStore(subscribeStudio, readStudio, noStudioServerSide);
   const rootRef = useRef<HTMLDivElement>(null);
   const open = !!studio?.open;
@@ -176,6 +176,7 @@ export default function Studio() {
         phase={studio.phase}
         landed={studio.landed}
         open={open}
+        back={back}
       />
     </div>
   );
@@ -186,11 +187,14 @@ function Desk({
   phase,
   landed,
   open,
+  back,
 }: {
   brief: Brief;
   phase: StudioPhase;
   landed: boolean;
   open: boolean;
+  /** What is under the desk, for the way back to it. */
+  back: string;
 }) {
   const paper = usePaper();
   const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -408,9 +412,9 @@ function Desk({
     <div className={styles.stage} data-step={phase}>
       {/* --- The bar ---------------------------------------------------- */}
       <header className={styles.bar}>
-        <button type="button" className={styles.back} onClick={closeStudio} aria-label="Back to the board">
+        <button type="button" className={styles.back} onClick={closeStudio} aria-label={`Back to the ${back.toLowerCase()}`}>
           <Ico d={PATHS.back} size={16} />
-          Board
+          {back}
         </button>
 
         <div className={styles.barMid}>

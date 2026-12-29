@@ -32,6 +32,9 @@ export type Shot = {
   edge?: boolean;
   /** The middle of what throws a shadow. */
   middle: readonly [number, number];
+  /** Above this height, in his units, he is only the points he is made of. The pen is
+      a pen whatever happens. */
+  bare?: number;
 };
 
 const FAR = 1150;
@@ -67,13 +70,14 @@ const SUN = [-0.46, 0.68, 0.72].map((v, _, a) => v / Math.hypot(...a)) as [numbe
 const VERT = `#version 300 es
 precision highp float;
 ${POSE}
-uniform vec4 uView; uniform vec3 uEye; uniform mat4 uSun;
-out vec3 vP; out vec3 vN; out vec3 vT; out vec3 vC; out vec4 vS; out float vAO; flat out int vM;
+uniform vec4 uView; uniform vec3 uEye; uniform mat4 uSun; uniform float uDot;
+out vec3 vP; out vec3 vN; out vec3 vT; out vec3 vC; out vec4 vS; out float vAO; flat out int vM; flat out int vHis;
 void main() {
   place(vP, vN, vT);
   float w = (${FAR}.0 - vP.z) / ${FAR}.0;
   vec2 q = vP.xy - uEye.xy + uEye.xy * w;
   gl_Position = vec4(q * uView.xy + uView.zw * w, -vP.z / 500.0 * w, w);
+  gl_PointSize = uDot; vHis = aBone.x < 32u ? 1 : 0;
   vS = uSun * vec4(vP + vN * 1.6, 1.0);
   vC = aCol.rgb; vAO = aNor.z; vM = int(aNor.w * 255.0 + 0.5);
 }`;
@@ -81,8 +85,8 @@ void main() {
 const FRAG = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
-in vec3 vP; in vec3 vN; in vec3 vT; in vec3 vC; in vec4 vS; in float vAO; flat in int vM;
-uniform vec3 uEye; uniform vec3 uSunAt; uniform float uEdge; uniform float uDark; uniform vec3 uMouth;
+in vec3 vP; in vec3 vN; in vec3 vT; in vec3 vC; in vec4 vS; in float vAO; flat in int vM; flat in int vHis;
+uniform vec3 uEye; uniform vec3 uSunAt; uniform float uEdge; uniform float uDark; uniform vec3 uMouth; uniform float uBare; uniform float uDot;
 uniform sampler2DShadow uShade;
 out vec4 color;
 vec3 lin(vec3 c) { return c * (c * (c * 0.305306 + 0.682171) + 0.012523); }
@@ -108,8 +112,15 @@ float shade() {
 void main() {
   // The top of the card he is on: below it, whatever is behind it is hidden.
   if (uEdge > 0.5 && vP.z < 0.0 && (vP.y - uEye.y) * ${FAR}.0 / (${FAR}.0 - vP.z) + uEye.y < 0.0) discard;
+  if ((vP.y > uBare && vHis == 1) != (uDot > 0.0)) discard;
   vec3 n = normalize(vN);
   vec3 v = normalize(vec3(uEye.xy, ${FAR}.0) - vP);
+  if (uDot > 0.0) {
+    if (dot(n, v) < 0.0 || vM == 7) discard;
+    float near = smoothstep(26.0, 0.0, vP.y - uBare);
+    color = vec4(mix(vec3(1.0, 0.56, 0.26) * (0.34 + 0.66 * max(dot(n, uSunAt), 0.0)), vec3(1.0, 0.93, 0.84), near), 1.0);
+    return;
+  }
   if (!gl_FrontFacing) n = -n;
   float nv = max(dot(n, v), 0.0);
   vec3 r = reflect(-v, n);
@@ -324,7 +335,7 @@ export class Studio {
         throw new Error(gl.getProgramInfoLog(p) || gl.getAttachedShaders(p)?.map((s) => gl.getShaderInfoLog(s)).join() || "shader");
       }
     }
-    for (const u of ["uView", "uEye", "uSun", "uSunAt", "uDark", "uMouth", "uShade", "uEdge", "uBones"]) this.at[u] = gl.getUniformLocation(this.look, u);
+    for (const u of ["uView", "uEye", "uSun", "uSunAt", "uDark", "uMouth", "uShade", "uEdge", "uBones", "uBare", "uDot"]) this.at[u] = gl.getUniformLocation(this.look, u);
     this.at.castSun = gl.getUniformLocation(this.cast, "uSun");
     this.at.castBones = gl.getUniformLocation(this.cast, "uBones");
 
@@ -405,7 +416,14 @@ export class Studio {
     gl.uniform1f(at.uEdge, s.edge ? 1 : 0);
     gl.uniform1i(at.uShade, 0);
     gl.uniform4fv(at.uBones, s.bones);
+    gl.uniform1f(at.uBare, s.bare ?? 1e6);
+    gl.uniform1f(at.uDot, 0);
     gl.drawElements(gl.TRIANGLES, solid, gl.UNSIGNED_SHORT, 0);
+    if (s.bare !== undefined) {
+      gl.uniform1f(at.uDot, Math.max(1, s.scale * 0.62));
+      gl.drawArrays(gl.POINTS, 0, mesh.vertices.byteLength / 20);
+      gl.uniform1f(at.uDot, 0);
+    }
     // The mouth is on his face, and the glass is in front of it.
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

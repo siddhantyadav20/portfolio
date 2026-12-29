@@ -1,5 +1,5 @@
-/* The Hoops card's court, and the room the game opens in. In the card, lengths
-   are design pixels times the frame's `--u`. */
+/* The Hoops card's court, and what is in the room the game opens in. In the card,
+   lengths are design pixels times the frame's `--u`. */
 
 .court {
   position: absolute;
@@ -74,99 +74,12 @@
   }
 }
 
-/* --- The room ------------------------------------------------------------ */
-
-.room {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  container-type: size;
-  overflow: hidden;
-  background-color: #100c09;
-  color: #ffffff;
-  font-size: 14px;
-}
-
-.turn {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-}
-
-/* The game is a wide one with thumbs at both ends. On an upright phone it opens
-   lying down, so tipping the phone is all there is to do; a phone that turns
-   its own screen stops matching this and finds it the right way up. */
-@media (orientation: portrait) and (pointer: coarse) {
-  .turn {
-    inset: 0 auto auto 100%;
-    width: 100cqh;
-    height: 100cqw;
-    padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top);
-    transform: rotate(90deg);
-    transform-origin: 0 0;
-  }
-}
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
-  padding: 0 10px;
-}
-
-.back,
-.out {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 18px;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.82);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.back {
-  padding-left: 8px;
-}
-
-.out {
-  color: rgb(255 255 255 / 0.6);
-}
-
-.back svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (hover: hover) {
-  .back:hover,
-  .out:hover {
-    color: #ffffff;
-    background-color: rgb(255 255 255 / 0.1);
-  }
-}
-
-.back:focus-visible,
-.out:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: -2px;
-}
+/* --- The room: the game's own part of it --------------------------------- */
 
 /* The gym, dimmed, until the game has drawn its own. */
-.stage {
-  position: relative;
+.gym {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(rgb(16 12 9 / 0.62), rgb(16 12 9 / 0.62)), url("/media/craft/hoops-gym.webp") center / cover;
 }
 

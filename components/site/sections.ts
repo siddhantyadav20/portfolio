@@ -13,3 +13,5 @@ export const isStudy = (path: string) => path.startsWith(`${ROOT}/work/`);
 
 /** The game, where it is played. Its own project, put up from its own `main`. */
 export const HOOPS = "https://game-hoops.vercel.app";
+
+export const SUTURO = "https://suturo.vercel.app";
