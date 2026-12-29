@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { escapeFromField } from "@/lib/modalShell";
 import { BriefcaseIcon, CraftIcon } from "./icons";
 import ProfileCard from "./ProfileCard";
-import { WORK, isStudy } from "./sections";
+import { CRAFT, WORK, isStudy } from "./sections";
 import ShareLink from "./ShareLink";
 import ThemeSwitch from "./ThemeSwitch";
 import { useReading } from "./useReading";
@@ -29,6 +29,12 @@ export default function SiteHeader() {
   const path = usePathname();
   const router = useRouter();
   const study = isStudy(path);
+  /** Already there: the top of it. */
+  const toTop = (here: string) => (e: MouseEvent) => {
+    if (path !== here || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const [open, setOpen] = useState(false);
   const { away, down } = useReading(study, () => setOpen(false));
 
@@ -56,6 +62,7 @@ export default function SiteHeader() {
       <header
         className={`${look.tokens} ${styles.header}`}
         data-study={study || undefined}
+        data-craft={path === CRAFT || undefined}
         data-away={away || undefined}
         data-down={down || undefined}
       >
@@ -67,17 +74,17 @@ export default function SiteHeader() {
               href={WORK}
               className={styles.tab}
               aria-current={path === WORK ? "page" : study ? "true" : undefined}
-              onClick={(e) => {
-                if (path !== WORK || e.metaKey || e.ctrlKey || e.shiftKey) return;
-                // Already here: the top of it.
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={toTop(WORK)}
             >
               <BriefcaseIcon className={styles.tabIcon} />
               <span className={styles.tabName}>Work</span>
             </Link>
-            <Link href="/canvas" className={styles.tab}>
+            <Link
+              href={CRAFT}
+              className={styles.tab}
+              aria-current={path === CRAFT ? "page" : undefined}
+              onClick={toTop(CRAFT)}
+            >
               <CraftIcon className={styles.tabIcon} />
               <span className={styles.tabName}>Craft</span>
             </Link>

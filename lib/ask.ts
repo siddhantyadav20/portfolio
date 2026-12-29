@@ -1,5 +1,6 @@
 import "server-only";
 
+import { HOOPS } from "@/components/site/sections";
 import { CASES } from "@/components/draft/DraftHome/cases";
 import { PALETTE_INDEX } from "@/content/palette";
 import { profile } from "@/content/canvas";
@@ -106,7 +107,7 @@ export const ASK_SYSTEM = system();
  */
 export const ASK_SYSTEM_WORK = system(`
 <selected_work>
-These four are what the page the visitor is on shows. Two names are nearly the same and are different things: "WINconnect" here is a CRM, and "WinConnect" in the entries is a design system. Prefer the CRM if a question about it could mean either.
+These four are what the homepage the visitor came from shows. Two names are nearly the same and are different things: "WINconnect" here is a CRM, and "WinConnect" in the entries is a design system. Prefer the CRM if a question about it could mean either.
 
 ${CASES.map((c) =>
   [
@@ -115,4 +116,8 @@ ${CASES.map((c) =>
     c.cta.href ? `  ${c.cta.label}: ${c.cta.href}` : `  Status: ${c.cta.label}`,
   ].join("\n"),
 ).join("\n\n")}
-</selected_work>`);
+</selected_work>
+
+<craft_page>
+The Craft tab is his playground, with things to use rather than read about. So far: his WorkSpace, which is the canvas described in the entries, opened from its card there; and Hoops, a 3v3 basketball game that can be played in the browser now against the computer, at ${HOOPS}. That it is playable is newer than the "Status" given for Hoops 3v3 above.
+</craft_page>`);

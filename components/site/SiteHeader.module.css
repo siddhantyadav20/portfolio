@@ -637,6 +637,11 @@ a.tab:hover {
     --u: max(100cqw / 1440, 0.8px);
   }
 
+  /* As Craft does, which is under it. */
+  .header[data-craft] {
+    --u: max(100cqw / 1440, min(100cqw / 1113, 0.8px));
+  }
+
   .controls {
     transition: translate var(--fold);
   }

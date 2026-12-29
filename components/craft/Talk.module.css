@@ -1,0 +1,285 @@
+/* The conversation on Craft. Lengths are design pixels times `--u`. */
+
+.panel {
+  --card: #e9e9e8;
+  --bubble: #ffffff;
+  --field: #ffffff;
+  --round: 43;
+
+  position: sticky;
+  /* Under the header, or as far up as it takes to have the whole of it. */
+  top: min(calc(211 * var(--u)), calc(100svh - 494 * var(--u)));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  height: calc(478 * var(--u));
+  padding: calc(24 * var(--u));
+  border-radius: calc(var(--round) * var(--u));
+  background-color: var(--card);
+  line-height: calc(21 * var(--u));
+  animation: talk-in 620ms var(--ease-out) backwards;
+}
+
+@supports (corner-shape: squircle) {
+  .panel {
+    border-radius: calc(var(--round) * 1.75 * var(--u));
+    corner-shape: squircle;
+  }
+}
+
+:global(html[data-theme="dark"]) .panel {
+  --card: #2b2b2b;
+  --bubble: #222222;
+  --field: #222222;
+}
+
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.his {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: calc(10 * var(--u));
+}
+
+.face {
+  flex: none;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bubble {
+  position: relative;
+  min-width: 0;
+  max-width: calc(264 * var(--u));
+  /* Figma seats Outfit a pixel lower in its line than the browser does. */
+  padding: calc(13 * var(--u)) calc(12 * var(--u)) calc(11 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background-color: var(--bubble);
+}
+
+.bubble > p + p {
+  margin-top: calc(21 * var(--u));
+}
+
+.tail {
+  position: absolute;
+  bottom: 0;
+  left: calc(-8 * var(--u));
+  width: calc(16 * var(--u));
+  height: calc(12 * var(--u));
+  color: var(--bubble);
+}
+
+.yours {
+  flex: none;
+  align-self: flex-end;
+  max-width: calc(264 * var(--u));
+  padding: calc(12 * var(--u));
+  border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(5 * var(--u)) calc(16 * var(--u));
+  background-color: rgb(var(--ink));
+  color: var(--ground);
+  overflow-wrap: anywhere;
+}
+
+.yours,
+.his:not(:first-child) {
+  animation: line-in 320ms var(--ease-out) backwards;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.untangling {
+  display: block;
+  width: calc(74 * var(--u));
+  height: calc(21 * var(--u));
+}
+
+.untangling path {
+  fill: none;
+  stroke: rgb(var(--ink));
+  stroke-width: 34px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mailRow {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  margin-top: calc(10 * var(--u));
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+}
+
+.mailRow .mailNow {
+  padding: calc(5 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background-color: rgb(var(--ink));
+  color: var(--ground);
+}
+
+.mailRow button:not(.mailNow) {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* --- The field ------------------------------------------------------------ */
+
+.composer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(56 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border-radius: calc(28 * var(--u));
+  background-color: var(--field);
+  box-shadow: 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(var(--ink) / 0.16);
+  transition: box-shadow var(--dur-quick) ease;
+}
+
+.composer:focus-within {
+  box-shadow: 0 0 0 max(1px, calc(1.5 * var(--u))) rgb(var(--ink) / 0.5);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: calc(1.5 * var(--u)) 0 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+}
+
+.composer input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* 20 to look at and 40 to press. */
+.mic {
+  flex: none;
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+  padding: calc(10 * var(--u));
+}
+
+.mic[data-on] {
+  color: #e5484d;
+}
+
+.mic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  border-radius: 50%;
+  background-color: rgb(var(--ink));
+  color: var(--ground);
+  transition:
+    background-color var(--dur-quick) ease,
+    color var(--dur-quick) ease;
+}
+
+.send:disabled {
+  background-color: rgb(var(--ink) / 0.165);
+  color: rgb(var(--ink));
+}
+
+.send svg {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+}
+
+/* Owned up to as soon as there is an answer to own up about. */
+.small {
+  position: absolute;
+  right: 0;
+  bottom: calc(5 * var(--u));
+  left: 0;
+  color: var(--ink-3);
+  font-size: calc(10.5 * var(--u));
+  line-height: calc(14 * var(--u));
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+
+.panel[data-begun] .small {
+  opacity: 1;
+}
+
+/* On a phone it is as tall as what has been said, so that what there is to
+   play with can be seen under it, and opens to its full height with the first
+   question. */
+@media (max-width: 700px) {
+  .panel {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    max-height: calc(478 * var(--u));
+    transition: min-height var(--dur-base) var(--ease-out);
+  }
+
+  .panel[data-begun] {
+    min-height: calc(478 * var(--u));
+  }
+
+  .composer {
+    padding-right: calc(10 * var(--u));
+  }
+
+  /* 16px at least, or the page zooms in to meet it. */
+  .composer input {
+    font-size: max(16px, calc(14 * var(--u)));
+  }
+
+  .send {
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .yours,
+  .his:not(:first-child) {
+    animation: none;
+  }
+}

@@ -1,0 +1,298 @@
+/* Craft. Lengths are design pixels times `--u`; see site/look.module.css. */
+
+.page {
+  container-type: inline-size;
+  display: flow-root;
+  position: relative;
+  min-height: 100svh;
+  background-color: var(--ground);
+}
+
+/* Two columns that shrink as one, and more slowly than the homepage does,
+   because this has a conversation in it that has to stay readable. 1113 is
+   where the second column ends, with its margin. */
+.frame {
+  --u: max(100cqw / 1440, min(100cqw / 1113, 0.8px));
+
+  display: grid;
+  grid-template-columns: calc(444 * var(--u)) auto;
+  gap: calc(48 * var(--u));
+  align-items: start;
+  padding: calc(211 * var(--u)) calc(48 * var(--u)) calc(48 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+
+.things {
+  display: grid;
+  gap: calc(48 * var(--u));
+  justify-items: start;
+}
+
+/* --- A thing -------------------------------------------------------------- */
+
+/* The whole card is pressed, and its button is what is followed. */
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--round) * var(--u));
+  transition: transform 420ms var(--ease-out);
+  animation: craft-in 620ms var(--ease-out) backwards;
+}
+
+@supports (corner-shape: squircle) {
+  .card {
+    border-radius: calc(var(--round) * 1.75 * var(--u));
+    corner-shape: squircle;
+  }
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: scale(1.012);
+  }
+}
+
+@keyframes craft-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.space {
+  --round: 26;
+
+  width: calc(368 * var(--u));
+  height: calc(264 * var(--u));
+  background-color: #ececec;
+  animation-delay: 60ms;
+}
+
+/* The lip of the window onto it. */
+.space::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: inset 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+
+.hoops {
+  --round: 40;
+
+  width: calc(525 * var(--u));
+  height: calc(405 * var(--u));
+  background-color: #3b2c1d;
+  color: #ffffff;
+  animation-delay: 120ms;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The shade the words are read on, from the top left. */
+.hoops::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(109deg, rgb(0 0 0 / 0.6) 11%, transparent 56%);
+}
+
+.title,
+.line {
+  position: absolute;
+  left: calc(32 * var(--u));
+  z-index: 2;
+}
+
+.title {
+  top: calc(24 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(32 * var(--u));
+  font-weight: 700;
+  line-height: calc(48 * var(--u));
+}
+
+.line {
+  top: calc(72 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: calc(24 * var(--u));
+}
+
+/* --- Its buttons ----------------------------------------------------------
+   Named through the card, to come before the glass whatever order the two
+   stylesheets arrive in. */
+
+.card .pill {
+  --glass-r: calc(24 * var(--u));
+
+  position: absolute;
+  bottom: calc(var(--in) * var(--u));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  height: calc(48 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* What makes the whole card the button's: it reaches past the card on every
+   side, and the card cuts it off. An element, because the glass is made of
+   both of the pill's own. */
+.reach {
+  position: absolute;
+  inset: calc(-560 * var(--u));
+}
+
+.card .pill::before {
+  transition: background-color var(--dur-base) ease;
+}
+
+.pillIcon {
+  flex: none;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+/* Light in both themes: so is the picture it lies on. */
+.card .enter {
+  --in: 16;
+  --ink: 255 255 255;
+  --body: 246 246 246;
+  --shine: 3;
+  --glass-body: 0.86;
+  --lift: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.06), 0 calc(6 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.08);
+
+  right: calc(var(--in) * var(--u));
+  color: #222222;
+}
+
+.card:hover .enter {
+  --body: 255 255 255;
+  --glass-body: 0.95;
+}
+
+/* The frame's clear glass, lit all the way round. */
+.card .live,
+.card .play {
+  --ink: 255 255 255;
+  --body: 255 255 255;
+  --glass-body: 0.09;
+  --shine: 1;
+  --lift: 0 0 0 transparent;
+  --ring-l: 0.5;
+  --ring-m: 0.5;
+  --ring-r: 0.72;
+  --dim: 0.6;
+}
+
+.card .play {
+  --in: 32;
+
+  left: calc((var(--in) - 1) * var(--u));
+  padding: 0 calc(17.5 * var(--u));
+  font-size: calc(15 * var(--u));
+}
+
+.card:hover .play {
+  --glass-body: 0.2;
+}
+
+.card .live {
+  --glass-r: calc(16 * var(--u));
+  --ring-l: 0.62;
+  --ring-m: 0.4;
+  --ring-r: 0.4;
+
+  position: absolute;
+  top: calc(32 * var(--u));
+  right: calc(32 * var(--u));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  height: calc(32 * var(--u));
+  padding: 0 calc(17 * var(--u));
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+}
+
+.dot {
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+@media (max-width: 700px) {
+  .frame {
+    --u: min(100cqw / 390, 1.345px);
+
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(20 * var(--u));
+    padding: calc(112 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
+  }
+
+  .things {
+    gap: calc(20 * var(--u));
+  }
+
+  .space,
+  .hoops {
+    width: 100%;
+    height: auto;
+  }
+
+  .space {
+    aspect-ratio: 368 / 264;
+  }
+
+  .hoops {
+    --round: 34;
+
+    aspect-ratio: 350 / 290;
+  }
+
+  .title,
+  .line {
+    left: calc(24 * var(--u));
+  }
+
+  .title {
+    top: calc(16 * var(--u));
+  }
+
+  .line {
+    top: calc(62 * var(--u));
+  }
+
+  .card .live {
+    top: calc(24 * var(--u));
+    right: calc(24 * var(--u));
+  }
+
+  .card .play {
+    --in: 24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

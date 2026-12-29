@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOOT_SCRIPT } from "@/components/draft/DraftHome/arrival";
-import { isStudy, studyAt, WORK } from "@/components/site/sections";
+import { CRAFT, isStudy, studyAt, WORK } from "@/components/site/sections";
 import { readingAt } from "@/components/site/useReading";
 
 const walk = (...ys: number[]) =>
@@ -34,6 +34,7 @@ describe("where things are", () => {
   it("knows a study from the homepage", () => {
     expect(isStudy(studyAt("search"))).toBe(true);
     expect(isStudy(WORK)).toBe(false);
+    expect(isStudy(CRAFT)).toBe(false);
   });
 
   it("opens only on the homepage", () => {
@@ -54,5 +55,6 @@ describe("where things are", () => {
     };
     expect(run(WORK)).toHaveLength(1);
     expect(run(studyAt("search"))).toHaveLength(0);
+    expect(run(CRAFT)).toHaveLength(0);
   });
 });
