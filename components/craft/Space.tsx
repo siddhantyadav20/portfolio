@@ -6,6 +6,7 @@ import { loadSurface, useCanvasOverlay } from "@/components/canvas/useCanvasOver
 import look from "@/components/site/look.module.css";
 import { CANVAS_MORPH } from "@/content/canvas";
 import { prefetchDiscArt } from "@/lib/discArt";
+import { SOFT } from "./pictures";
 import styles from "./Craft.module.css";
 
 /** Everything the canvas needs, fetched in the moment before the click. */
@@ -38,6 +39,8 @@ export default function Space() {
           width={1104}
           height={792}
           unoptimized
+          placeholder="blur"
+          blurDataURL={SOFT.workspace}
           preload
           className={styles.picture}
         />

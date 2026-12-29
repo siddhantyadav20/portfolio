@@ -4,6 +4,7 @@ import SmoothScroll from "@/components/interaction/SmoothScroll";
 import look from "@/components/site/look.module.css";
 import { HOOPS } from "@/components/site/sections";
 import { GameIcon } from "./icons";
+import { SOFT } from "./pictures";
 import Space from "./Space";
 import Talk from "./Talk";
 import styles from "./Craft.module.css";
@@ -34,6 +35,8 @@ export default function Craft() {
               width={1318}
               height={1017}
               unoptimized
+              placeholder="blur"
+              blurDataURL={SOFT.hoops}
               preload
               className={styles.picture}
             />
