@@ -361,7 +361,7 @@ export class Play {
     const vw = w / (k * s);
     const vh = h / (k * s);
     const x = hold(PLATE.w / 2 + 70 * this.zoom, PLATE.w, vw);
-    const y = hold(PLATE.h / 2 - 20 * this.zoom, PLATE.h, vh);
+    const y = hold(PLATE.h * 0.62 - 20 * this.zoom, PLATE.h, vh);
     c.setTransform(k * s, 0, 0, k * s, (vw / 2 - x) * k * s, (vh / 2 - y) * k * s);
     c.drawImage(this.gym, 0, 0);
 

@@ -6,6 +6,7 @@ import { did, thing } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
+import Piece from "../Piece";
 import { everyFrame } from "../spring";
 import { twang } from "../twang";
 import { Jelly, type Hold } from "./jelly";
@@ -106,8 +107,8 @@ export default function Mark() {
   };
 
   return (
+    <Piece half name="Soft logo" line="My mark, with every anchor point on a spring.">
     <article ref={card} {...thing("logo")} className={`${craft.card} ${craft.paper} ${craft.mark}`}>
-      <h2 className="srOnly">My logo, as something soft</h2>
       <svg ref={svg} viewBox={VIEW} className={styles.logo} data-held={holding || undefined} aria-hidden="true">
         {REST.parts.map(({ tone }, i) => (
           <path key={i} data-m={i} d={REST.path(i)} className={tone === "s" ? styles.toneS : styles.toneY} />
@@ -151,7 +152,8 @@ export default function Mark() {
           twang(140, 0.6, 0.7);
         }}
       />
-      <p className={craft.hint} data-gone={used || undefined} aria-hidden="true">Bend my logo</p>
+      <p className={craft.hint} data-gone={used || undefined} aria-hidden="true">Bend it</p>
     </article>
+    </Piece>
   );
 }

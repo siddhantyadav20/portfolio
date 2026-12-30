@@ -6,6 +6,7 @@ import { did, thing } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
+import Piece from "../Piece";
 import { clamp, everyFrame, smooth, Spring } from "../spring";
 import { twang } from "../twang";
 import styles from "./Twine.module.css";
@@ -116,8 +117,8 @@ export default function Twine() {
   };
 
   return (
+    <Piece name="Knotty line" line="Pull the knot out and it becomes an instrument, with twelve notes along it.">
     <article ref={card} {...thing("knot")} className={`${craft.card} ${craft.paper} ${craft.twine}`}>
-      <h2 className="srOnly">A line in a knot</h2>
       <svg ref={svg} viewBox={`0 ${-LINE} 852 180`} className={styles.picture} aria-hidden="true">
         <path ref={line} d={FIRST} className={styles.twine} />
       </svg>
@@ -174,5 +175,6 @@ export default function Twine() {
         {straight ? "Now play it" : state === "pulling" ? "Keep going" : "Pull it straight"}
       </p>
     </article>
+    </Piece>
   );
 }

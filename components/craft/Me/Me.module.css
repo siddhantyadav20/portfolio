@@ -23,7 +23,7 @@
   height: calc(22 * var(--u));
   margin-left: calc(-75 * var(--u));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(70 22 0 / 0.42), transparent);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.34), transparent);
   opacity: var(--shade, 1);
   transform: scale(var(--shade, 1));
 }
@@ -71,6 +71,10 @@
   [data-bare] > .booth ~ .how.how:hover {
     --glass-body: 0.2;
   }
+}
+
+.floor {
+  --u: calc(100cqw / 1440 * 1.2346);
 }
 
 @media (max-width: 700px) {

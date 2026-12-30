@@ -10,6 +10,7 @@ import look from "@/components/site/look.module.css";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
+import Piece from "../Piece";
 import { clamp, everyFrame, mix, smooth, Spring } from "../spring";
 import styles from "./Me.module.css";
 
@@ -19,7 +20,7 @@ const WHIMS: readonly Act[] = ["wave", "glasses", "stretch", "glasses"];
 const FLIP = 0.86;
 const TALL = 282;
 /** How big he is in the card: his head clears the words. */
-const SIZE = 0.78;
+const SIZE = 0.94;
 
 /** On his feet, with the pen across him. */
 const STAND: Pose = {
@@ -169,9 +170,29 @@ export default function Me() {
   };
 
   return (
+    <Piece
+      half
+      name="Mini me"
+      line="Sculpted in code. 29,943 points, 34 bones and no 3D library."
+      action={
+        there && (
+        <button
+          type="button"
+          className={`${look.glass} ${craft.go}`}
+          data-press=""
+          aria-pressed={bare}
+          onClick={() => {
+            wants.current = !bare;
+            setBare(!bare);
+            if (!bare) did("me-points");
+          }}
+        >
+          {bare ? "Put him back" : "See inside"}
+        </button>
+      )
+      }
+    >
     <article ref={card} {...thing("mini-me")} className={`${craft.card} ${craft.me}`} data-bare={bare || undefined}>
-      <h2 className={craft.title}>Mini me</h2>
-      <p className={craft.line}>{bare ? "29,943 points and 34 bones" : "Sculpted entirely in code"}</p>
       <span className={styles.floor} aria-hidden="true" />
       <div ref={booth} className={styles.booth} aria-hidden="true">
         {!there && (
@@ -229,21 +250,7 @@ export default function Me() {
           }
         }}
       />
-      {there && (
-        <button
-          type="button"
-          className={`${look.glass} ${craft.pill} ${craft.play} ${styles.how}`}
-          data-press=""
-          aria-pressed={bare}
-          onClick={() => {
-            wants.current = !bare;
-            setBare(!bare);
-            if (!bare) did("me-points");
-          }}
-        >
-          {bare ? "Put him back" : "See what he’s made of"}
-        </button>
-      )}
     </article>
+    </Piece>
   );
 }

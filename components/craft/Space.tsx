@@ -12,6 +12,7 @@ import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import { SOFT } from "./pictures";
 import { clamp, everyFrame, mix, smooth } from "./spring";
+import Piece from "./Piece";
 import styles from "./Craft.module.css";
 
 /** Everything the canvas needs, fetched in the moment before the click. */
@@ -25,7 +26,7 @@ const ready = () => {
 const SEEN = 1460;
 const HOME = { x: 1797, y: 1291 };
 /** Around the neighbourhoods and home again, once, for whoever is watching. */
-const TOUR = [{ x: 1780, y: 1960 }, { x: 1790, y: 520 }, HOME];
+const TOUR = [{ x: 1790, y: 520 }, HOME];
 const BOUNDS = { left: 620, right: 2440, top: 520, bottom: 2060 };
 
 /**
@@ -107,6 +108,29 @@ export default function Space() {
 
   return (
     <>
+      <Piece
+        half
+        name="WorkSpace"
+        line="My desk, without edges. Push it around."
+        action={
+        <a
+          href="/canvas"
+          className={`${look.glass} ${styles.go}`}
+          draggable={false}
+          onPointerEnter={ready}
+          onPointerDown={ready}
+          onFocus={ready}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            touched.current = true;
+            void openCanvas();
+          }}
+        >
+          Open it
+        </a>
+        }
+      >
       <article
         ref={card}
         {...thing("workspace")}
@@ -194,7 +218,8 @@ export default function Space() {
         )}
         <a
           href="/canvas"
-          className={`${look.glass} ${styles.pill} ${styles.enter}`}
+          className={styles.cover}
+          tabIndex={-1}
           draggable={false}
           onPointerEnter={ready}
           onPointerDown={ready}
@@ -206,14 +231,10 @@ export default function Space() {
             void openCanvas();
           }}
         >
-          <span
-            className={`inkIcon ${styles.pillIcon}`}
-            style={{ ["--icon" as string]: "url(/icons/mouse-square.svg)" }}
-          />
-          Explore my WorkSpace
-          <span className={styles.reach} />
+          <span className="srOnly">Open the WorkSpace</span>
         </a>
       </article>
+      </Piece>
       {open && Surface && <Surface onClose={close} />}
     </>
   );

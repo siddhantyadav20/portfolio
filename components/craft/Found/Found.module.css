@@ -131,6 +131,13 @@
   }
 }
 
+/* Drawn for a card of 279. */
+.envelope,
+.pocket,
+.phone {
+  --u: calc(100cqw / 1440 * 1.4409);
+}
+
 @media (max-width: 700px) {
   /* The card is wider here, and everything in the picture with it. */
   .envelope,

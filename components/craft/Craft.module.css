@@ -407,6 +407,128 @@
   background-color: currentColor;
 }
 
+/* --- The gallery ----------------------------------------------------------- */
+
+/* One picture after another, each on its own, with what it is underneath. */
+.things {
+  gap: calc(64 * var(--u)) calc(47.9 * var(--u));
+}
+
+.piece {
+  width: calc(852 * var(--u));
+}
+
+.piece[data-half] {
+  width: calc(402 * var(--u));
+}
+
+.piece > .card {
+  --round: 28;
+
+  width: 100%;
+}
+
+.piece > .hoops {
+  height: calc(540 * var(--u));
+}
+
+/* Cut from the roof, and not from the floor he stands on. */
+.piece > .hoops .picture {
+  object-position: 50% 82%;
+}
+
+.piece > .hoops::before {
+  background: linear-gradient(transparent 62%, rgb(12 7 3 / 0.5));
+}
+
+.piece > .found,
+.piece > .me {
+  height: calc(500 * var(--u));
+}
+
+/* A photographer's paper, and not a colour: the colour is his. */
+.piece > .me {
+  background-color: #dcd9d3;
+  background-image: radial-gradient(80% 62% at 50% 40%, #efede9, transparent);
+  color: #1a1a1a;
+}
+
+:global(html[data-theme="dark"]) .piece > .me {
+  background-color: #2a2928;
+  background-image: radial-gradient(80% 62% at 50% 40%, #46433f, transparent);
+  color: #ffffff;
+}
+
+.piece > .suturo {
+  height: calc(400 * var(--u));
+  background: #0c262e;
+}
+
+.piece > .space,
+.piece > .mark {
+  height: calc(288 * var(--u));
+}
+
+/* Drawn for a card of 368. */
+.piece > .space > * {
+  --u: calc(100cqw / 1440 * 1.0924);
+}
+
+.piece > .twine {
+  height: calc(200 * var(--u));
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding: calc(18 * var(--u)) calc(4 * var(--u)) 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  line-height: calc(28 * var(--u));
+}
+
+.made {
+  max-width: calc(520 * var(--u));
+  margin-top: calc(4 * var(--u));
+  color: var(--ink-2);
+  font-size: calc(15 * var(--u));
+  line-height: calc(22 * var(--u));
+  text-wrap: pretty;
+}
+
+.caption .go {
+  --glass-r: calc(20 * var(--u));
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(40 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The one thing to do in it, always in the same place. */
+.piece .hint {
+  right: calc(28 * var(--u));
+  bottom: calc(24 * var(--u));
+  left: auto;
+  text-align: right;
+}
+
 @media (max-width: 700px) {
   .frame {
     --u: min(100cqw / 390, 1.345px);

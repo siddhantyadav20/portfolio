@@ -8,6 +8,7 @@ import { SUTURO } from "@/components/site/sections";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
+import Piece from "../Piece";
 import Room from "../Room";
 import Site from "../Site";
 import { clamp, everyFrame, mix, smooth, Spring } from "../spring";
@@ -88,17 +89,13 @@ export default function Suturo() {
   const most = Math.max(...SPREAD);
   return (
     <>
-      <article
-        ref={card}
-        {...thing("suturo")}
-        className={`${craft.card} ${craft.suturo}`}
-        style={open ? undefined : { viewTransitionName: NAME }}
-      >
-        <h2 className={craft.title}>Suturo</h2>
-        <p className={craft.line}>Past medical seat allotments, by rank</p>
+      <Piece
+        name="Suturo"
+        line="Where a medical rank has actually been allotted a seat. 1,08,102 records, read out of official PDFs."
+        action={
         <a
           href={SUTURO}
-          className={`${look.glass} ${craft.live} ${styles.go}`}
+          className={`${look.glass} ${craft.go}`}
           data-press=""
           onPointerEnter={() => preconnect(SUTURO)}
           onFocus={() => preconnect(SUTURO)}
@@ -108,9 +105,16 @@ export default function Suturo() {
             enter();
           }}
         >
-          Open the app
+          Open Suturo
         </a>
-
+        }
+      >
+      <article
+        ref={card}
+        {...thing("suturo")}
+        className={`${craft.card} ${craft.suturo}`}
+        style={open ? undefined : { viewTransitionName: NAME }}
+      >
         <div className={styles.reel} aria-hidden="true">
           <ol ref={list}>
             {SEATS.map(([first, last, seats, course, college], i) => (
@@ -162,6 +166,7 @@ export default function Suturo() {
           <a href={SOURCE} target="_blank" rel="noreferrer">MCC’s 2025 Round 1 result</a>. Not a prediction.
         </p>
       </article>
+      </Piece>
       {open && (
         <Room name={NAME} label="Suturo" out={SUTURO} ground="#101828" onClose={leave}>
           <p className={styles.opening}>Opening Suturo</p>

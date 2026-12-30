@@ -11,6 +11,7 @@ import { pending } from "@/lib/pending";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
+import Piece from "../Piece";
 import Room from "../Room";
 import { clamp, everyFrame, mix, smooth, Spring } from "../spring";
 import { useRoom } from "../useRoom";
@@ -167,15 +168,13 @@ export default function Found() {
 
   return (
     <>
+      <Piece half name="Found" line="A mystery told entirely on somebody else’s phone.">
       <article
         ref={card}
         {...thing("found")}
         className={`${craft.card} ${craft.found}`}
         style={open ? undefined : { viewTransitionName: NAME }}
       >
-        <h2 className={`${craft.title} ${styles.over}`} data-out={out || undefined}>Found</h2>
-        <p className={`${craft.line} ${styles.over}`} data-out={out || undefined}>A mystery in one sitting</p>
-
         <div ref={envelope} className={styles.envelope} aria-hidden="true" />
         <div ref={phone} className={styles.phone} data-out={out || undefined} aria-hidden="true">
           <Face count={count} buzzing={buzzing} sizes="200px" />
@@ -220,6 +219,7 @@ export default function Found() {
           </a>
         )}
       </article>
+      </Piece>
       {open && (
         <Room
           name={NAME}

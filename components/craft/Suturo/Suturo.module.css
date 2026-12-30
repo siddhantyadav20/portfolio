@@ -12,10 +12,10 @@
 
 /* Three rows and a bit of the ones either side. The middle one is yours. */
 .reel {
-  --row: calc(50 * var(--u));
+  --row: calc(64 * var(--u));
 
   position: absolute;
-  top: calc(106 * var(--u));
+  top: calc(22 * var(--u));
   right: calc(32 * var(--u));
   left: calc(32 * var(--u));
   height: calc(var(--row) * 3);
@@ -40,7 +40,7 @@
 }
 
 .course {
-  font-size: calc(17 * var(--u));
+  font-size: calc(21 * var(--u));
   font-weight: 600;
   line-height: calc(23 * var(--u));
 }
@@ -77,7 +77,7 @@
   right: calc(32 * var(--u));
   bottom: calc(62 * var(--u));
   left: calc(32 * var(--u));
-  height: calc(52 * var(--u));
+  height: calc(80 * var(--u));
 }
 
 .bars {

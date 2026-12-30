@@ -6,7 +6,6 @@ import Found from "./Found";
 import Hoops from "./Hoops";
 import Mark from "./Mark";
 import Me from "./Me";
-import { Draw, Scratch, Stickers } from "./Small";
 import Space from "./Space";
 import Suturo from "./Suturo";
 import Twine from "./Twine";
@@ -35,15 +34,12 @@ export default function Craft() {
         <h1 className="srOnly">Craft</h1>
         <Chat where="craft" />
         <div className={styles.things}>
-          <Space />
-          <Mark />
           <Hoops />
           <Found />
           <Me />
           <Suturo />
-          <Scratch />
-          <Stickers />
-          <Draw />
+          <Space />
+          <Mark />
           <Twine />
         </div>
       </div>

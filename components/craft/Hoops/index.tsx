@@ -6,7 +6,7 @@ import { thing } from "@/components/chat/visit";
 import look from "@/components/site/look.module.css";
 import { HOOPS } from "@/components/site/sections";
 import craft from "../Craft.module.css";
-import { GameIcon } from "../icons";
+import Piece from "../Piece";
 import { SOFT } from "../pictures";
 import { useRoom } from "../useRoom";
 import Court from "./Court";
@@ -26,6 +26,24 @@ export default function Hoops() {
 
   return (
     <>
+      <Piece
+        name="Hoops"
+        line="Three on three in a browser tab. The ball is worked out 120 times a second."
+        action={
+        <a
+          href={HOOPS}
+          className={`${look.glass} ${craft.go}`}
+          data-press=""
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            enter();
+          }}
+        >
+          Play the game
+        </a>
+        }
+      >
       <article
         ref={card}
         {...thing("hoops")}
@@ -44,26 +62,8 @@ export default function Hoops() {
           className={craft.picture}
         />
         <Court on={!open} />
-        <h2 className={craft.title}>HOOPS</h2>
-        <p className={craft.line}>A 3v3 basketball game</p>
-        <span className={`${look.glass} ${craft.live}`}>
-          <span className={craft.dot} />
-          LIVE
-        </span>
-        <a
-          href={HOOPS}
-          className={`${look.glass} ${craft.pill} ${craft.play}`}
-          data-press=""
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            enter();
-          }}
-        >
-          <GameIcon className={craft.pillIcon} />
-          Play Now
-        </a>
       </article>
+      </Piece>
       {open && <Room name={NAME} onClose={leave} />}
     </>
   );
