@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
+import { did, thing } from "@/components/chat/visit";
 import Face, { SHOWN } from "@/components/canvas/widgets/FoundCard/Face";
 import look from "@/components/site/look.module.css";
 import { found } from "@/content/found";
@@ -132,6 +133,7 @@ export default function Found() {
   const take = () => {
     goal.current = 1;
     setOut(true);
+    did("found-out");
     buzz();
     void load();
   };
@@ -165,6 +167,7 @@ export default function Found() {
     <>
       <article
         ref={card}
+        {...thing("found")}
         className={`${craft.card} ${craft.found}`}
         style={open ? undefined : { viewTransitionName: NAME }}
       >

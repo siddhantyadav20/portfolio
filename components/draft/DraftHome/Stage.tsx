@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Deed, Shown } from "@/components/chat/context";
+import { did, showing } from "@/components/chat/visit";
 import { SCROLL_PAUSE, SCROLL_RESUME } from "@/lib/viewTransition";
 import { booting } from "./arrival";
 import { CASES, type Case } from "./cases";
@@ -216,6 +218,13 @@ export default function Stage() {
     return () => eye.disconnect();
   }, []);
 
+  // Stopped at and not only gone past.
+  useEffect(() => {
+    if (!near) return;
+    const t = window.setTimeout(() => did(`saw:${CASES[shown].id}` as Deed), 1500);
+    return () => window.clearTimeout(t);
+  }, [near, shown]);
+
   const go = useCallback(
     (i: number) => {
       const m = measure();
@@ -251,6 +260,7 @@ export default function Stage() {
     if (busy.current.length || nerds.current !== null) return;
     nerds.current = place.current;
     setStats("open");
+    did("nerds");
   };
   const close = useCallback(() => setStats((s) => (s ? "closing" : s)), []);
   const closed = useCallback(() => {
@@ -272,7 +282,7 @@ export default function Stage() {
       style={{ ["--n" as string]: N }}
       aria-label="Case studies"
     >
-      <div ref={card} className={styles.card} data-stage="" data-stats={stats ?? undefined}>
+      <div ref={card} className={styles.card} data-stage="" {...showing(`case:${CASES[shown].id}` as Shown)} data-stats={stats ?? undefined}>
         {CASES.map((study, i) => (
           <div
             key={study.id}

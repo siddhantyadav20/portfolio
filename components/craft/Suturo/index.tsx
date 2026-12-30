@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
+import { did, thing } from "@/components/chat/visit";
 import look from "@/components/site/look.module.css";
 import { SUTURO } from "@/components/site/sections";
 import { prefersQuiet } from "@/lib/sound";
@@ -87,6 +88,7 @@ export default function Suturo() {
     <>
       <article
         ref={card}
+        {...thing("suturo")}
         className={`${craft.card} ${craft.suturo}`}
         style={open ? undefined : { viewTransitionName: NAME }}
       >
@@ -144,6 +146,7 @@ export default function Suturo() {
               setAsked(true);
               goal.current = Number(e.target.value) / STEPS;
               setRank(rankAt(goal.current));
+              did("suturo-rank", rankAt(goal.current));
             }}
           />
           <span className={styles.ends} aria-hidden="true">

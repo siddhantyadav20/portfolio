@@ -1,5 +1,6 @@
 "use client";
 
+import { did } from "@/components/chat/visit";
 import {
   useCallback,
   useEffect,
@@ -9,7 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { scratch as data, widgets } from "@/content/canvas";
+import { briefs, scratch as data, widgets } from "@/content/canvas";
 import {
   briefNumber,
   landStudio,
@@ -355,7 +356,8 @@ export default function ScratchCard() {
     setBounced(true);
     window.setTimeout(() => setBounced(false), 800);
     window.setTimeout(() => setReady(true), PEEL_MS);
-  }, []);
+    did("scratched", briefs.indexOf(brief) + 1);
+  }, [brief]);
 
   /* --- Scratching ---------------------------------------------------------- */
 

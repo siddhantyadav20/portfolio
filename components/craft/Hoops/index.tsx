@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { thing } from "@/components/chat/visit";
 import look from "@/components/site/look.module.css";
 import { HOOPS } from "@/components/site/sections";
 import craft from "../Craft.module.css";
@@ -27,6 +28,7 @@ export default function Hoops() {
     <>
       <article
         ref={card}
+        {...thing("hoops")}
         className={`${craft.card} ${craft.hoops}`}
         style={open ? undefined : { viewTransitionName: NAME }}
       >

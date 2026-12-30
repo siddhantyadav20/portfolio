@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BOOT_SCRIPT } from "@/components/draft/DraftHome/arrival";
+import Reading from "@/components/chat/Reading";
 import { MailProvider } from "@/components/site/Mail";
 import SiteHeader from "@/components/site/SiteHeader";
 import Detour from "./Detour";
@@ -30,6 +31,7 @@ export default function NewSite({ children }: LayoutProps<"/temp">) {
         <SiteHeader />
         {children}
       </MailProvider>
+      <Reading />
       <Detour />
     </div>
   );

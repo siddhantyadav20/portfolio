@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Tightrope } from "@/components/draft/DraftHome/tightrope";
+import { did, thing } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
@@ -94,12 +95,14 @@ export default function Twine() {
     r.grab = null;
     r.pluck(r.length / 2, -900);
     setState("string");
+    did("knot-out");
     note(r.length * 0.45, 1);
   };
   const up = (e: React.PointerEvent) => {
     const r = rope.current;
     if (!r || !hand.current) return;
     if (straight) {
+      did("string-played");
       const p = place(e);
       note(r.grab?.x ?? p.x, clamp(Math.abs(r.grab?.y ?? 40) / 55, 0.25, 1));
     } else {
@@ -111,7 +114,7 @@ export default function Twine() {
   };
 
   return (
-    <article ref={card} className={`${craft.card} ${craft.paper} ${craft.twine}`}>
+    <article ref={card} {...thing("knot")} className={`${craft.card} ${craft.paper} ${craft.twine}`}>
       <h2 className="srOnly">A line in a knot</h2>
       <svg ref={svg} viewBox={`0 ${-LINE} 852 180`} className={styles.picture} aria-hidden="true">
         <path ref={line} d={FIRST} className={styles.twine} />

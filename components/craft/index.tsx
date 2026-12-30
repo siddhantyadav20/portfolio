@@ -1,3 +1,4 @@
+import Chat from "@/components/chat";
 import Ground from "@/components/draft/DraftHome/Ground";
 import SmoothScroll from "@/components/interaction/SmoothScroll";
 import look from "@/components/site/look.module.css";
@@ -8,7 +9,6 @@ import Me from "./Me";
 import { Draw, Scratch, Stickers } from "./Small";
 import Space from "./Space";
 import Suturo from "./Suturo";
-import Talk from "./Talk";
 import Twine from "./Twine";
 import styles from "./Craft.module.css";
 
@@ -33,7 +33,7 @@ export default function Craft() {
       <SmoothScroll />
       <div className={styles.frame}>
         <h1 className="srOnly">Craft</h1>
-        <Talk />
+        <Chat where="craft" />
         <div className={styles.things}>
           <Space />
           <Mark />

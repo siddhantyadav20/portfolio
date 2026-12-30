@@ -1,3 +1,4 @@
+import { showing } from "@/components/chat/visit";
 import SmoothScroll from "@/components/interaction/SmoothScroll";
 import look from "@/components/site/look.module.css";
 import Footer from "./Footer";
@@ -24,7 +25,7 @@ export default function DraftHome() {
       <main id="main" className={`${look.tokens} ${styles.page}`}>
         <Ground />
         <SmoothScroll />
-        <div className={styles.lead} data-draft-lead="">
+        <div className={styles.lead} data-draft-lead="" {...showing("top")}>
           <h1 className={styles.hello}>
             Hi, I’m Siddhant. I <TypedWord />
           </h1>

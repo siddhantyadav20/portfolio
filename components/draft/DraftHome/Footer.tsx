@@ -2,9 +2,10 @@
 
 import { useCallback, useRef, useState } from "react";
 import { intro, linkedin } from "@/content/site";
+import Chat from "@/components/chat";
+import { showing } from "@/components/chat/visit";
 import CtaPill from "@/components/primitives/CtaPill";
 import { externalLinkProps } from "@/lib/externalLink";
-import Chat from "./Chat";
 import { useMail } from "@/components/site/Mail";
 import Walker, { type Cues } from "./Walker";
 import styles from "./Footer.module.css";
@@ -31,7 +32,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className={styles.footer} data-talking={talking || undefined}>
+    <footer className={styles.footer} data-talking={talking || undefined} {...showing("end")}>
       <h2 className={styles.question}>Got a knotty problem?</h2>
       <Walker cues={cues} />
       <div className={styles.base}>
@@ -46,7 +47,9 @@ export default function Footer() {
             <Ink name="linkedin" />
           </a>
         </div>
-        <Chat onBusy={onBusy} onOpen={onOpen} onType={onType} />
+        <div className={styles.asks}>
+          <Chat where="work" folded onBusy={onBusy} onOpen={onOpen} onType={onType} />
+        </div>
       </div>
       <p className={styles.credit}>
         <span>Thanks for stopping by!</span> <span>© 2026 - Coded by me and Claude</span>

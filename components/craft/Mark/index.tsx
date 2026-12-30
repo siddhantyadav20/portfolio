@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LOGO_BOX } from "@/content/logo";
+import { did, thing } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
@@ -100,11 +101,12 @@ export default function Mark() {
     const far = Math.hypot(x - rest[0], y - rest[1]) / 60;
     j.held = null;
     setHolding(false);
+    did("logo-bent");
     twang(148 - far * 30, far * 0.9, 0.7);
   };
 
   return (
-    <article ref={card} className={`${craft.card} ${craft.paper} ${craft.mark}`}>
+    <article ref={card} {...thing("logo")} className={`${craft.card} ${craft.paper} ${craft.mark}`}>
       <h2 className="srOnly">My logo, as something soft</h2>
       <svg ref={svg} viewBox={VIEW} className={styles.logo} data-held={holding || undefined} aria-hidden="true">
         {REST.parts.map(({ tone }, i) => (

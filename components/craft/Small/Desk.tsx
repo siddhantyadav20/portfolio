@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { did } from "@/components/chat/visit";
 import { closeStudio, noStudioServerSide, readStudio, subscribeStudio } from "@/lib/brief";
 import { useModalShell } from "@/lib/modalShell";
 import styles from "./Small.module.css";
@@ -22,6 +23,7 @@ export default function Desk() {
 
 function Over() {
   const root = useRef<HTMLDivElement>(null);
+  useEffect(() => did("desk-opened"), []);
   useModalShell({
     active: true,
     rootRef: root,

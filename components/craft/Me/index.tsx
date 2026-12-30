@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { did, thing } from "@/components/chat/visit";
 import Designer, { inks } from "@/components/draft/DraftHome/Designer";
 import type { Act, Performer as Actor } from "@/components/draft/DraftHome/perform";
 import { REST, type Pose } from "@/components/draft/DraftHome/pose";
@@ -159,6 +160,7 @@ export default function Me() {
   const poke = () => {
     set.current?.actor.do(TRICKS[trick.current++ % TRICKS.length]);
     setUsed(true);
+    did("me-tricks");
   };
   const drop = () => {
     const h = hand.current;
@@ -167,7 +169,7 @@ export default function Me() {
   };
 
   return (
-    <article ref={card} className={`${craft.card} ${craft.me}`} data-bare={bare || undefined}>
+    <article ref={card} {...thing("mini-me")} className={`${craft.card} ${craft.me}`} data-bare={bare || undefined}>
       <h2 className={craft.title}>Mini me</h2>
       <p className={craft.line}>{bare ? "29,943 points and 34 bones" : "Sculpted entirely in code"}</p>
       <span className={styles.floor} aria-hidden="true" />
@@ -198,7 +200,10 @@ export default function Me() {
           const dx = e.clientX - h.x;
           h.far += Math.hypot(dx, e.clientY - h.y);
           if (h.far >= 6) {
-            if (!used) setUsed(true);
+            if (!used) {
+              setUsed(true);
+              did("me-spun");
+            }
             const by = (dx / card.current!.clientWidth) * Math.PI * 1.7;
             round.current.at += by;
             round.current.v = mix(round.current.v, by / (Math.max(4, e.timeStamp - h.at) / 1000), 0.4);
@@ -233,6 +238,7 @@ export default function Me() {
           onClick={() => {
             wants.current = !bare;
             setBare(!bare);
+            if (!bare) did("me-points");
           }}
         >
           {bare ? "Put him back" : "See what he’s made of"}

@@ -134,7 +134,7 @@ export function pieceOf(event: Event): GeminiPiece | null {
 export async function* streamGemini(
   model: GeminiModel,
   system: string,
-  question: string,
+  input: string,
   signal: AbortSignal,
   patience = PATIENCE_MS,
 ): AsyncGenerator<Words> {
@@ -153,7 +153,7 @@ export async function* streamGemini(
       body: JSON.stringify({
         model: model.id,
         system_instruction: system,
-        input: `<question>${question}</question>`,
+        input,
         stream: true,
         // Nothing here is ever continued, so Google need not keep it.
         store: false,
@@ -261,13 +261,13 @@ export function firstToFinish(
   });
 }
 
-export async function askGemini(system: string, question: string, signal: AbortSignal): Promise<Words> {
+export async function askGemini(system: string, input: string, signal: AbortSignal): Promise<Words> {
   const late = new AbortController();
   const timer = setTimeout(() => late.abort(new GeminiError("late", "Out of time")), DEADLINE_MS);
   try {
     return await firstToFinish(
       GEMINI_MODELS,
-      (model, s) => streamGemini(model, system, question, s),
+      (model, s) => streamGemini(model, system, input, s),
       AbortSignal.any([signal, late.signal]),
     );
   } finally {

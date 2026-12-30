@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { widgets } from "@/content/canvas";
+import type { Thing } from "@/components/chat/context";
+import { did, thing } from "@/components/chat/visit";
 import { useMediaQuery, useMounted } from "@/lib/clientValue";
 import { useVisible } from "@/lib/visible";
 import craft from "../Craft.module.css";
@@ -16,7 +18,7 @@ const Desk = dynamic(() => import("./Desk"), { ssr: false });
 
 /** Three things off the canvas, at the size of a card. They are the canvas's
     own, 320 square, and made smaller here. */
-function Piece({ name, className, children }: { name: string; className?: string; children: (visible: boolean) => ReactNode }) {
+function Piece({ id, name, className, children }: { id: Thing; name: string; className?: string; children: (visible: boolean) => ReactNode }) {
   const card = useRef<HTMLElement>(null);
   const mounted = useMounted();
   const near = useVisible(card, "500px") && mounted;
@@ -25,7 +27,7 @@ function Piece({ name, className, children }: { name: string; className?: string
   const [kept, setKept] = useState(false);
   if (near && !kept) setKept(true);
   return (
-    <article ref={card} className={`${craft.card} ${craft.small} ${className ?? ""}`}>
+    <article ref={card} {...thing(id)} className={`${craft.card} ${craft.small} ${className ?? ""}`}>
       <h2 className="srOnly">{name}</h2>
       <div className={styles.shrunk}>{kept && children(visible)}</div>
     </article>
@@ -36,7 +38,7 @@ function Piece({ name, className, children }: { name: string; className?: string
 export function Scratch() {
   return (
     <>
-      <Piece name="A scratch card with a design brief on it" className={styles.ticket}>
+      <Piece id="scratch-card" name="A scratch card with a design brief on it" className={styles.ticket}>
         {() => <ScratchCard />}
       </Piece>
       <Desk />
@@ -52,10 +54,17 @@ export function Draw() {
   const touch = useMediaQuery("(pointer: coarse)");
   const [awake, setAwake] = useState(false);
   return (
-    <Piece name="A pad to draw on">
+    <Piece id="drawing-pad" name="A pad to draw on">
       {(visible) => (
         <>
-          <DrawingCanvas />
+          <div
+            style={{ display: "contents" }}
+            onPointerDownCapture={(e) => {
+              if (!(e.target as Element).closest("button")) did("drew");
+            }}
+          >
+            <DrawingCanvas />
+          </div>
           {touch && !(awake && visible) && (
             <Sleep
               gone={!visible}
@@ -88,7 +97,7 @@ const STUCK = [[12, 16, 6], [166, 8, -6], [8, 166, -8], [164, 176, 8]] as const;
     can be stuck anywhere on it. */
 export function Stickers() {
   return (
-    <Piece name="A sheet of stickers" className={styles.sheet}>
+    <Piece id="stickers" name="A sheet of stickers" className={styles.sheet}>
       {() => SHEET.map((s, i) => <Stuck key={s.id} n={i}>{<Sticker label={s.label} art={s.art} effect={s.effect} />}</Stuck>)}
     </Piece>
   );
@@ -131,6 +140,7 @@ function Stuck({ n, children }: { n: number; children: ReactNode }) {
           e.currentTarget.setPointerCapture(e.pointerId);
           box.style.zIndex = String(++top);
           setHeld(true);
+          did("stickers-moved");
         }
         at.current = {
           x: clamp(at.current.x + (e.clientX - h.x) * k, -34, 210),

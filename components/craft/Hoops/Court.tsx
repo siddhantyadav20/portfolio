@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { did } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
 import { noise } from "./noise";
@@ -58,6 +59,8 @@ export default function Court({ on }: { on: boolean }) {
           phase: setPhase,
           verdict: (v, streak) => {
             if (mine.alone) return;
+            if (v !== "fake") did("hoops-shots");
+            if (v === "perfect" || v === "in") did("hoops-made");
             const run = streak > 1 ? `${streak} in a row` : "";
             setSaid((was) => ({
               text: v === "perfect" && run ? `${SAID[v]}, ${run}` : run || SAID[v],

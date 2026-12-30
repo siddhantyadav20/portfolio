@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { loadSurface, useCanvasOverlay } from "@/components/canvas/useCanvasOverlay";
+import { did, thing } from "@/components/chat/visit";
+import { useStay } from "@/components/chat/useStay";
 import look from "@/components/site/look.module.css";
 import { CANVAS_MORPH } from "@/content/canvas";
 import { prefetchDiscArt } from "@/lib/discArt";
@@ -39,6 +41,7 @@ export default function Space() {
   const grid = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLSpanElement>(null);
   const { open, Surface, openCanvas, close } = useCanvasOverlay(card);
+  useStay(open, "workspace");
   const visible = useVisible(card, "0px");
   const [there, setThere] = useState(false);
   const [near, setNear] = useState(false);
@@ -104,6 +107,7 @@ export default function Space() {
     <>
       <article
         ref={card}
+        {...thing("workspace")}
         className={`${styles.card} ${styles.space}`}
         data-press=""
         style={open ? undefined : { viewTransitionName: CANVAS_MORPH }}
@@ -127,6 +131,7 @@ export default function Space() {
           if (!pushed.current) {
             pushed.current = true;
             touched.current = true;
+            did("workspace-moved");
             e.currentTarget.setPointerCapture(e.pointerId);
           }
           const k = SEEN / e.currentTarget.clientWidth;

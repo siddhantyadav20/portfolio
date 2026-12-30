@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { thread } from "@/components/draft/DraftHome/thread";
 import { intro } from "@/content/site";
 import { copyToClipboard } from "@/lib/clipboard";
-import { useMail } from "./Mail";
+import { useMail } from "@/components/site/Mail";
 
 /** Under an answer that ends in "send me an email": the two ways to. */
 export function MailRow({ className, button }: { className: string; button: string }) {

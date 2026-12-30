@@ -42,6 +42,8 @@
 /* The whole card is pressed, and its button is what is followed. */
 .card {
   position: relative;
+  /* Linked to, it stops clear of the header. */
+  scroll-margin-top: calc(170 * var(--u));
   overflow: hidden;
   border-radius: calc(var(--round) * var(--u));
   transition: transform 420ms var(--ease-out);

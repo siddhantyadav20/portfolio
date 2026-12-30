@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import type { Remark } from "@/components/chat/talk";
+import { useStay } from "@/components/chat/useStay";
 import { canMorph, morph } from "@/lib/viewTransition";
 
 /** The window's own history, without that of the frames in it. Newer than the
@@ -15,8 +17,9 @@ const ownHistory = () => (window as unknown as { navigation?: Navigation }).navi
  * room's while it is open; it needs its rules in globals.css. It is also in
  * the address, as `?name`, so it can be linked to and Back closes it.
  */
-export function useRoom(name: string, key: string, card: RefObject<HTMLElement | null>) {
+export function useRoom(name: string, key: Remark, card: RefObject<HTMLElement | null>) {
   const [open, setOpen] = useState(false);
+  useStay(open, key);
   /** Whether the entry before this one is the page without the room. */
   const pushed = useRef(false);
   /** How long history was then: longer, and what is in the room has moved. */

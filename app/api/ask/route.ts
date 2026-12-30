@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { ASK_MODEL, ASK_SYSTEM, ASK_SYSTEM_WORK } from "@/lib/ask";
 import { askGemini, GeminiError } from "@/lib/gemini";
+import { asked } from "@/lib/visitor";
 import { requester, throttled } from "@/lib/mail";
+import { readHere, readSaid } from "@/components/chat/context";
 import { FAILED_MARK, MAX_QUESTION, REFUSED_MARK, RESET_MARK } from "@/components/palette/askStream";
 
 /* ===========================================================================
@@ -51,13 +53,23 @@ export async function POST(request: Request) {
   }
 
   let question = "";
+  let input = "";
   let system = ASK_SYSTEM;
   try {
     const body: unknown = await request.json();
     if (body && typeof body === "object" && "question" in body && typeof body.question === "string") {
       question = body.question.trim();
-      // The next homepage shows work this one does not.
-      if ("page" in body && body.page === "work") system = ASK_SYSTEM_WORK;
+      input = asked(question);
+      // The next homepage shows work this one does not, and its chat knows who
+      // it is talking to: where they are, what they have done, what was said.
+      if ("page" in body && body.page === "work") {
+        system = ASK_SYSTEM_WORK;
+        input = asked(
+          question,
+          readHere("here" in body ? body.here : null),
+          readSaid("said" in body ? body.said : null),
+        );
+      }
     }
   } catch {
     // Not JSON. Falls through to the length check.
@@ -72,8 +84,8 @@ export async function POST(request: Request) {
 
   const answer = (): AsyncIterable<Piece> =>
     provider === "gemini"
-      ? fromGemini(system, question, request.signal)
-      : fromClaude(system, question, request.signal);
+      ? fromGemini(system, input, request.signal)
+      : fromClaude(system, input, request.signal);
 
   const encoder = new TextEncoder();
   const write = (controller: ReadableStreamDefaultController<Uint8Array>, text: string) =>
@@ -145,12 +157,12 @@ function pause(ms: number, signal: AbortSignal) {
 
 type Piece = { text: string } | { declined: true };
 
-async function* fromGemini(system: string, question: string, signal: AbortSignal): AsyncGenerator<Piece> {
-  yield await askGemini(system, question, signal);
+async function* fromGemini(system: string, input: string, signal: AbortSignal): AsyncGenerator<Piece> {
+  yield await askGemini(system, input, signal);
 }
 
 /** Claude Opus 5, for when an Anthropic key is what is configured. */
-async function* fromClaude(system: string, question: string, signal: AbortSignal): AsyncGenerator<Piece> {
+async function* fromClaude(system: string, input: string, signal: AbortSignal): AsyncGenerator<Piece> {
   anthropic ??= new Anthropic();
   const stream = anthropic.beta.messages.stream(
     {
@@ -167,7 +179,7 @@ async function* fromClaude(system: string, question: string, signal: AbortSignal
       /* The site's content, cached: the same for every visitor, so only the
          question is new each time. */
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral", ttl: "1h" } }],
-      messages: [{ role: "user", content: `<question>${question}</question>` }],
+      messages: [{ role: "user", content: input }],
     },
     // The visitor closing the panel stops the generation, and the bill.
     { signal },
