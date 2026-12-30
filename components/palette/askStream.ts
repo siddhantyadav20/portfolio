@@ -51,8 +51,9 @@ export function readAsk(stream: string): AskRead {
   const sources = tail.startsWith(SOURCES_MARK)
     ? tail
         .slice(SOURCES_MARK.length)
-        .split(/[\n§]/)[0]
-        .split(",")
+        .split("§")[0]
+        // Commas are what it is asked for, and lines are what it sometimes gives.
+        .split(/[,\n]/)
         /* Gemini cited "[answer:tour]" — the brackets the prompt shows the
            ids in — so the brackets come off before an id is looked up. */
         .map((id) => id.trim().replace(/^\[/, "").replace(/\]$/, "").trim())

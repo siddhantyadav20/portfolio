@@ -88,7 +88,8 @@ export function describe(here: Here): string {
   const deeds = here.deeds.map(([d, n]) => DEED[d](n, all)).filter(Boolean);
   return [
     `Page: ${PAGE[here.page]}, in the ${here.dark ? "dark" : "light"} theme.`,
-    here.showing.length ? `On their screen, biggest first: ${here.showing.map(showing).join("; ")}.` : "",
+    here.showing.length ? `What they are looking at: ${showing(here.showing[0])}.` : "",
+    here.showing.length > 1 ? `Also on their screen: ${here.showing.slice(1).map(showing).join("; ")}.` : "",
     `Here for ${here.minutes < 1 ? "less than a minute" : here.minutes === 1 ? "a minute" : `${here.minutes} minutes`}.`,
     deeds.length
       ? `So far on this visit, the latest last, they have: ${deeds.join("; ")}.`

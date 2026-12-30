@@ -22,6 +22,10 @@ describe("readAsk", () => {
     ]);
   });
 
+  it("reads ids that came on lines of their own", () => {
+    expect(readAsk(`a\n${SOURCES_MARK} study:search\ngo:hoops`).sources).toEqual(["study:search", "go:hoops"]);
+  });
+
   it("still reads a failure that carries a status code", () => {
     expect(readAsk(`I\n${FAILED_MARK} 429`)).toMatchObject({ text: "I", failed: true });
   });
