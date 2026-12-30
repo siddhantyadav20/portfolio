@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { canMorph, morph } from "@/lib/viewTransition";
 
+/** The window's own history, without that of the frames in it. Newer than the
+    types are, and than some browsers. */
+type Navigation = { canGoBack: boolean; back: () => unknown };
+const ownHistory = () => (window as unknown as { navigation?: Navigation }).navigation;
+
 /**
  * Something opened out of its card and over the page, and put back into it.
  *
@@ -14,6 +19,8 @@ export function useRoom(name: string, key: string, card: RefObject<HTMLElement |
   const [open, setOpen] = useState(false);
   /** Whether the entry before this one is the page without the room. */
   const pushed = useRef(false);
+  /** How long history was then: longer, and what is in the room has moved. */
+  const depth = useRef(0);
 
   const show = useCallback(
     (to: boolean) => {
@@ -30,6 +37,7 @@ export function useRoom(name: string, key: string, card: RefObject<HTMLElement |
     const t = wanted() ? window.setTimeout(() => setOpen(true), 0) : 0;
     const moved = () => {
       pushed.current = wanted();
+      depth.current = window.history.length;
       show(wanted());
     };
     window.addEventListener("popstate", moved);
@@ -44,15 +52,26 @@ export function useRoom(name: string, key: string, card: RefObject<HTMLElement |
     url.searchParams.set(key, "");
     window.history.pushState(null, "", url);
     pushed.current = true;
+    depth.current = window.history.length;
     show(true);
   }, [key, show]);
 
   /* Out the way it came in, so Back afterwards leaves Craft and does not open
-     the room again. Arrived at by its address, there is nothing to go back to. */
+     the room again. Arrived at by its address, there is nothing to go back to.
+     A site in the room puts its own pages in the same history, and plain back()
+     would only turn one of those. */
   const leave = useCallback(() => {
     if (pushed.current) {
-      window.history.back();
-      return;
+      const own = ownHistory();
+      if (own?.canGoBack) {
+        own.back();
+        return;
+      }
+      if (window.history.length === depth.current) {
+        window.history.back();
+        return;
+      }
+      pushed.current = false;
     }
     const url = new URL(window.location.href);
     url.searchParams.delete(key);

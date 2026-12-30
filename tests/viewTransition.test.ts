@@ -40,6 +40,7 @@ const MORPH_NAMES = [
   "canvas-frame",
   "hoops-frame",
   "found-frame",
+  "suturo-frame",
 ] as const;
 
 /** The block this file is about, so a stray `::view-transition` elsewhere in

@@ -125,6 +125,6 @@ The Craft tab is his playground, with things to use rather than read about. Each
 - Hoops: a 3v3 basketball game, playable in the browser now against the computer. In the card, hold to shoot and let go on the green; Play Now opens the whole game, which is also at ${HOOPS}. That it is playable is newer than the "Status" given for Hoops 3v3 above. It is not on the canvas.
 - Found: a mystery played on a missing person's phone. Pull the phone out of the envelope, then pick it up to play.
 - Mini me: a 3D figure of him, sculpted in code from distance fields and drawn without a 3D library. Drag to turn him, tap him for a trick, and a button shows the points he is made of.
-- Suturo: drag a rank along the line to see real past medical seat allotments from an official result. It states what happened and never what will; do not give counselling advice or chances. The app is at ${SUTURO}.
+- Suturo: drag a rank along the line to see real past medical seat allotments from an official result. It states what happened and never what will; do not give counselling advice or chances. Open the app shows the whole of it over the page; signing in to it needs its own tab, at ${SUTURO}.
 - A scratch card with a design brief under it that can then be sketched, a sheet of stickers that each do a move, a pad to draw on, and a knotted line that can be pulled straight and then played like a string.
 </craft_page>`);
