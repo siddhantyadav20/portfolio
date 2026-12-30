@@ -65,6 +65,8 @@ export default function Space() {
     let clock = -2;
     let from = { x: c.x, y: c.y };
     let drawn = "";
+    // Held on to: a last frame can come after the card has gone.
+    const [world, dots, map] = [board.current!, grid.current!, pane.current!];
     const quiet = prefersQuiet();
     return everyFrame((dt) => {
       if (!touched.current && !quiet && leg < TOUR.length) {
@@ -93,9 +95,9 @@ export default function Space() {
       const now = `${x.toFixed(2)} ${y.toFixed(2)}`;
       if (now === drawn) return;
       drawn = now;
-      board.current!.style.transform = `translate(${x}px, ${y}px)`;
-      grid.current!.style.maskPosition = `${x}px ${y}px`;
-      pane.current!.style.transform = `translate(${((c.x - HOME.x) / 3000) * el.clientWidth * 0.0785}px, ${((c.y - HOME.y) / 3000) * el.clientWidth * 0.0785}px)`;
+      world.style.transform = `translate(${x}px, ${y}px)`;
+      dots.style.maskPosition = `${x}px ${y}px`;
+      map.style.transform = `translate(${((c.x - HOME.x) / 3000) * el.clientWidth * 0.0785}px, ${((c.y - HOME.y) / 3000) * el.clientWidth * 0.0785}px)`;
     });
   }, [there, visible, open]);
 

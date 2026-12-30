@@ -56,6 +56,8 @@ export default function Twine() {
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(box);
+    // Held on to: a last frame can come after the card has gone.
+    const drawn = line.current!;
     const calm = prefersQuiet();
     let turn = 0;
     const stop = everyFrame((dt) => {
@@ -70,7 +72,7 @@ export default function Twine() {
       knot.current.to(goal.current, dt);
       if (!calm && knot.current.at > 0.02) turn += dt * 0.5;
       r.step(dt);
-      line.current!.setAttribute("d", r.path(clamp(knot.current.at, 0, 1.15), 0.5, Math.min(74, w * 0.13), Math.sin(turn) * 0.35));
+      drawn.setAttribute("d", r.path(clamp(knot.current.at, 0, 1.15), 0.5, Math.min(74, w * 0.13), Math.sin(turn) * 0.35));
     });
     return () => {
       ro.disconnect();

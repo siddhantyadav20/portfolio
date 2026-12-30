@@ -47,6 +47,8 @@ export default function Suturo() {
     const ol = list.current;
     if (!ol || !visible || open) return;
     const at = new Spring(rowAt(goal.current), 260, 30);
+    // Held on to: a last frame can come after the card has gone.
+    const [range, flag] = [input.current!, tag.current!];
     const lit = [...bars.current!.children] as SVGRectElement[];
     const rows = [...ol.children] as HTMLElement[];
     const quiet = prefersQuiet();
@@ -64,7 +66,7 @@ export default function Suturo() {
           clock = 0;
         }
         setRank(rankAt(goal.current));
-        input.current!.value = String(Math.round(goal.current * STEPS));
+        range.value = String(Math.round(goal.current * STEPS));
       }
       const going = at.to(rowAt(goal.current), dt);
       if (!going && drawn === goal.current) return;
@@ -75,7 +77,7 @@ export default function Suturo() {
         const far = Math.abs(i - at.at);
         if (far < 4) row.style.opacity = String(clamp(1.06 - far * 0.5, 0.12, 1));
       });
-      tag.current!.style.left = `${goal.current * 100}%`;
+      flag.style.left = `${goal.current * 100}%`;
       lit.forEach((bar, i) => {
         const far = Math.abs((i + 0.5) / lit.length - goal.current) * lit.length;
         bar.style.opacity = String(0.26 + 0.74 * Math.exp(-far * far * 0.22));

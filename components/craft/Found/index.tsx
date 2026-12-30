@@ -102,6 +102,8 @@ export default function Found() {
   useEffect(() => {
     const box = card.current;
     if (!box || !visible || open) return;
+    // Held on to: a last frame can come after the card has gone.
+    const [device, back, front] = [phone.current!, envelope.current!, pocket.current!];
     const spring = p.current;
     let drawn = -1;
     const draw = () => {
@@ -117,11 +119,11 @@ export default function Found() {
       const scale = mix(0.3, OUT, k);
       const y = mix(h - 128 - in_ * 116, 108 + 352 * OUT, rest);
       const x = mix(148, 139.5, k);
-      phone.current!.style.transform = `translate(${x * u}px, ${y * u}px) translate(-50%, -50%) rotate(${mix(8, 0, smooth(clamp(t)))}deg) scale(${scale * u})`;
-      phone.current!.style.zIndex = rest > 0.02 ? "3" : "1";
+      device.style.transform = `translate(${x * u}px, ${y * u}px) translate(-50%, -50%) rotate(${mix(8, 0, smooth(clamp(t)))}deg) scale(${scale * u})`;
+      device.style.zIndex = rest > 0.02 ? "3" : "1";
       const down = `translateY(${smooth(clamp(rest * 1.15)) * 230 * u}px) rotate(-3deg)`;
-      envelope.current!.style.transform = down;
-      pocket.current!.style.transform = down;
+      back.style.transform = down;
+      front.style.transform = down;
     };
     draw();
     return everyFrame((dt) => {
