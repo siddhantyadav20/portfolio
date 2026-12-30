@@ -1,6 +1,6 @@
 import { MAX_QUESTION, readAsk } from "@/components/palette/askStream";
-import { REMEMBERS, type Said } from "./context";
-import { placeOf } from "./places";
+import { REMEMBERS, type Said, type Shown } from "./context";
+import { placeOf, PLACES } from "./places";
 import { here } from "./visit";
 
 /**
@@ -145,7 +145,10 @@ export async function ask(raw: string, where: Where) {
     const read = readAsk(await res.text());
     if (read.refused && !read.text) return sorry("refused");
     if (read.failed || !read.text) return sorry("failed");
-    const go = placeOf(read.sources);
+    const to = placeOf(read.sources);
+    // No way there from right in front of it, unless there is more of it to open.
+    const there = to && !PLACES[to]?.room && here().showing.includes(to as Shown);
+    const go = there ? undefined : to;
     say(read.text, go === "email" ? { mail: true } : { go });
   } catch {
     sorry(slow ? "slow" : "failed");

@@ -76,8 +76,6 @@ export type Page = (typeof PAGES)[number];
 export type Here = {
   page: Page;
   dark: boolean;
-  /** Since they arrived. */
-  minutes: number;
   /** The biggest on the screen first. */
   showing: Shown[];
   /** In the order they were last done. */
@@ -91,8 +89,8 @@ export const REMEMBERS = 8;
 const LONGEST = 600;
 const MOST = 1_000_000;
 
-const whole = (n: unknown, most = MOST) =>
-  typeof n === "number" && Number.isFinite(n) ? Math.min(most, Math.max(0, Math.round(n))) : 0;
+const whole = (n: unknown) =>
+  typeof n === "number" && Number.isFinite(n) ? Math.min(MOST, Math.max(0, Math.round(n))) : 0;
 const oneOf = <T extends string>(all: readonly T[], v: unknown): v is T => (all as readonly unknown[]).includes(v);
 
 /** Null for anything that is not from this site's own chat. */
@@ -108,7 +106,6 @@ export function readHere(v: unknown): Here | null {
   return {
     page: it.page,
     dark: it.dark === true,
-    minutes: whole(it.minutes, 600),
     showing: [...new Set(showing)].slice(0, 4),
     deeds: [...deeds],
   };
