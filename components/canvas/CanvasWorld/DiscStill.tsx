@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PREVIEW_SCALE } from "@/content/canvas";
 import { discArt, noDiscArtServerSide, subscribeDiscArt } from "@/lib/discArt";
 import styles from "./Still.module.css";
 
@@ -21,14 +22,16 @@ import styles from "./Still.module.css";
  * canvas would make on open anyway, so opening it afterwards finds them warm.
  */
 
-/** 42px painted, at 2x — mzstatic serves any size off the same path by the
- *  last segment (lib/itunes.ts, `upgradeArt`). 100px is about 5KB. */
-const PREVIEW_PX = 100;
+/** 42px painted on the homepage's card, at 2x — mzstatic serves any size off
+ *  the same path by the last segment (lib/itunes.ts, `upgradeArt`). 100px is
+ *  about 5KB. Craft's card paints it twice as big. */
+const pixels = (scale: number) => (320 * scale > 50 ? 200 : 100);
 
-const small = (cover: string) =>
-  cover.replace(/\/\d+x\d+bb\.(jpg|png)$/, `/${PREVIEW_PX}x${PREVIEW_PX}bb.jpg`);
+const small = (cover: string, px: number) =>
+  cover.replace(/\/\d+x\d+bb\.(jpg|png)$/, `/${px}x${px}bb.jpg`);
 
-export default function DiscStill({ id }: { id: string }) {
+export default function DiscStill({ id, scale = PREVIEW_SCALE }: { id: string; scale?: number }) {
+  const px = pixels(scale);
   const art = useSyncExternalStore(subscribeDiscArt, discArt, noDiscArtServerSide)[id];
 
   return (
@@ -39,10 +42,10 @@ export default function DiscStill({ id }: { id: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           className={styles.discArt}
-          src={small(art.cover)}
+          src={small(art.cover, px)}
           alt=""
-          width={PREVIEW_PX}
-          height={PREVIEW_PX}
+          width={px}
+          height={px}
           decoding="async"
           fetchPriority="low"
         />

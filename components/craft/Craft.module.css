@@ -245,12 +245,8 @@
 /* --- The WorkSpace, small -------------------------------------------------- */
 
 .space {
-  background-color: #ececec;
-}
-
-/* Everything in it is drawn for a card of 368. */
-.space > * {
-  --u: calc(var(--p) * 1.0924);
+  /* How wide the card is. */
+  --wide: 402;
 }
 
 /* The way in, under the hand that pushes it. */
@@ -260,55 +256,51 @@
   z-index: 2;
 }
 
-/* The board, over the still picture of it that was there first. */
-.world {
+/* The canvas's own ground and its own ink, which is a colour and not the three
+   numbers it is on this page: see look.module.css. As in globals.css. */
+.desk {
+  --ink: #222222;
+
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: #f3f3f3;
-  opacity: 0;
-  transition: opacity 300ms ease;
-  cursor: grab;
+  background-color: var(--page-base);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: var(--lh);
 }
 
-.world[data-there] {
-  opacity: 1;
+:global(html[data-theme="dark"]) .desk {
+  --ink: #ededed;
 }
 
-/* 1460 of the board to the card: these are its 80 and its 3000. */
+/* 80 of the board, of the 1460 there is to the card. */
 .grid {
   position: absolute;
   inset: 0;
-  background-color: #222222;
+  background-color: var(--ink);
   opacity: 0.16;
   mask-image: url("/media/workspace/grid.svg");
-  mask-size: calc(20.164 * var(--u)) calc(20.164 * var(--u));
+  mask-size: calc(var(--wide) * 80 / 1460 * var(--u)) calc(var(--wide) * 80 / 1460 * var(--u));
 }
 
 .board {
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(756.16 * var(--u));
+  transform-origin: 0 0;
   will-change: transform;
+  opacity: 0;
+  transition: opacity 300ms ease;
 }
 
-.board img {
-  display: block;
-  width: 100%;
-  height: auto;
+.desk[data-there] .board {
+  opacity: 1;
 }
 
-/* Where you are, on the map. */
-.pane {
-  position: absolute;
-  top: calc(13.66 * var(--u));
-  left: calc(16.58 * var(--u));
-  width: calc(14.07 * var(--u));
-  height: calc(10.03 * var(--u));
-  border: max(0.5px, calc(0.5 * var(--u))) solid #ea580b;
-  border-radius: calc(0.6 * var(--u));
-  background-color: rgb(234 88 11 / 0.12);
+/* What is alive on it keeps still while nobody can see it. */
+.desk[data-idle] * {
+  animation-play-state: paused !important;
 }
 
 /* The lip of the window onto it. */
@@ -318,7 +310,7 @@
   inset: 0;
   border-radius: inherit;
   corner-shape: inherit;
-  box-shadow: inset 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(0 0 0 / 0.08);
+  box-shadow: inset 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(var(--ink) / 0.1);
   pointer-events: none;
 }
 
@@ -371,8 +363,8 @@
     height: calc(251 * var(--u));
   }
 
-  .space > * {
-    --u: calc(var(--p) * 0.9511);
+  .space {
+    --wide: 350;
   }
 
   .twine {
@@ -388,7 +380,7 @@
 
   .me::before,
   .hint,
-  .world {
+  .board {
     transition: none;
   }
 }

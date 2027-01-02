@@ -38,6 +38,8 @@
 /* --- The object ------------------------------------------------------------ */
 
 .phone {
+  /* Its own, and not only the card's: the still of it has no card. */
+  color: #f5f5f7;
   position: absolute;
   inset: 0;
   display: block;

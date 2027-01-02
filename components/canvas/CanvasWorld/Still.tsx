@@ -45,19 +45,19 @@ import styles from "./Still.module.css";
    text, and a receipt with prices down its right edge reads as a receipt.
    =========================================================================== */
 
-export default function Still({ widget }: { widget: Widget }) {
+export default function Still({ widget, scale = PREVIEW_SCALE }: { widget: Widget; scale?: number }) {
   switch (widget.kind) {
     case "disc":
       /* The sleeve comes off Apple's storefront at runtime (lib/discArt.ts),
          so the server draws the plate and the sleeve fades in over it once
          the card has fetched it. See DiscStill. */
-      return <DiscStill id={widget.id} />;
+      return <DiscStill id={widget.id} scale={scale} />;
     case "book":
-      return <Art src={widget.cover} radius={4} box={widget.w} />;
+      return <Art src={widget.cover} radius={4} box={widget.w} scale={scale} />;
     case "sticker":
-      return <Art src={widget.art} contain box={widget.w} />;
+      return <Art src={widget.art} contain box={widget.w} scale={scale} />;
     case "photos":
-      return <PhotosStill />;
+      return <PhotosStill scale={scale} />;
     case "profile":
       /* The real thing. It has no hooks and no client directive, so the card
          gets the actual card rather than an impression of it. */
@@ -73,7 +73,7 @@ export default function Still({ widget }: { widget: Widget }) {
     case "draw":
       return <DrawStill />;
     case "found":
-      return <FoundStill />;
+      return <FoundStill scale={scale} />;
   }
 }
 
@@ -82,25 +82,27 @@ function Art({
   radius = 0,
   contain,
   box,
+  scale,
 }: {
   src: string;
   radius?: number;
   contain?: boolean;
   /** The widget's width in *world* px. See `sizes` below. */
   box: number;
+  scale: number;
 }) {
   /* What the browser is actually asked to paint.
      ---------------------------------------------------------------------
      The slot is laid out at world size — a record is a 320px box — and the
-     whole board is then scaled to 0.13 by a transform on an ancestor. A
+     whole board is then scaled to `scale` by a transform on an ancestor. A
      transform does not change layout, so left to itself the browser sizes
      these images for a 320px box and, at 2x, fetches something 640px wide.
      That is how a 611KB book cover ended up on the homepage to fill roughly
      forty pixels.
 
      `sizes` is the only way to tell it otherwise, and it is exact rather
-     than a guess: the same constant that drives the transform. */
-  const painted = Math.max(1, Math.round(box * PREVIEW_SCALE));
+     than a guess: the same number that drives the transform. */
+  const painted = Math.max(1, Math.round(box * scale));
 
   return (
     <Image
@@ -136,7 +138,7 @@ function Art({
  * The live widget's chevrons and category bar only appear on hover, so the
  * resting state is exactly this: one photo, the scrim, and the label.
  */
-function PhotosStill() {
+function PhotosStill({ scale }: { scale: number }) {
   const category = photoCategories[0];
   const photo = category?.photos[0];
 
@@ -147,7 +149,7 @@ function PhotosStill() {
           src={photo.src}
           alt=""
           fill
-          sizes={`${Math.round(320 * PREVIEW_SCALE)}px`}
+          sizes={`${Math.round(320 * scale)}px`}
           loading="eager"
           fetchPriority="low"
           className={styles.art}

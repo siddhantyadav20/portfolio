@@ -1,16 +1,14 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { loadSurface, useCanvasOverlay } from "@/components/canvas/useCanvasOverlay";
 import { did, thing } from "@/components/chat/visit";
 import { useStay } from "@/components/chat/useStay";
 import look from "@/components/site/look.module.css";
-import { CANVAS_MORPH } from "@/content/canvas";
+import { CANVAS_MORPH, HOME } from "@/content/canvas";
 import { prefetchDiscArt } from "@/lib/discArt";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
-import { SOFT } from "./pictures";
 import { clamp, everyFrame, mix, smooth } from "./spring";
 import Piece from "./Piece";
 import styles from "./Craft.module.css";
@@ -21,10 +19,10 @@ const ready = () => {
   prefetchDiscArt();
 };
 
-/** The board is 3000 square, and the card is a window 1460 of it wide with the
-    middle of the "me" corner in the middle. */
+/** How much of the board the card is a window onto, across. */
 const SEEN = 1460;
-const HOME = { x: 1797, y: 1291 };
+/** About what that comes to, for the size of the pictures on it. */
+const SCALE = 402 / SEEN;
 /** Around the neighbourhoods and home again, once, for whoever is watching. */
 const TOUR = [{ x: 1790, y: 520 }, HOME];
 const BOUNDS = { left: 620, right: 2440, top: 520, bottom: 2060 };
@@ -33,6 +31,10 @@ const BOUNDS = { left: 620, right: 2440, top: 520, bottom: 2060 };
  * The canvas, as a small one of itself, which the real one opens out of.
  * Closing it puts it back, so whoever went in from here comes back to here.
  *
+ * It is the same board the old homepage's card has (CanvasWorld), and not a
+ * picture of one: it is in the theme the page is in, and whatever is put on the
+ * canvas is on it. It comes when somebody is nearly here.
+ *
  * It can be pushed around in the card. A press that is not a push is a press
  * on the link to /canvas, which works as one: in a new tab, or with no script.
  */
@@ -40,23 +42,29 @@ export default function Space() {
   const card = useRef<HTMLElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const pane = useRef<HTMLSpanElement>(null);
   const { open, Surface, openCanvas, close } = useCanvasOverlay(card);
   useStay(open, "workspace");
   const visible = useVisible(card, "0px");
-  const [there, setThere] = useState(false);
-  const [near, setNear] = useState(false);
+  const near = useVisible(card, "700px");
+  const [World, setWorld] = useState<ComponentType<{ scale: number; style: CSSProperties }> | null>(null);
+  const there = World !== null;
   const cam = useRef({ ...HOME, vx: 0, vy: 0 });
   const hand = useRef<{ x: number; y: number; at: number; far: number } | null>(null);
   const touched = useRef(false);
   const pushed = useRef(false);
 
   useEffect(() => {
-    if (!visible) return;
-    // After the page: the still picture is already the card.
-    const t = window.setTimeout(() => setNear(true), 700);
-    return () => window.clearTimeout(t);
-  }, [visible]);
+    if (!near || there) return;
+    let off = false;
+    void import("@/components/canvas/CanvasWorld").then((m) => {
+      if (!off) setWorld(() => m.default);
+    });
+    const line = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!line?.saveData) prefetchDiscArt();
+    return () => {
+      off = true;
+    };
+  }, [near, there]);
 
   useEffect(() => {
     const el = card.current;
@@ -67,7 +75,7 @@ export default function Space() {
     let from = { x: c.x, y: c.y };
     let drawn = "";
     // Held on to: a last frame can come after the card has gone.
-    const [world, dots, map] = [board.current!, grid.current!, pane.current!];
+    const [world, dots] = [board.current!, grid.current!];
     const quiet = prefersQuiet();
     return everyFrame((dt) => {
       if (!touched.current && !quiet && leg < TOUR.length) {
@@ -93,12 +101,11 @@ export default function Space() {
       const k = el.clientWidth / SEEN;
       const x = el.clientWidth / 2 - c.x * k;
       const y = el.clientHeight / 2 - c.y * k;
-      const now = `${x.toFixed(2)} ${y.toFixed(2)}`;
+      const now = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${k})`;
       if (now === drawn) return;
       drawn = now;
-      world.style.transform = `translate(${x}px, ${y}px)`;
+      world.style.transform = now;
       dots.style.maskPosition = `${x}px ${y}px`;
-      map.style.transform = `translate(${((c.x - HOME.x) / 3000) * el.clientWidth * 0.0785}px, ${((c.y - HOME.y) / 3000) * el.clientWidth * 0.0785}px)`;
     });
   }, [there, visible, open]);
 
@@ -188,34 +195,13 @@ export default function Space() {
             e.stopPropagation();
           }}
         >
-          <Image
-            src="/media/craft/workspace.webp"
-            alt=""
-            width={1104}
-            height={792}
-            unoptimized
-            placeholder="blur"
-            blurDataURL={SOFT.workspace}
-            preload
-            className={styles.picture}
-          />
-          {near && (
-            <div className={styles.world} data-there={there || undefined} aria-hidden="true">
-              <div ref={grid} className={styles.grid} />
-              <div ref={board} className={styles.board}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/media/craft/workspace-board.webp"
-                  alt=""
-                  draggable={false}
-                  onLoad={() => setThere(true)}
-                />
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/media/craft/workspace-buttons.webp" alt="" draggable={false} className={styles.picture} />
-              <span ref={pane} className={styles.pane} />
+          <div className={styles.desk} data-there={there || undefined} data-idle={!visible || undefined} aria-hidden="true">
+            <div ref={grid} className={styles.grid} />
+            <div ref={board} className={styles.board}>
+              {/* What moves is round it, so it is not a layer of its own. */}
+              {World && <World scale={SCALE} style={{ willChange: "auto" }} />}
             </div>
-          )}
+          </div>
           <a
             href="/canvas"
             className={styles.cover}

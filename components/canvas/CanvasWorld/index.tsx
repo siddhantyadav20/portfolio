@@ -24,6 +24,7 @@ export default function CanvasWorld({
   className,
   style,
   ref,
+  scale,
 }: {
   className?: string;
   /** Merged over the world's own box. The Canvas card uses it to set the
@@ -31,12 +32,15 @@ export default function CanvasWorld({
    *  server's HTML rather than only once a rAF loop has run. */
   style?: React.CSSProperties;
   ref?: React.Ref<HTMLDivElement>;
+  /** What it is shown at, if not the homepage card's PREVIEW_SCALE: how big a
+   *  file each picture on it asks for. It does not do the scaling. */
+  scale?: number;
 }) {
   return (
     <Board className={className} style={style} ref={ref} preview>
       {widgets.map((w, i) => (
         <Slot key={w.id} widget={w} index={i} preview>
-          <Still widget={w} />
+          <Still widget={w} scale={scale} />
         </Slot>
       ))}
     </Board>
