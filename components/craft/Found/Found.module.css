@@ -71,12 +71,12 @@
     scale(calc(0.3 * tan(atan2(var(--u), 1px))));
 }
 
-/* The rest of the phone is under the button that answers it. */
+/* The foot of the phone goes down into the dark, for what is said there. */
 .phone[data-out]::after {
   content: "";
   position: absolute;
-  inset: 52% 8px 0;
-  background: linear-gradient(transparent, rgb(10 8 7 / 0.94) 46%);
+  inset: 60% 8px 0;
+  background: linear-gradient(transparent, #0a0807 46%);
 }
 
 .hands {
@@ -102,25 +102,35 @@
   outline-offset: calc(-8 * var(--u));
 }
 
-.pull {
-  position: absolute;
-  right: calc(34 * var(--u));
-  bottom: calc(30 * var(--u));
+/* On the envelope, which is the same in both themes. */
+.pocket ~ .pull {
+  right: calc(38 * var(--u));
   z-index: 3;
-  font-size: calc(15 * var(--u));
-  font-weight: 600;
   color: #2b1c0c;
-  pointer-events: none;
+  font-weight: 600;
 }
 
-.phone + .pocket ~ .answer.answer {
-  --in: 24;
-  --glass-body: 0.16;
-
-  right: calc(var(--in) * var(--u));
-  left: calc(var(--in) * var(--u));
+/* Out, all of it is the phone, and picking it up is the one thing left. */
+.answer {
+  position: absolute;
+  inset: 0;
   z-index: 4;
-  justify-content: center;
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+.answer:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: calc(-8 * var(--u));
+}
+
+/* In the middle of the phone, as it would say so itself. */
+.answer span {
+  right: 0;
+  left: 0;
+  color: #ffffff;
+  text-align: center;
+  font-weight: 600;
   animation: answer-in 420ms var(--ease-out) 260ms backwards;
 }
 
@@ -135,7 +145,7 @@
 .envelope,
 .pocket,
 .phone {
-  --u: calc(100cqw / 1440 * 1.4409);
+  --u: calc(var(--p) * 1.4409);
 }
 
 @media (max-width: 700px) {
@@ -143,7 +153,7 @@
   .envelope,
   .pocket,
   .phone {
-    --u: min(100cqw / 310.9, 1.687px);
+    --u: calc(var(--p) * 1.2545);
   }
 
   /* A thumb that lands anywhere but the envelope is on its way past. */
@@ -157,7 +167,7 @@
     transition: none;
   }
 
-  .phone + .pocket ~ .answer.answer {
+  .answer span {
     animation: none;
   }
 }

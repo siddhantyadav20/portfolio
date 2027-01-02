@@ -118,63 +118,63 @@ export default function Twine() {
 
   return (
     <Piece name="Knotty line" line="Pull the knot out and it becomes an instrument, with twelve notes along it.">
-    <article ref={card} {...thing("knot")} className={`${craft.card} ${craft.paper} ${craft.twine}`}>
-      <svg ref={svg} viewBox={`0 ${-LINE} 852 180`} className={styles.picture} aria-hidden="true">
-        <path ref={line} d={FIRST} className={styles.twine} />
-      </svg>
-      <button
-        type="button"
-        className={styles.hands}
-        data-string={straight || undefined}
-        aria-label={straight ? "Pluck the line" : "Pull the line straight"}
-        onPointerDown={(e) => {
-          if (e.button || !rope.current) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          const p = place(e);
-          hand.current = p;
-          if (straight) rope.current.grab = { x: p.x, y: clamp(p.y, -70, 70) };
-          else setState("pulling");
-        }}
-        onPointerMove={(e) => {
-          const r = rope.current;
-          if (!r) return;
-          const p = place(e);
-          if (hand.current && straight) {
-            if (r.grab) r.grab = { x: r.grab.x, y: clamp(p.y, -70, 70) };
-          } else if (hand.current) {
-            const far = Math.hypot(p.x - hand.current.x, (p.y - hand.current.y) * 1.4) / (r.length * PULL);
-            goal.current = 1 - smooth(clamp(far)) * 0.86;
-            if (far >= 1) {
-              hand.current = null;
-              free();
+      <article ref={card} {...thing("knot")} className={`${craft.card} ${craft.paper} ${craft.twine}`}>
+        <svg ref={svg} viewBox={`0 ${-LINE} 852 180`} className={styles.picture} aria-hidden="true">
+          <path ref={line} d={FIRST} className={styles.twine} />
+        </svg>
+        <button
+          type="button"
+          className={styles.hands}
+          data-string={straight || undefined}
+          aria-label={straight ? "Pluck the line" : "Pull the line straight"}
+          onPointerDown={(e) => {
+            if (e.button || !rope.current) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const p = place(e);
+            hand.current = p;
+            if (straight) rope.current.grab = { x: p.x, y: clamp(p.y, -70, 70) };
+            else setState("pulling");
+          }}
+          onPointerMove={(e) => {
+            const r = rope.current;
+            if (!r) return;
+            const p = place(e);
+            if (hand.current && straight) {
+              if (r.grab) r.grab = { x: r.grab.x, y: clamp(p.y, -70, 70) };
+            } else if (hand.current) {
+              const far = Math.hypot(p.x - hand.current.x, (p.y - hand.current.y) * 1.4) / (r.length * PULL);
+              goal.current = 1 - smooth(clamp(far)) * 0.86;
+              if (far >= 1) {
+                hand.current = null;
+                free();
+              }
+            } else if (straight && seen.current && e.pointerType === "mouse") {
+              // A cursor going through it is a finger down the strings.
+              const was = seen.current;
+              const at = r.at(p.x);
+              if (was.y < at !== p.y < at && p.at - was.at < 120) {
+                const speed = clamp(((p.y - was.y) / Math.max(4, p.at - was.at)) * 900, -1200, 1200);
+                r.pluck(p.x, speed);
+                note(p.x, clamp(Math.abs(speed) / 1000, 0.12, 0.7));
+              }
             }
-          } else if (straight && seen.current && e.pointerType === "mouse") {
-            // A cursor going through it is a finger down the strings.
-            const was = seen.current;
-            const at = r.at(p.x);
-            if (was.y < at !== p.y < at && p.at - was.at < 120) {
-              const speed = clamp(((p.y - was.y) / Math.max(4, p.at - was.at)) * 900, -1200, 1200);
-              r.pluck(p.x, speed);
-              note(p.x, clamp(Math.abs(speed) / 1000, 0.12, 0.7));
-            }
-          }
-          seen.current = p;
-        }}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onKeyDown={(e) => {
-          if ((e.key !== "Enter" && e.key !== " ") || !rope.current) return;
-          e.preventDefault();
-          if (!straight) return free();
-          const x = rope.current.length * (0.15 + Math.random() * 0.7);
-          rope.current.pluck(x, 1000);
-          note(x, 0.6);
-        }}
-      />
-      <p className={craft.hint} aria-hidden="true">
-        {straight ? "Now play it" : state === "pulling" ? "Keep going" : "Pull it straight"}
-      </p>
-    </article>
+            seen.current = p;
+          }}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onKeyDown={(e) => {
+            if ((e.key !== "Enter" && e.key !== " ") || !rope.current) return;
+            e.preventDefault();
+            if (!straight) return free();
+            const x = rope.current.length * (0.15 + Math.random() * 0.7);
+            rope.current.pluck(x, 1000);
+            note(x, 0.6);
+          }}
+        />
+        <p className={craft.hint} aria-hidden="true">
+          {straight ? "Now play it" : state === "pulling" ? "Keep going" : "Pull it straight"}
+        </p>
+      </article>
     </Piece>
   );
 }

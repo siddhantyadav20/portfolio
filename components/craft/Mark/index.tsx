@@ -12,11 +12,12 @@ import { twang } from "../twang";
 import { Jelly, type Hold } from "./jelly";
 import styles from "./Mark.module.css";
 
-/** The picture, in the logo's units: it is drawn a third bigger than them. */
-const W = 436 / 1.32;
-const H = 264 / 1.32;
+/** The picture, in the logo's units: it is drawn a quarter bigger than them.
+    The card's own shape, which is what a finger is measured against. */
+const W = 402 / 1.25;
+const H = 288 / 1.25;
 const LEFT = (LOGO_BOX.w - W) / 2;
-const TOP = (LOGO_BOX.h - H) / 2 + 7;
+const TOP = (LOGO_BOX.h - H) / 2 + 3;
 const VIEW = `${LEFT} ${TOP} ${W} ${H}`;
 const f = (n: number) => n.toFixed(2);
 
@@ -108,52 +109,52 @@ export default function Mark() {
 
   return (
     <Piece half name="Soft logo" line="My mark, with every anchor point on a spring.">
-    <article ref={card} {...thing("logo")} className={`${craft.card} ${craft.paper} ${craft.mark}`}>
-      <svg ref={svg} viewBox={VIEW} className={styles.logo} data-held={holding || undefined} aria-hidden="true">
-        {REST.parts.map(({ tone }, i) => (
-          <path key={i} data-m={i} d={REST.path(i)} className={tone === "s" ? styles.toneS : styles.toneY} />
-        ))}
-        <path data-m="lines" d={STILL.lines} className={styles.lines} />
-        <path data-m="knobs" d={STILL.knobs} className={styles.knobs} />
-        <path data-m="squares" d={STILL.squares} className={styles.squares} />
-        <path data-m="one" d="" className={styles.one} />
-      </svg>
-      <button
-        type="button"
-        className={styles.hands}
-        aria-label="Bend my logo"
-        onPointerMove={(e) => {
-          const at = place(e);
-          const j = jelly.current;
-          if (j.held) j.held = { ...j.held, ...at };
-          else if (e.pointerType === "mouse") near.current = j.nearest(at.x, at.y);
-        }}
-        onPointerLeave={() => {
-          if (!jelly.current.held) near.current = null;
-        }}
-        onPointerDown={(e) => {
-          if (e.button) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          const at = place(e);
-          const what = jelly.current.nearest(at.x, at.y);
-          near.current = what;
-          jelly.current.held = { what, ...at };
-          setUsed(true);
-          setHolding(true);
-        }}
-        onPointerUp={drop}
-        onPointerCancel={drop}
-        onKeyDown={(e) => {
-          if (e.key !== "Enter" && e.key !== " ") return;
-          e.preventDefault();
-          setUsed(true);
-          const i = Math.floor(Math.random() * jelly.current.on.length);
-          jelly.current.pluck(i, Math.random() > 0.5 ? 700 : -700, -500);
-          twang(140, 0.6, 0.7);
-        }}
-      />
-      <p className={craft.hint} data-gone={used || undefined} aria-hidden="true">Bend it</p>
-    </article>
+      <article ref={card} {...thing("logo")} className={`${craft.card} ${craft.paper} ${craft.mark}`}>
+        <svg ref={svg} viewBox={VIEW} className={styles.logo} data-held={holding || undefined} aria-hidden="true">
+          {REST.parts.map(({ tone }, i) => (
+            <path key={i} data-m={i} d={REST.path(i)} className={tone === "s" ? styles.toneS : styles.toneY} />
+          ))}
+          <path data-m="lines" d={STILL.lines} className={styles.lines} />
+          <path data-m="knobs" d={STILL.knobs} className={styles.knobs} />
+          <path data-m="squares" d={STILL.squares} className={styles.squares} />
+          <path data-m="one" d="" className={styles.one} />
+        </svg>
+        <button
+          type="button"
+          className={styles.hands}
+          aria-label="Bend my logo"
+          onPointerMove={(e) => {
+            const at = place(e);
+            const j = jelly.current;
+            if (j.held) j.held = { ...j.held, ...at };
+            else if (e.pointerType === "mouse") near.current = j.nearest(at.x, at.y);
+          }}
+          onPointerLeave={() => {
+            if (!jelly.current.held) near.current = null;
+          }}
+          onPointerDown={(e) => {
+            if (e.button) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const at = place(e);
+            const what = jelly.current.nearest(at.x, at.y);
+            near.current = what;
+            jelly.current.held = { what, ...at };
+            setUsed(true);
+            setHolding(true);
+          }}
+          onPointerUp={drop}
+          onPointerCancel={drop}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            setUsed(true);
+            const i = Math.floor(Math.random() * jelly.current.on.length);
+            jelly.current.pluck(i, Math.random() > 0.5 ? 700 : -700, -500);
+            twang(140, 0.6, 0.7);
+          }}
+        />
+        <p className={craft.hint} data-gone={used || undefined} aria-hidden="true">Bend it</p>
+      </article>
     </Piece>
   );
 }

@@ -19,7 +19,7 @@ const TRICKS: readonly Act[] = ["flip", "wave", "stretch", "glasses"];
 const WHIMS: readonly Act[] = ["wave", "glasses", "stretch", "glasses"];
 const FLIP = 0.86;
 const TALL = 282;
-/** How big he is in the card: his head clears the words. */
+/** How big he is in the card, with room over him to turn a flip in. */
 const SIZE = 0.94;
 
 /** On his feet, with the pen across him. */
@@ -142,7 +142,7 @@ export default function Me() {
         dark: 0,
         scale: SIZE * u * res,
         x: (w / 2) * res,
-        y: (h - 87 * u) * res,
+        y: (h - 70 * u) * res,
         eye: [0, 150],
         middle: [0, 130 + up],
         bare: level > 0.004 ? mix(TALL + 130, -30, smooth(level)) : undefined,
@@ -175,9 +175,9 @@ export default function Me() {
       name="Mini me"
       line="Sculpted in code. 29,943 points, 34 bones and no 3D library."
       action={
-        there && (
         <button
           type="button"
+          disabled={!there}
           className={`${look.glass} ${craft.go}`}
           data-press=""
           aria-pressed={bare}
@@ -189,68 +189,68 @@ export default function Me() {
         >
           {bare ? "Put him back" : "See inside"}
         </button>
-      )
       }
     >
-    <article ref={card} {...thing("mini-me")} className={`${craft.card} ${craft.me}`} data-bare={bare || undefined}>
-      <span className={styles.floor} aria-hidden="true" />
-      <div ref={booth} className={styles.booth} aria-hidden="true">
-        {!there && (
-          <svg viewBox="-139.5 -318 279 405" className={`${inks} ${styles.drawing}`}>
-            <g transform={`scale(${SIZE})`}>
-              <Designer />
-            </g>
-          </svg>
-        )}
-      </div>
-      <button
-        type="button"
-        className={styles.hands}
-        aria-label="Turn him round, or tap him for a trick"
-        disabled={!there}
-        onPointerDown={(e) => {
-          if (e.button) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          hand.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
-          round.current.v = 0;
-        }}
-        onPointerMove={(e) => {
-          if (e.pointerType === "mouse") eyes.current = face(e);
-          const h = hand.current;
-          if (!h) return;
-          const dx = e.clientX - h.x;
-          h.far += Math.hypot(dx, e.clientY - h.y);
-          if (h.far >= 6) {
-            if (!used) {
-              setUsed(true);
-              did("me-spun");
+      <article ref={card} {...thing("mini-me")} className={`${craft.card} ${craft.me}`} data-bare={bare || undefined}>
+        <span className={styles.floor} aria-hidden="true" />
+        <div ref={booth} className={styles.booth} aria-hidden="true">
+          {!there && (
+            <svg viewBox="-139.5 -335 279 405" className={`${inks} ${styles.drawing}`}>
+              <g transform={`scale(${SIZE})`}>
+                <Designer />
+              </g>
+            </svg>
+          )}
+        </div>
+        <button
+          type="button"
+          className={styles.hands}
+          aria-label="Turn him round, or tap him for a trick"
+          disabled={!there}
+          onPointerDown={(e) => {
+            if (e.button) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            hand.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
+            round.current.v = 0;
+          }}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") eyes.current = face(e);
+            const h = hand.current;
+            if (!h) return;
+            const dx = e.clientX - h.x;
+            h.far += Math.hypot(dx, e.clientY - h.y);
+            if (h.far >= 6) {
+              if (!used) {
+                setUsed(true);
+                did("me-spun");
+              }
+              const by = (dx / card.current!.clientWidth) * Math.PI * 1.7;
+              round.current.at += by;
+              round.current.v = mix(round.current.v, by / (Math.max(4, e.timeStamp - h.at) / 1000), 0.4);
             }
-            const by = (dx / card.current!.clientWidth) * Math.PI * 1.7;
-            round.current.at += by;
-            round.current.v = mix(round.current.v, by / (Math.max(4, e.timeStamp - h.at) / 1000), 0.4);
-          }
-          h.x = e.clientX;
-          h.y = e.clientY;
-          h.at = e.timeStamp;
-        }}
-        onPointerLeave={() => {
-          eyes.current = null;
-        }}
-        onPointerUp={drop}
-        onPointerCancel={() => {
-          hand.current = null;
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            e.preventDefault();
-            round.current.v += e.key === "ArrowRight" ? 7 : -7;
-          } else if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            poke();
-          }
-        }}
-      />
-    </article>
+            h.x = e.clientX;
+            h.y = e.clientY;
+            h.at = e.timeStamp;
+          }}
+          onPointerLeave={() => {
+            eyes.current = null;
+          }}
+          onPointerUp={drop}
+          onPointerCancel={() => {
+            hand.current = null;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              round.current.v += e.key === "ArrowRight" ? 7 : -7;
+            } else if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              poke();
+            }
+          }}
+        />
+        <p className={craft.hint} data-gone={used || !there || undefined} aria-hidden="true">Spin him</p>
+      </article>
     </Piece>
   );
 }

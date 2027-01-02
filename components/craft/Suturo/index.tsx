@@ -93,79 +93,80 @@ export default function Suturo() {
         name="Suturo"
         line="Where a medical rank has actually been allotted a seat. 1,08,102 records, read out of official PDFs."
         action={
-        <a
-          href={SUTURO}
-          className={`${look.glass} ${craft.go}`}
-          data-press=""
-          onPointerEnter={() => preconnect(SUTURO)}
-          onFocus={() => preconnect(SUTURO)}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            enter();
-          }}
-        >
-          Open Suturo
-        </a>
+          <a
+            href={SUTURO}
+            className={`${look.glass} ${craft.go}`}
+            data-press=""
+            onPointerEnter={() => preconnect(SUTURO)}
+            onFocus={() => preconnect(SUTURO)}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              enter();
+            }}
+          >
+            Open Suturo
+          </a>
         }
       >
-      <article
-        ref={card}
-        {...thing("suturo")}
-        className={`${craft.card} ${craft.suturo}`}
-        style={open ? undefined : { viewTransitionName: NAME }}
-      >
-        <div className={styles.reel} aria-hidden="true">
-          <ol ref={list}>
-            {SEATS.map(([first, last, seats, course, college], i) => (
-              <li key={i}>
-                <span className={styles.course}>{course}</span>
-                <span className={styles.college}>{college}</span>
-                <span className={styles.air}>{first === last ? inIndia(first) : `${inIndia(first)} – ${inIndia(last)}`}</span>
-                <span className={styles.seats}>{seats === 1 ? "1 seat" : `${seats} seats`}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <article
+          ref={card}
+          {...thing("suturo")}
+          className={`${craft.card} ${craft.suturo}`}
+          style={open ? undefined : { viewTransitionName: NAME }}
+        >
+          <div className={styles.reel} aria-hidden="true">
+            <ol ref={list}>
+              {SEATS.map(([first, last, seats, course, college], i) => (
+                <li key={i}>
+                  <span className={styles.course}>{course}</span>
+                  <span className={styles.college}>{college}</span>
+                  <span className={styles.air}>{first === last ? inIndia(first) : `${inIndia(first)} – ${inIndia(last)}`}</span>
+                  <span className={styles.seats}>{seats === 1 ? "1 seat" : `${seats} seats`}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
 
-        <div className={styles.scale}>
-          <svg ref={bars} className={styles.bars} viewBox={`0 0 ${SPREAD.length} 100`} preserveAspectRatio="none" aria-hidden="true">
-            {SPREAD.map((n, i) => {
-              const h = n ? 5 + (n / most) * 95 : 0;
-              return <rect key={i} x={i + 0.18} y={100 - h} width={0.64} height={h} />;
-            })}
-          </svg>
-          <span ref={tag} className={styles.tag} style={{ left: `${START * 100}%` }} aria-hidden="true">
-            <span className={styles.rank}>AIR {inIndia(rank)}</span>
-          </span>
-          <input
-            ref={input}
-            type="range"
-            className={styles.range}
-            min={0}
-            max={STEPS}
-            defaultValue={Math.round(START * STEPS)}
-            aria-label="All India Rank"
-            aria-valuetext={`All India Rank ${inIndia(rank)}. Near it: ${nearest(rank)}`}
-            onPointerDown={() => setAsked(true)}
-            onChange={(e) => {
-              setAsked(true);
-              goal.current = Number(e.target.value) / STEPS;
-              setRank(rankAt(goal.current));
-              did("suturo-rank", rankAt(goal.current));
-            }}
-          />
-          <span className={styles.ends} aria-hidden="true">
-            {[1, 10, 100, 1000, 10000, 100000].map((n) => (
-              <span key={n} style={{ left: `${placeOf(n) * 100}%` }}>{n === 100000 ? "1L" : n >= 1000 ? `${n / 1000}k` : n}</span>
-            ))}
-          </span>
-        </div>
-        <p className={styles.source}>
-          Some of the open All India seats in{" "}
-          <a href={SOURCE} target="_blank" rel="noreferrer">MCC’s 2025 Round 1 result</a>. Not a prediction.
-        </p>
-      </article>
+          <div className={styles.scale}>
+            <svg ref={bars} className={styles.bars} viewBox={`0 0 ${SPREAD.length} 100`} preserveAspectRatio="none" aria-hidden="true">
+              {SPREAD.map((n, i) => {
+                const h = n ? 5 + (n / most) * 95 : 0;
+                return <rect key={i} x={i + 0.18} y={100 - h} width={0.64} height={h} />;
+              })}
+            </svg>
+            <span ref={tag} className={styles.tag} style={{ left: `${START * 100}%` }} aria-hidden="true">
+              <span className={styles.rank}>AIR {inIndia(rank)}</span>
+            </span>
+            <input
+              ref={input}
+              type="range"
+              className={styles.range}
+              min={0}
+              max={STEPS}
+              defaultValue={Math.round(START * STEPS)}
+              aria-label="All India Rank"
+              aria-valuetext={`All India Rank ${inIndia(rank)}. Near it: ${nearest(rank)}`}
+              onPointerDown={() => setAsked(true)}
+              onChange={(e) => {
+                setAsked(true);
+                goal.current = Number(e.target.value) / STEPS;
+                setRank(rankAt(goal.current));
+                did("suturo-rank", rankAt(goal.current));
+              }}
+            />
+            <span className={styles.ends} aria-hidden="true">
+              {[1, 10, 100, 1000, 10000, 100000].map((n) => (
+                <span key={n} style={{ left: `${placeOf(n) * 100}%` }}>{n === 100000 ? "1L" : n >= 1000 ? `${n / 1000}k` : n}</span>
+              ))}
+            </span>
+          </div>
+          <p className={styles.source}>
+            Some of the open All India seats in{" "}
+            <a href={SOURCE} target="_blank" rel="noreferrer">MCC’s 2025 Round 1 result</a>. Not a prediction.
+          </p>
+          <p className={craft.hint} data-gone={asked || undefined} aria-hidden="true">Slide the rank</p>
+        </article>
       </Piece>
       {open && (
         <Room name={NAME} label="Suturo" out={SUTURO} ground="#101828" onClose={leave}>

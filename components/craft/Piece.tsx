@@ -23,11 +23,9 @@ export default function Piece({
     <section className={styles.piece} data-half={half || undefined}>
       {children}
       <div className={styles.caption}>
-        <div>
-          <h2 className={styles.name}>{name}</h2>
-          <p className={styles.made}>{line}</p>
-        </div>
+        <h2 className={styles.name}>{name}</h2>
         {action}
+        <p className={styles.made}>{line}</p>
       </div>
     </section>
   );

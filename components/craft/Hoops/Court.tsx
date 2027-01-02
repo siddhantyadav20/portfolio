@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { did } from "@/components/chat/visit";
 import { prefersQuiet } from "@/lib/sound";
 import { useVisible } from "@/lib/visible";
+import craft from "../Craft.module.css";
 import { noise } from "./noise";
 import { Play, type Phase, type Verdict } from "./play";
 import styles from "./Hoops.module.css";
@@ -170,8 +171,8 @@ export default function Court({ on }: { on: boolean }) {
         }}
         onBlur={() => play.current?.cancel()}
       />
-      <p className={styles.hint} data-there={there || undefined} aria-hidden="true">
-        <span key={hint + (said?.n ?? 0)} data-good={(said?.good && phase !== "holding") || undefined}>
+      <p className={`${craft.hint} ${styles.hint}`} aria-hidden="true">
+        <span className={styles.said} key={hint + (said?.n ?? 0)} data-good={(said?.good && phase !== "holding") || undefined}>
           {hint}
         </span>
       </p>

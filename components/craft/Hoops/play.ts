@@ -21,7 +21,7 @@ import {
 
 /* --- The film ------------------------------------------------------------ */
 
-const CELL = { w: 146, h: 358, across: 12 } as const;
+const CELL = { w: 218, h: 538, across: 12 } as const;
 /** Where a cell goes in the picture. */
 const SPOT = { x: 431, y: 500, w: 182, h: 448 } as const;
 
@@ -35,9 +35,9 @@ const CATCH = { at: 56, t: [...evenly(8, 1 / 30), ...evenly(7, 0.133, 0.3)] };
 /** Where the ball is in his hands on the way up: what the meter goes round. */
 // prettier-ignore
 const HELD: readonly (readonly [number, number])[] = [
-  [548, 705], [542, 702], [538, 701], [535, 701], [532, 701], [527, 701], [519, 697], [515, 690],
-  [520, 682], [528, 672], [539, 658], [548, 643], [550, 629], [544, 619], [536, 612], [530, 607],
-  [527, 602], [526, 596], [521, 593], [515, 588], [512, 582], [512, 578], [515, 576], [518, 574],
+  [548, 705], [543, 703], [538, 700], [535, 701], [532, 701], [527, 701], [519, 697], [515, 690],
+  [520, 682], [528, 672], [539, 658], [548, 643], [550, 630], [544, 619], [534, 614], [529, 607],
+  [527, 602], [527, 596], [521, 591], [514, 588], [512, 582], [512, 578], [515, 576], [518, 574],
   [520, 571], [521, 568], [522, 564], [522, 559], [523, 555],
 ];
 
@@ -363,7 +363,7 @@ export class Play {
     const x = hold(PLATE.w / 2 + 70 * this.zoom, PLATE.w, vw);
     const y = hold(PLATE.h * 0.62 - 20 * this.zoom, PLATE.h, vh);
     c.setTransform(k * s, 0, 0, k * s, (vw / 2 - x) * k * s, (vh / 2 - y) * k * s);
-    c.drawImage(this.gym, 0, 0);
+    c.drawImage(this.gym, 0, 0, PLATE.w, PLATE.h);
 
     const hoop = see([RIM.x, RIM.y, RIM.z])[2];
     // Farthest first, so each is over what it is in front of.

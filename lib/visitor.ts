@@ -21,9 +21,6 @@ const THING: Partial<Record<Shown, string>> = {
   found: "the Found card, the envelope with a phone in it",
   "mini-me": "Mini me, the 3D figure",
   suturo: "the Suturo card, with ranks along a line",
-  "scratch-card": "the scratch card",
-  stickers: "the sheet of stickers",
-  "drawing-pad": "the drawing pad",
   knot: "the knotted line",
 };
 
@@ -69,9 +66,6 @@ const DEED: Record<Deed, (n: number, all: ReadonlyMap<Deed, number>) => string> 
     const it = briefs[n - 1];
     return it ? `scratched the card and got the brief “${it.brief}” (${it.constraint})` : "scratched the card";
   },
-  "desk-opened": () => "took the brief to the drawing desk",
-  "stickers-moved": () => "moved the stickers about",
-  drew: () => "drew on the pad",
   "knot-out": () => "pulled the knot out of the line",
   "string-played": () => "played the line like a string",
 };

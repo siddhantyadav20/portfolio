@@ -30,36 +30,43 @@
   }
 }
 
-/* Rows of 852, and a hair more so that rounding does not break one. */
+/* One after another, or in pairs. Rows of 852, and a hair more so that rounding
+   does not break one. */
 .things {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(48 * var(--u)) calc(47.9 * var(--u));
+  gap: calc(64 * var(--u)) calc(47.9 * var(--u));
 }
 
-/* --- A thing -------------------------------------------------------------- */
+/* --- A piece -------------------------------------------------------------- */
 
-/* The whole card is pressed, and its button is what is followed. */
+/* `--p` is the page's own unit, for a card that is drawn at another size than
+   it is shown at: its `--u` is so many of these. */
+.piece {
+  --p: var(--u);
+
+  width: calc(852 * var(--u));
+}
+
+.piece[data-half] {
+  width: calc(402 * var(--u));
+}
+
 .card {
   position: relative;
+  width: 100%;
   /* Linked to, it stops clear of the header. */
   scroll-margin-top: calc(170 * var(--u));
   overflow: hidden;
-  border-radius: calc(var(--round) * var(--u));
+  border-radius: calc(28 * var(--u));
   transition: transform 420ms var(--ease-out);
   animation: craft-in 620ms var(--ease-out) backwards;
 }
 
 @supports (corner-shape: squircle) {
   .card {
-    border-radius: calc(var(--round) * 1.75 * var(--u));
+    border-radius: calc(49 * var(--u));
     corner-shape: squircle;
-  }
-}
-
-@media (hover: hover) {
-  .card:hover {
-    transform: scale(1.012);
   }
 }
 
@@ -70,13 +77,187 @@
   }
 }
 
-.space {
-  --round: 26;
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-  width: calc(368 * var(--u));
-  height: calc(264 * var(--u));
-  background-color: #ececec;
+/* The one thing to do in it, always in the same place, until it is done. */
+.hint {
+  position: absolute;
+  right: calc(28 * var(--u));
+  bottom: calc(24 * var(--u));
+  z-index: 2;
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 500;
+  line-height: calc(20 * var(--u));
+  color: var(--ink-3);
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.hint[data-gone] {
+  opacity: 0;
+}
+
+/* --- What is under it ----------------------------------------------------- */
+
+.caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(11 * var(--u)) calc(24 * var(--u));
+  padding: calc(20 * var(--u)) calc(4 * var(--u)) 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  line-height: calc(28 * var(--u));
+}
+
+.made {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--ink-2);
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.47;
+  text-wrap: pretty;
+}
+
+/* Taller than the name it is beside, without moving what is under them. */
+.caption .go {
+  --glass-r: calc(20 * var(--u));
+
+  display: flex;
+  align-items: center;
+  height: calc(40 * var(--u));
+  margin-block: calc(-6 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* It has its room from the start, so that nothing moves when it comes. */
+.caption .go:disabled {
+  visibility: hidden;
+}
+
+/* --- Each of them --------------------------------------------------------- */
+
+.hoops {
+  height: calc(540 * var(--u));
+  background-color: #3b2c1d;
+  color: #ffffff;
   animation-delay: 60ms;
+}
+
+/* Cut from the roof, and not from the floor he stands on. Court draws the same
+   part of it: see Play.draw. */
+.hoops .picture {
+  object-position: 50% 100%;
+}
+
+/* What the hint is read on. */
+.hoops::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(transparent 62%, rgb(12 7 3 / 0.5));
+}
+
+.found,
+.me {
+  height: calc(500 * var(--u));
+  animation-delay: 120ms;
+}
+
+.found {
+  background: radial-gradient(90% 62% at 50% 64%, #3a2a1f, #14100e 78%);
+  color: #ffffff;
+}
+
+/* A photographer's paper, and not a colour: the colour is his. */
+.me {
+  background-color: #dcd9d3;
+  background-image: radial-gradient(80% 62% at 50% 40%, #efede9, transparent);
+}
+
+:global(html[data-theme="dark"]) .me {
+  background-color: #2a2928;
+  background-image: radial-gradient(80% 62% at 50% 40%, #46433f, transparent);
+}
+
+/* The lights go down for what he is made of. */
+.me::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(95% 70% at 50% 46%, #33211a, #17110f);
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.me[data-bare]::before {
+  opacity: 1;
+}
+
+.me[data-bare] .hint {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.suturo {
+  height: calc(400 * var(--u));
+  background-color: #0c262e;
+  color: #ffffff;
+}
+
+.suturo .hint {
+  bottom: calc(15 * var(--u));
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* Paper, the same as the chat's. */
+.paper {
+  --card: #e9e9e8;
+
+  background-color: var(--card);
+}
+
+:global(html[data-theme="dark"]) .paper {
+  --card: #2b2b2b;
+}
+
+.space,
+.mark {
+  height: calc(288 * var(--u));
+}
+
+.twine {
+  height: calc(200 * var(--u));
+}
+
+/* --- The WorkSpace, small -------------------------------------------------- */
+
+.space {
+  background-color: #ececec;
+}
+
+/* Everything in it is drawn for a card of 368. */
+.space > * {
+  --u: calc(var(--p) * 1.0924);
+}
+
+/* The way in, under the hand that pushes it. */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
 /* The board, over the still picture of it that was there first. */
@@ -141,489 +322,61 @@
   pointer-events: none;
 }
 
-.hoops {
-  --round: 40;
-
-  width: calc(525 * var(--u));
-  height: calc(405 * var(--u));
-  background-color: #3b2c1d;
-  color: #ffffff;
-  animation-delay: 120ms;
-}
-
-/* Paper, the same as the chat's. */
-.paper {
-  --card: #e9e9e8;
-
-  background-color: var(--card);
-}
-
-:global(html[data-theme="dark"]) .paper {
-  --card: #2b2b2b;
-}
-
-.mark {
-  --round: 26;
-
-  width: calc(436 * var(--u));
-  height: calc(264 * var(--u));
-  animation-delay: 90ms;
-}
-
-.found {
-  --round: 40;
-
-  width: calc(279 * var(--u));
-  height: calc(405 * var(--u));
-  background: radial-gradient(90% 62% at 50% 64%, #3a2a1f, #14100e 78%);
-  color: #ffffff;
-  animation-delay: 150ms;
-}
-
-.me {
-  --round: 40;
-
-  width: calc(279 * var(--u));
-  height: calc(405 * var(--u));
-  background-color: #f1843f;
-  background-image: radial-gradient(95% 70% at 50% 46%, rgb(255 214 168 / 0.62), transparent);
-  color: #331303;
-  transition: color 500ms ease;
-}
-
-.me[data-bare] {
-  color: #ffffff;
-}
-
-/* The lights go down for what he is made of. */
-.me::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(95% 70% at 50% 46%, #33211a, #17110f);
-  opacity: 0;
-  transition: opacity 700ms ease;
-}
-
-.me[data-bare]::before {
-  opacity: 1;
-}
-
-.suturo {
-  --round: 40;
-
-  width: calc(525 * var(--u));
-  height: calc(405 * var(--u));
-  background: linear-gradient(160deg, #0b2530, #0b5566 120%);
-  color: #ffffff;
-}
-
-.small {
-  --round: 32;
-
-  width: calc(252 * var(--u));
-  height: calc(252 * var(--u));
-  background-color: rgb(var(--ink) / 0.05);
-}
-
-.twine {
-  --round: 32;
-
-  width: calc(852 * var(--u));
-  height: calc(180 * var(--u));
-}
-
-/* What a card is for, along its foot, until you have done it. */
-.hint {
-  position: absolute;
-  right: 0;
-  bottom: calc(16 * var(--u));
-  left: 0;
-  text-align: center;
-  font-size: calc(14 * var(--u));
-  font-weight: 500;
-  line-height: calc(20 * var(--u));
-  color: var(--ink-3);
-  pointer-events: none;
-  transition: opacity 260ms ease;
-}
-
-.hint[data-gone] {
-  opacity: 0;
-}
-
-/* Things you take hold of do not come to meet you. */
-.mark.mark:hover,
-.found.found:hover,
-.me.me:hover,
-.suturo.suturo:hover,
-.small.small:hover,
-.twine.twine:hover {
-  transform: none;
-}
-
-.picture {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The shade the words are read on, from the top left. */
-.hoops::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(109deg, rgb(0 0 0 / 0.6) 11%, transparent 56%);
-}
-
-.title,
-.line {
-  position: absolute;
-  left: calc(32 * var(--u));
-  z-index: 2;
-}
-
-.title {
-  top: calc(24 * var(--u));
-  font-family: var(--font-display);
-  font-size: calc(32 * var(--u));
-  font-weight: 700;
-  line-height: calc(48 * var(--u));
-}
-
-.line {
-  top: calc(72 * var(--u));
-  font-size: calc(16 * var(--u));
-  line-height: calc(24 * var(--u));
-}
-
-/* --- Its buttons ----------------------------------------------------------
-   Named through the card, to come before the glass whatever order the two
-   stylesheets arrive in. */
-
-.card .pill {
-  --glass-r: calc(24 * var(--u));
-
-  position: absolute;
-  bottom: calc(var(--in) * var(--u));
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  height: calc(48 * var(--u));
-  padding: 0 calc(16 * var(--u));
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* What makes the whole card the button's: it reaches past the card on every
-   side, and the card cuts it off. An element, because the glass is made of
-   both of the pill's own. */
-.reach {
-  position: absolute;
-  inset: calc(-560 * var(--u));
-}
-
-.card .pill::before {
-  transition: background-color var(--dur-base) ease;
-}
-
-.pillIcon {
-  flex: none;
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
-}
-
-/* Light in both themes: so is the picture it lies on. */
-.card .enter {
-  --in: 16;
-  --ink: 255 255 255;
-  --body: 246 246 246;
-  --shine: 3;
-  --glass-body: 0.86;
-  --lift: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgb(0 0 0 / 0.06), 0 calc(6 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.08);
-
-  right: calc(var(--in) * var(--u));
-  color: #222222;
-}
-
-.card:hover .enter {
-  --body: 255 255 255;
-  --glass-body: 0.95;
-}
-
-/* The frame's clear glass, lit all the way round. */
-.card .live,
-.card .play {
-  --ink: 255 255 255;
-  --body: 255 255 255;
-  --glass-body: 0.09;
-  --shine: 1;
-  --lift: 0 0 0 transparent;
-  --ring-l: 0.5;
-  --ring-m: 0.5;
-  --ring-r: 0.72;
-  --dim: 0.6;
-}
-
-.card .play {
-  --in: 32;
-
-  left: calc((var(--in) - 1) * var(--u));
-  padding: 0 calc(17.5 * var(--u));
-  font-size: calc(15 * var(--u));
-}
-
-.card:hover .play {
-  --glass-body: 0.2;
-}
-
-.card .live {
-  --glass-r: calc(16 * var(--u));
-  --ring-l: 0.62;
-  --ring-m: 0.4;
-  --ring-r: 0.4;
-
-  position: absolute;
-  top: calc(32 * var(--u));
-  right: calc(32 * var(--u));
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: calc(7 * var(--u));
-  height: calc(32 * var(--u));
-  padding: 0 calc(17 * var(--u));
-  font-size: calc(12 * var(--u));
-  font-weight: 600;
-}
-
-.dot {
-  width: calc(5 * var(--u));
-  height: calc(5 * var(--u));
-  border-radius: 50%;
-  background-color: currentColor;
-}
-
-/* --- The gallery ----------------------------------------------------------- */
-
-/* One picture after another, each on its own, with what it is underneath. */
-.things {
-  gap: calc(64 * var(--u)) calc(47.9 * var(--u));
-}
-
-.piece {
-  width: calc(852 * var(--u));
-}
-
-.piece[data-half] {
-  width: calc(402 * var(--u));
-}
-
-.piece > .card {
-  --round: 28;
-
-  width: 100%;
-}
-
-.piece > .hoops {
-  height: calc(540 * var(--u));
-}
-
-/* Cut from the roof, and not from the floor he stands on. */
-.piece > .hoops .picture {
-  object-position: 50% 82%;
-}
-
-.piece > .hoops::before {
-  background: linear-gradient(transparent 62%, rgb(12 7 3 / 0.5));
-}
-
-.piece > .found,
-.piece > .me {
-  height: calc(500 * var(--u));
-}
-
-/* A photographer's paper, and not a colour: the colour is his. */
-.piece > .me {
-  background-color: #dcd9d3;
-  background-image: radial-gradient(80% 62% at 50% 40%, #efede9, transparent);
-  color: #1a1a1a;
-}
-
-:global(html[data-theme="dark"]) .piece > .me {
-  background-color: #2a2928;
-  background-image: radial-gradient(80% 62% at 50% 40%, #46433f, transparent);
-  color: #ffffff;
-}
-
-.piece > .suturo {
-  height: calc(400 * var(--u));
-  background: #0c262e;
-}
-
-.piece > .space,
-.piece > .mark {
-  height: calc(288 * var(--u));
-}
-
-/* Drawn for a card of 368. */
-.piece > .space > * {
-  --u: calc(100cqw / 1440 * 1.0924);
-}
-
-.piece > .twine {
-  height: calc(200 * var(--u));
-}
-
-.cover {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-}
-
-.caption {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: calc(24 * var(--u));
-  padding: calc(18 * var(--u)) calc(4 * var(--u)) 0;
-}
-
-.name {
-  font-family: var(--font-display);
-  font-size: calc(22 * var(--u));
-  font-weight: 700;
-  line-height: calc(28 * var(--u));
-}
-
-.made {
-  max-width: calc(520 * var(--u));
-  margin-top: calc(4 * var(--u));
-  color: var(--ink-2);
-  font-size: calc(15 * var(--u));
-  line-height: calc(22 * var(--u));
-  text-wrap: pretty;
-}
-
-.caption .go {
-  --glass-r: calc(20 * var(--u));
-
-  display: flex;
-  flex: none;
-  align-items: center;
-  height: calc(40 * var(--u));
-  padding: 0 calc(16 * var(--u));
-  font-size: calc(14 * var(--u));
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* The one thing to do in it, always in the same place. */
-.piece .hint {
-  right: calc(28 * var(--u));
-  bottom: calc(24 * var(--u));
-  left: auto;
-  text-align: right;
-}
-
 @media (max-width: 700px) {
   .frame {
     --u: min(100cqw / 390, 1.345px);
 
-    grid-template-columns: minmax(0, 1fr);
-    gap: calc(20 * var(--u));
+    gap: calc(28 * var(--u));
     padding: calc(112 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u));
   }
 
   .things {
-    gap: calc(20 * var(--u));
+    gap: calc(44 * var(--u));
   }
 
-  .space,
-  .mark,
-  .hoops,
-  .found,
-  .me,
-  .suturo,
-  .small,
-  .twine {
+  .piece,
+  .piece[data-half] {
     width: 100%;
-    height: auto;
   }
 
-  .mark {
-    aspect-ratio: 436 / 264;
+  .caption {
+    padding-top: calc(16 * var(--u));
+  }
+
+  .hint {
+    right: calc(24 * var(--u));
+    bottom: calc(20 * var(--u));
+  }
+
+  .hoops {
+    height: calc(330 * var(--u));
   }
 
   .found,
   .me {
-    --round: 34;
-
-    aspect-ratio: 279 / 405;
+    height: calc(430 * var(--u));
   }
 
   .suturo {
-    --round: 34;
-
-    aspect-ratio: 350 / 405;
+    height: calc(424 * var(--u));
   }
 
-  .small {
-    aspect-ratio: 1;
+  /* Its source has the whole of its foot. */
+  .suturo .hint {
+    display: none;
+  }
+
+  .space,
+  .mark {
+    height: calc(251 * var(--u));
+  }
+
+  .space > * {
+    --u: calc(var(--p) * 0.9511);
   }
 
   .twine {
-    aspect-ratio: 350 / 180;
-  }
-
-  .grid {
-    mask-size: calc(19.178 * var(--u)) calc(19.178 * var(--u));
-  }
-
-  .board {
-    width: calc(719.18 * var(--u));
-  }
-
-  .pane {
-    top: calc(12.99 * var(--u));
-    left: calc(15.77 * var(--u));
-    width: calc(13.38 * var(--u));
-    height: calc(9.54 * var(--u));
-  }
-
-  .space {
-    aspect-ratio: 368 / 264;
-  }
-
-  .hoops {
-    --round: 34;
-
-    aspect-ratio: 350 / 290;
-  }
-
-  .title,
-  .line {
-    left: calc(24 * var(--u));
-  }
-
-  .title {
-    top: calc(16 * var(--u));
-  }
-
-  .line {
-    top: calc(62 * var(--u));
-  }
-
-  .card .live {
-    top: calc(24 * var(--u));
-    right: calc(24 * var(--u));
-  }
-
-  .card .play {
-    --in: 24;
+    height: calc(180 * var(--u));
   }
 }
 
@@ -631,10 +384,6 @@
   .card {
     animation: none;
     transition: none;
-  }
-
-  .card:hover {
-    transform: none;
   }
 
   .me::before,

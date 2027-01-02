@@ -15,9 +15,6 @@ export const THINGS = [
   "found",
   "mini-me",
   "suturo",
-  "scratch-card",
-  "stickers",
-  "drawing-pad",
   "knot",
 ] as const;
 export type Thing = (typeof THINGS)[number];
@@ -62,9 +59,6 @@ export const DEEDS = [
   "suturo-opened",
   /** Which brief was under it, counting from one. */
   "scratched",
-  "desk-opened",
-  "stickers-moved",
-  "drew",
   "knot-out",
   "string-played",
 ] as const;

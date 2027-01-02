@@ -175,7 +175,7 @@ export function drawInFront(c: CanvasRenderingContext2D, plate: CanvasImageSourc
     hull(at).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
     c.clip();
     c.globalAlpha *= solid;
-    c.drawImage(plate, 0, 0);
+    c.drawImage(plate, 0, 0, PLATE.w, PLATE.h);
     c.restore();
   }
 }

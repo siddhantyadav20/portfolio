@@ -30,39 +30,39 @@ export default function Hoops() {
         name="Hoops"
         line="Three on three in a browser tab. The ball is worked out 120 times a second."
         action={
-        <a
-          href={HOOPS}
-          className={`${look.glass} ${craft.go}`}
-          data-press=""
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            enter();
-          }}
-        >
-          Play the game
-        </a>
+          <a
+            href={HOOPS}
+            className={`${look.glass} ${craft.go}`}
+            data-press=""
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              enter();
+            }}
+          >
+            Play the game
+          </a>
         }
       >
-      <article
-        ref={card}
-        {...thing("hoops")}
-        className={`${craft.card} ${craft.hoops}`}
-        style={open ? undefined : { viewTransitionName: NAME }}
-      >
-        <Image
-          src="/media/craft/hoops.webp"
-          alt=""
-          width={1318}
-          height={1017}
-          unoptimized
-          placeholder="blur"
-          blurDataURL={SOFT.hoops}
-          preload
-          className={craft.picture}
-        />
-        <Court on={!open} />
-      </article>
+        <article
+          ref={card}
+          {...thing("hoops")}
+          className={`${craft.card} ${craft.hoops}`}
+          style={open ? undefined : { viewTransitionName: NAME }}
+        >
+          <Image
+            src="/media/craft/hoops.webp"
+            alt=""
+            width={2110}
+            height={1628}
+            unoptimized
+            placeholder="blur"
+            blurDataURL={SOFT.hoops}
+            preload
+            className={craft.picture}
+          />
+          <Court on={!open} />
+        </article>
       </Piece>
       {open && <Room name={NAME} onClose={leave} />}
     </>

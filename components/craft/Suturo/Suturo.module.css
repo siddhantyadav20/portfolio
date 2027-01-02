@@ -1,15 +1,5 @@
 /* The Suturo card, in its own colours. Lengths are design pixels times `--u`. */
 
-.go {
-  transition: background-color 160ms ease;
-}
-
-@media (hover: hover) {
-  .go.go:hover {
-    --glass-body: 0.24;
-  }
-}
-
 /* Three rows and a bit of the ones either side. The middle one is yours. */
 .reel {
   --row: calc(64 * var(--u));
@@ -200,7 +190,7 @@
   }
 
   .reel {
-    top: calc(96 * var(--u));
+    top: calc(28 * var(--u));
   }
 
   .course {

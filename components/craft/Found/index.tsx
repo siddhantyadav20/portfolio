@@ -118,7 +118,7 @@ export default function Found() {
       const k = smooth(clamp(rest));
       // Straight up out of the pocket, and then towards us.
       const scale = mix(0.3, OUT, k);
-      const y = mix(h - 128 - in_ * 116, 108 + 352 * OUT, rest);
+      const y = mix(h - 128 - in_ * 116, 30 + 352 * OUT, rest);
       const x = mix(148, 139.5, k);
       device.style.transform = `translate(${x * u}px, ${y * u}px) translate(-50%, -50%) rotate(${mix(8, 0, smooth(clamp(t)))}deg) scale(${scale * u})`;
       device.style.zIndex = rest > 0.02 ? "3" : "1";
@@ -166,59 +166,67 @@ export default function Found() {
     if (!out) goal.current = 0;
   };
 
+  /** A link to the game's own page, that opens it here instead. */
+  const way = {
+    onPointerEnter: () => void load(),
+    onClick: (e: React.MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      void answer();
+    },
+  };
+
   return (
     <>
-      <Piece half name="Found" line="A mystery told entirely on somebody else’s phone.">
-      <article
-        ref={card}
-        {...thing("found")}
-        className={`${craft.card} ${craft.found}`}
-        style={open ? undefined : { viewTransitionName: NAME }}
-      >
-        <div ref={envelope} className={styles.envelope} aria-hidden="true" />
-        <div ref={phone} className={styles.phone} data-out={out || undefined} aria-hidden="true">
-          <Face count={count} buzzing={buzzing} sizes="200px" />
-        </div>
-        <div ref={pocket} className={styles.pocket} aria-hidden="true">
-          <span className={styles.front} />
-          <span className={styles.label}>
-            {story.envelope.label.map((l) => (
-              <span key={l}>{l}</span>
-            ))}
-          </span>
-        </div>
-
-        {!out && (
-          <button
-            type="button"
-            className={styles.hands}
-            aria-label="Pull the phone out of the envelope"
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-            // A press with no pull in it still means "what is in there".
-            onClick={() => !moved.current && take()}
-          />
-        )}
-        {!out && <span className={styles.pull} aria-hidden="true">Pull it out</span>}
-        {out && (
-          <a
-            href={found.href}
-            className={`${look.glass} ${craft.pill} ${craft.play} ${styles.answer}`}
-            data-press=""
-            onPointerEnter={() => void load()}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-              e.preventDefault();
-              void answer();
-            }}
-          >
-            Pick it up
-            <span className={craft.reach} />
+      <Piece
+        half
+        name="Found"
+        line="A mystery told entirely on somebody else’s phone."
+        action={
+          <a href={found.href} className={`${look.glass} ${craft.go}`} data-press="" {...way}>
+            Play it
           </a>
-        )}
-      </article>
+        }
+          >
+        <article
+          ref={card}
+          {...thing("found")}
+          className={`${craft.card} ${craft.found}`}
+          style={open ? undefined : { viewTransitionName: NAME }}
+        >
+          <div ref={envelope} className={styles.envelope} aria-hidden="true" />
+          <div ref={phone} className={styles.phone} data-out={out || undefined} aria-hidden="true">
+            <Face count={count} buzzing={buzzing} sizes="200px" />
+          </div>
+          <div ref={pocket} className={styles.pocket} aria-hidden="true">
+            <span className={styles.front} />
+            <span className={styles.label}>
+              {story.envelope.label.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
+            </span>
+          </div>
+
+          {!out && (
+            <button
+              type="button"
+              className={styles.hands}
+              aria-label="Pull the phone out of the envelope"
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={up}
+              // A press with no pull in it still means "what is in there".
+              onClick={() => !moved.current && take()}
+            />
+          )}
+          {!out && <span className={`${craft.hint} ${styles.pull}`} aria-hidden="true">Pull it out</span>}
+          {out && (
+            <a href={found.href} className={styles.answer} {...way}>
+              <span className={craft.hint}>Pick it up</span>
+            </a>
+          )}
+        </article>
       </Piece>
       {open && (
         <Room

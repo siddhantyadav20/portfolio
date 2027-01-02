@@ -113,127 +113,127 @@ export default function Space() {
         name="WorkSpace"
         line="My desk, without edges. Push it around."
         action={
-        <a
-          href="/canvas"
-          className={`${look.glass} ${styles.go}`}
-          draggable={false}
-          onPointerEnter={ready}
-          onPointerDown={ready}
-          onFocus={ready}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            e.preventDefault();
-            touched.current = true;
-            void openCanvas();
-          }}
-        >
-          Open it
-        </a>
+          <a
+            href="/canvas"
+            className={`${look.glass} ${styles.go}`}
+            draggable={false}
+            onPointerEnter={ready}
+            onPointerDown={ready}
+            onFocus={ready}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              touched.current = true;
+              void openCanvas();
+            }}
+          >
+            Open it
+          </a>
         }
       >
-      <article
-        ref={card}
-        {...thing("workspace")}
-        className={`${styles.card} ${styles.space}`}
-        data-press=""
-        style={open ? undefined : { viewTransitionName: CANVAS_MORPH }}
-        onDragStart={(e) => e.preventDefault()}
-        onPointerDown={(e) => {
-          pushed.current = false;
-          if (e.button || !there) return;
-          hand.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
-        }}
-        onPointerMove={(e) => {
-          const h = hand.current;
-          if (!h) return;
-          const dx = e.clientX - h.x;
-          const dy = e.clientY - h.y;
-          h.far += Math.hypot(dx, dy);
-          if (!pushed.current && h.far < 5) {
+        <article
+          ref={card}
+          {...thing("workspace")}
+          className={`${styles.card} ${styles.space}`}
+          data-press=""
+          style={open ? undefined : { viewTransitionName: CANVAS_MORPH }}
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={(e) => {
+            pushed.current = false;
+            if (e.button || !there) return;
+            hand.current = { x: e.clientX, y: e.clientY, at: e.timeStamp, far: 0 };
+          }}
+          onPointerMove={(e) => {
+            const h = hand.current;
+            if (!h) return;
+            const dx = e.clientX - h.x;
+            const dy = e.clientY - h.y;
+            h.far += Math.hypot(dx, dy);
+            if (!pushed.current && h.far < 5) {
+              h.x = e.clientX;
+              h.y = e.clientY;
+              return;
+            }
+            if (!pushed.current) {
+              pushed.current = true;
+              touched.current = true;
+              did("workspace-moved");
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
+            const k = SEEN / e.currentTarget.clientWidth;
+            const c = cam.current;
+            // It gets heavy past the edge.
+            const slack = (v: number, a: number, b: number) => (v < a || v > b ? 0.35 : 1);
+            const x = -dx * k * slack(c.x, BOUNDS.left, BOUNDS.right);
+            const y = -dy * k * slack(c.y, BOUNDS.top, BOUNDS.bottom);
+            c.x += x;
+            c.y += y;
+            const dt = Math.max(4, e.timeStamp - h.at) / 1000;
+            c.vx = mix(c.vx, x / dt, 0.4);
+            c.vy = mix(c.vy, y / dt, 0.4);
             h.x = e.clientX;
             h.y = e.clientY;
-            return;
-          }
-          if (!pushed.current) {
-            pushed.current = true;
-            touched.current = true;
-            did("workspace-moved");
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }
-          const k = SEEN / e.currentTarget.clientWidth;
-          const c = cam.current;
-          // It gets heavy past the edge.
-          const slack = (v: number, a: number, b: number) => (v < a || v > b ? 0.35 : 1);
-          const x = -dx * k * slack(c.x, BOUNDS.left, BOUNDS.right);
-          const y = -dy * k * slack(c.y, BOUNDS.top, BOUNDS.bottom);
-          c.x += x;
-          c.y += y;
-          const dt = Math.max(4, e.timeStamp - h.at) / 1000;
-          c.vx = mix(c.vx, x / dt, 0.4);
-          c.vy = mix(c.vy, y / dt, 0.4);
-          h.x = e.clientX;
-          h.y = e.clientY;
-          h.at = e.timeStamp;
-        }}
-        onPointerUp={(e) => {
-          // Held still before it was let go of: it stays.
-          if (hand.current && e.timeStamp - hand.current.at > 80) cam.current.vx = cam.current.vy = 0;
-          lift();
-        }}
-        onPointerCancel={lift}
-        onClickCapture={(e) => {
-          if (!pushed.current) return;
-          pushed.current = false;
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-      >
-        <Image
-          src="/media/craft/workspace.webp"
-          alt=""
-          width={1104}
-          height={792}
-          unoptimized
-          placeholder="blur"
-          blurDataURL={SOFT.workspace}
-          preload
-          className={styles.picture}
-        />
-        {near && (
-          <div className={styles.world} data-there={there || undefined} aria-hidden="true">
-            <div ref={grid} className={styles.grid} />
-            <div ref={board} className={styles.board}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/media/craft/workspace-board.webp"
-                alt=""
-                draggable={false}
-                onLoad={() => setThere(true)}
-              />
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/media/craft/workspace-buttons.webp" alt="" draggable={false} className={styles.picture} />
-            <span ref={pane} className={styles.pane} />
-          </div>
-        )}
-        <a
-          href="/canvas"
-          className={styles.cover}
-          tabIndex={-1}
-          draggable={false}
-          onPointerEnter={ready}
-          onPointerDown={ready}
-          onFocus={ready}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            h.at = e.timeStamp;
+          }}
+          onPointerUp={(e) => {
+            // Held still before it was let go of: it stays.
+            if (hand.current && e.timeStamp - hand.current.at > 80) cam.current.vx = cam.current.vy = 0;
+            lift();
+          }}
+          onPointerCancel={lift}
+          onClickCapture={(e) => {
+            if (!pushed.current) return;
+            pushed.current = false;
             e.preventDefault();
-            touched.current = true;
-            void openCanvas();
+            e.stopPropagation();
           }}
         >
-          <span className="srOnly">Open the WorkSpace</span>
-        </a>
-      </article>
+          <Image
+            src="/media/craft/workspace.webp"
+            alt=""
+            width={1104}
+            height={792}
+            unoptimized
+            placeholder="blur"
+            blurDataURL={SOFT.workspace}
+            preload
+            className={styles.picture}
+          />
+          {near && (
+            <div className={styles.world} data-there={there || undefined} aria-hidden="true">
+              <div ref={grid} className={styles.grid} />
+              <div ref={board} className={styles.board}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/media/craft/workspace-board.webp"
+                  alt=""
+                  draggable={false}
+                  onLoad={() => setThere(true)}
+                />
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/media/craft/workspace-buttons.webp" alt="" draggable={false} className={styles.picture} />
+              <span ref={pane} className={styles.pane} />
+            </div>
+          )}
+          <a
+            href="/canvas"
+            className={styles.cover}
+            tabIndex={-1}
+            draggable={false}
+            onPointerEnter={ready}
+            onPointerDown={ready}
+            onFocus={ready}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              touched.current = true;
+              void openCanvas();
+            }}
+          >
+            <span className="srOnly">Open the WorkSpace</span>
+          </a>
+        </article>
       </Piece>
       {open && Surface && <Surface onClose={close} />}
     </>

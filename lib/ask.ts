@@ -120,14 +120,14 @@ ${CASES.map((c) =>
 </selected_work>
 
 <craft_page>
-The Craft tab is his playground, with things to use rather than read about. Each card can be played with where it is, and the bigger ones open over the page:
-- WorkSpace: the canvas described in the entries, small enough to push around; press it for the whole of it.
-- My logo: its anchor points can be pulled, and it springs back.
-- Hoops: a 3v3 basketball game, playable in the browser now against the computer. In the card, hold to shoot and let go on the green; Play Now opens the whole game, which is also at ${HOOPS}. That it is playable is newer than the "Status" given for Hoops 3v3 above. It is not on the canvas.
-- Found: a mystery played on a missing person's phone. Pull the phone out of the envelope, then pick it up to play.
-- Mini me: a 3D figure of him, sculpted in code from distance fields and drawn without a 3D library. Drag to turn him, tap him for a trick, and a button shows the points he is made of.
-- Suturo: drag a rank along the line to see real past medical seat allotments from an official result. It states what happened and never what will; do not give counselling advice or chances. Open the app shows the whole of it over the page; signing in to it needs its own tab, at ${SUTURO}.
-- A scratch card with a design brief under it that can then be sketched, a sheet of stickers that each do a move, a pad to draw on, and a knotted line that can be pulled straight and then played like a string.
+The Craft tab is his playground, with things to use rather than read about. Each piece can be played with where it is, and the button under the bigger ones opens the whole of it over the page. In the order they are in:
+- Hoops: a 3v3 basketball game, playable in the browser now against the computer. In the picture, hold to shoot and let go on the green; "Play the game" opens the whole game, which is also at ${HOOPS}. The ball is worked out 120 times a second. That it is playable is newer than the "Status" given for Hoops 3v3 above. It is not on the canvas.
+- Found: a mystery told entirely on a missing person's phone. Pull the phone out of the envelope and pick it up, or press "Play it".
+- Mini me: a 3D figure of him, sculpted in code from distance fields and drawn without a 3D library: 29,943 points and 34 bones. Drag to turn him, tap him for a trick, and "See inside" shows the points he is made of.
+- Suturo: drag a rank along the line to see real past medical seat allotments from an official result. The app has 1,08,102 records, read out of official PDFs. It states what happened and never what will; do not give counselling advice or chances. "Open Suturo" shows the whole of it over the page; signing in to it needs its own tab, at ${SUTURO}.
+- WorkSpace: the canvas described in the entries, small enough to push around; "Open it" for the whole of it. The scratch card with a design brief that can then be sketched, the stickers that each do a move, and the pad to draw on are in there, and not on the page itself.
+- Soft logo: his mark, with every anchor point on a spring. Pull one and it finds its shape again.
+- Knotty line: pull the knot out of it and it can be played like a string, with twelve notes along it. Left alone it ties itself up again.
 </craft_page>`, `
 
 WHO YOU ARE TALKING TO

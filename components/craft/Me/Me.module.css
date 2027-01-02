@@ -15,9 +15,12 @@
 }
 
 /* What he stands on: a shadow, that gets smaller when he leaves it. */
+/* Drawn, as he is, for a card 405 high. */
 .floor {
+  --u: calc(var(--p) * 1.2346);
+
   position: absolute;
-  bottom: calc(77 * var(--u));
+  bottom: calc(60 * var(--u));
   left: 50%;
   width: calc(150 * var(--u));
   height: calc(22 * var(--u));
@@ -48,37 +51,8 @@
   outline-offset: calc(-8 * var(--u));
 }
 
-.booth ~ .how.how {
-  --in: 24;
-  --glass-body: 0.24;
-
-  right: calc(var(--in) * var(--u));
-  left: calc(var(--in) * var(--u));
-  z-index: 3;
-  justify-content: center;
-}
-
-/* Dimmer, with the lights down. */
-[data-bare] > .booth ~ .how.how {
-  --glass-body: 0.12;
-}
-
-@media (hover: hover) {
-  .booth ~ .how.how:hover {
-    --glass-body: 0.4;
-  }
-
-  [data-bare] > .booth ~ .how.how:hover {
-    --glass-body: 0.2;
-  }
-}
-
-.floor {
-  --u: calc(100cqw / 1440 * 1.2346);
-}
-
 @media (max-width: 700px) {
   .floor {
-    --u: min(100cqw / 310.9, 1.687px);
+    --u: calc(var(--p) * 1.0617);
   }
 }
