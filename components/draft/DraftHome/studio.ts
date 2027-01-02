@@ -35,6 +35,9 @@ export type Shot = {
   /** Above this height, in his units, he is only the points he is made of. The pen is
       a pen whatever happens. */
   bare?: number;
+  /** What he has with him, if the studio was given any: a bone for each thing, laid
+      out as his are. One that is nothing but zeros is not there. */
+  gear?: Float32Array;
 };
 
 const FAR = 1150;
@@ -133,6 +136,13 @@ void main() {
     float a = 0.04 + 0.2 * band + 0.3 * pow(1.0 - nv, 3.0);
     vec3 c = vec3(0.74, 0.87, 1.0) * a + vec3(0.24, 0.36, 1.0) * blue * 0.26;
     color = vec4(c, max(a * 0.75, blue * 0.2));
+    return;
+  }
+  if (vM == 9) {
+    // Light in the air, going out as it goes on; or where it lands.
+    float far = vC.r;
+    float a = vC.g > 0.5 ? 0.62 * pow(1.0 - far, 1.4) : 0.4 * pow(1.0 - far, 1.3) * smoothstep(0.1, 0.95, nv);
+    color = vec4(vec3(1.0, 0.86, 0.5) * a, a * mix(0.85, 0.5, uDark));
     return;
   }
   vec3 base = lin(vC);
@@ -269,17 +279,20 @@ function unpack(raw: ArrayBuffer): Mesh {
   return { vertices, index, body, solid, glass };
 }
 
-let mesh: Promise<Mesh> | undefined;
-/** Him, once. Asked for by whichever scene needs him first. */
-export function sculpture() {
-  // The page's own script may have asked already, if there is an opening to do.
-  const early = (window as { __him?: Promise<Response> }).__him;
-  mesh ??= (early ?? fetch(FIGURE))
+const open = (file: Promise<Response>) =>
+  file
     .then((r) => {
       if (!r.ok || !r.body) throw new Error(`figure: ${r.status}`);
       return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     })
     .then(unpack);
+
+let mesh: Promise<Mesh> | undefined;
+/** Him, once. Asked for by whichever scene needs him first. */
+export function sculpture() {
+  // The page's own script may have asked already, if there is an opening to do.
+  const early = (window as { __him?: Promise<Response> }).__him;
+  mesh ??= open(early ?? fetch(FIGURE));
   mesh.catch(() => {
     mesh = undefined;
     delete (window as { __him?: unknown }).__him;
@@ -287,12 +300,13 @@ export function sculpture() {
   return mesh;
 }
 
-/** Somewhere to draw him, inside `host`, or null if it cannot be done here. */
-export async function studio(host: Element): Promise<Studio | null> {
+/** Somewhere to draw him, inside `host`, or null if it cannot be done here. `gear` is
+    a file of things for him to have: see scripts/figure/gear.mjs. */
+export async function studio(host: Element, gear?: string): Promise<Studio | null> {
   try {
-    const m = await sculpture();
+    const [m, more] = await Promise.all([sculpture(), gear ? open(fetch(gear)) : undefined]);
     const canvas = document.createElement("canvas");
-    const s = new Studio(canvas, m);
+    const s = new Studio(canvas, m, more);
     host.append(canvas);
     return s;
   } catch {
@@ -309,10 +323,11 @@ export class Studio {
   private readonly at: Record<string, WebGLUniformLocation | null> = {};
   private readonly depth: WebGLTexture;
   private readonly frame: WebGLFramebuffer;
+  private readonly things: WebGLVertexArrayObject | null = null;
   lost = false;
 
   /** Throws if this browser cannot, and then he stays a drawing. */
-  constructor(readonly canvas: HTMLCanvasElement, private readonly mesh: Mesh) {
+  constructor(readonly canvas: HTMLCanvasElement, private readonly mesh: Mesh, private readonly gear?: Mesh) {
     const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
     if (!gl) throw new Error("no webgl2");
     this.gl = gl;
@@ -339,21 +354,33 @@ export class Studio {
     this.at.castSun = gl.getUniformLocation(this.cast, "uSun");
     this.at.castBones = gl.getUniformLocation(this.cast, "uBones");
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
-    for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(0, 4, gl.SHORT, false, 20, 0);
-    gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 20, 8);
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 12);
-    gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, 20, 16);
+    const load = (m: Mesh) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, m.vertices, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.index, gl.STATIC_DRAW);
+      for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(0, 4, gl.SHORT, false, 20, 0);
+      gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 20, 8);
+      gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 20, 12);
+      gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, 20, 16);
+    };
+    if (gear) {
+      this.things = gl.createVertexArray();
+      gl.bindVertexArray(this.things);
+      load(gear);
+      gl.bindVertexArray(null);
+    }
+    load(mesh);
 
     this.depth = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.depth);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    // Whatever is too far out to be in the picture has nothing over it.
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     this.frame = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
@@ -376,6 +403,15 @@ export class Studio {
   draw(s: Shot) {
     const { gl, at, canvas, mesh } = this;
     const solid = s.pen ? mesh.solid : mesh.body;
+    /** The same again, for what he has with him. */
+    const things = (bones: WebGLUniformLocation | null, from: number, to: number) => {
+      if (!this.gear || !s.gear) return;
+      gl.bindVertexArray(this.things);
+      gl.uniform4fv(bones, s.gear);
+      gl.drawElements(gl.TRIANGLES, to - from, gl.UNSIGNED_SHORT, from * 2);
+      gl.bindVertexArray(null);
+      gl.uniform4fv(bones, s.bones);
+    };
 
     // ---- what the sun can see
     const [x, y, z] = SUN;
@@ -399,6 +435,7 @@ export class Studio {
     gl.polygonOffset(2.5, 4);
     gl.disable(gl.BLEND);
     gl.drawElements(gl.TRIANGLES, solid, gl.UNSIGNED_SHORT, 0);
+    things(at.castBones, 0, this.gear?.solid ?? 0);
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
     // ---- and what we can
@@ -419,6 +456,7 @@ export class Studio {
     gl.uniform1f(at.uBare, s.bare ?? 1e6);
     gl.uniform1f(at.uDot, 0);
     gl.drawElements(gl.TRIANGLES, solid, gl.UNSIGNED_SHORT, 0);
+    things(at.uBones, 0, this.gear?.solid ?? 0);
     if (s.bare !== undefined) {
       gl.uniform1f(at.uDot, Math.max(1, s.scale * 0.62));
       gl.drawArrays(gl.POINTS, 0, mesh.vertices.byteLength / 20);
@@ -430,6 +468,7 @@ export class Studio {
     gl.depthMask(false);
     gl.drawElements(gl.TRIANGLES, mesh.index.length - mesh.glass, gl.UNSIGNED_SHORT, mesh.glass * 2);
     gl.drawElements(gl.TRIANGLES, mesh.glass - mesh.solid, gl.UNSIGNED_SHORT, mesh.solid * 2);
+    things(at.uBones, this.gear?.solid ?? 0, this.gear?.glass ?? 0);
     gl.depthMask(true);
   }
 

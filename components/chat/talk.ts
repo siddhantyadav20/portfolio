@@ -8,7 +8,7 @@ import { here } from "./visit";
  * page: it goes with them from Work to Craft and back, and an answer that was
  * on its way still arrives.
  */
-export type Where = "work" | "craft";
+export type Where = "work" | "craft" | "about";
 export type Line = {
   by: "him" | "you";
   text: string;
@@ -26,6 +26,7 @@ export const GREETING: Record<Where, string> = {
   work: "Still scrolling huh, is there anything that I can help with?",
   craft:
     "Hey! Looks like you made it to my playground. Everything here is interactive, have fun exploring!\n\nOh and let me know if I can help you with something.",
+  about: "So that’s me, more or less. Anything you’d still like to know?",
 };
 
 /** Said once each, on coming back from something big enough to have an opinion

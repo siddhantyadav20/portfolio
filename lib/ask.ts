@@ -4,6 +4,7 @@ import { EMAIL, PLACES } from "@/components/chat/places";
 import { HOOPS, SUTURO } from "@/components/site/sections";
 import { CASES } from "@/components/draft/DraftHome/cases";
 import { PALETTE_INDEX } from "@/content/palette";
+import { CHAPTERS, INTRO, OFF, POWERS } from "@/components/about/story";
 import { profile } from "@/content/canvas";
 import { about, timeline } from "@/content/site";
 import { SOURCES_MARK } from "@/components/palette/askStream";
@@ -128,7 +129,16 @@ The Craft tab is his playground, with things to use rather than read about. Each
 - WorkSpace: the canvas described in the entries, small enough to push around; "Open it" for the whole of it. The scratch card with a design brief that can then be sketched, the stickers that each do a move, and the pad to draw on are in there, and not on the page itself.
 - Soft logo: his mark, with every anchor point on a spring. Pull one and it finds its shape again.
 - Knotty line: pull the knot out of it and it can be played like a string, with twelve notes along it. Left alone it ties itself up again.
-</craft_page>`, `
+</craft_page>
+
+<about_page>
+The About tab: his photograph, which opens to a chart of what is in his head when it is pressed; the story of how he got here, with the 3D figure of him dressed for each part of it; how he works; and out of office.
+${INTRO.join(" ")}
+${CHAPTERS.map((c) => `- ${c.place}, ${c.when}: ${c.text}`).join("\n")}
+How he works:
+${POWERS.map((p) => `- ${p.title}: ${p.text} For example: ${p.proof.label}.`).join("\n")}
+Out of office: ${OFF.text.split(" And this")[0]} The page also shows his fantasy football team and what he is listening to, live; you are not given either, so send them there to look.
+</about_page>`, `
 
 WHO YOU ARE TALKING TO
 

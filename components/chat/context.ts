@@ -27,6 +27,12 @@ export const SHOWN = [
   "case:winconnect",
   "case:suturo",
   "case:hoops",
+  "chapter:university",
+  "chapter:likeminds",
+  "chapter:mistry",
+  "chapter:win",
+  "powers",
+  "off",
   "end",
 ] as const;
 export type Shown = (typeof SHOWN)[number];
@@ -61,10 +67,13 @@ export const DEEDS = [
   "scratched",
   "knot-out",
   "string-played",
+  "head-opened",
+  /** How many of the four chapters of About they have been to. */
+  "journey",
 ] as const;
 export type Deed = (typeof DEEDS)[number];
 
-export const PAGES = ["work", "craft", "study"] as const;
+export const PAGES = ["work", "craft", "about", "study"] as const;
 export type Page = (typeof PAGES)[number];
 
 export type Here = {

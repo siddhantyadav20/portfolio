@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Deed, Here, Said, Shown } from "@/components/chat/context";
 import { CASES } from "@/components/draft/DraftHome/cases";
+import { CHAPTERS } from "@/components/about/story";
 import { briefs } from "@/content/canvas";
 import { getStudy } from "@/content/work";
 
@@ -27,6 +28,10 @@ const THING: Partial<Record<Shown, string>> = {
 const showing = (what: Shown): string => {
   if (what === "top") return "the top of the page, with the introduction";
   if (what === "end") return "the end of the page: “Got a knotty problem?”, with the 3D figure of him balancing on a line";
+  if (what === "powers") return "“How I work” on About, three things he is good at";
+  if (what === "off") return "“Out of office” on About, with his photos, his fantasy football and what he is listening to";
+  const chapter = CHAPTERS.find((it) => `chapter:${it.id}` === what);
+  if (chapter) return `the ${chapter.place} chapter on About, with the 3D figure of him dressed for it`;
   const c = CASES.find((it) => `case:${it.id}` === what);
   return c ? `the ${c.title} slide` : THING[what]!;
 };
@@ -68,11 +73,14 @@ const DEED: Record<Deed, (n: number, all: ReadonlyMap<Deed, number>) => string> 
   },
   "knot-out": () => "pulled the knot out of the line",
   "string-played": () => "played the line like a string",
+  "head-opened": () => "pressed his photo and looked inside his head",
+  journey: (n) => `got to ${CHAPTERS[Math.min(n, CHAPTERS.length) - 1]?.place ?? "the start"} in the story of how he got here`,
 };
 
 const PAGE = {
   work: "Work, the homepage",
   craft: "Craft, his playground",
+  about: "About, who he is and how he got here",
   study: "a case study",
 } as const;
 

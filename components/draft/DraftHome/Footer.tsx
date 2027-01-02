@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { intro, linkedin } from "@/content/site";
 import Chat from "@/components/chat";
+import type { Where } from "@/components/chat/talk";
 import { showing } from "@/components/chat/visit";
 import CtaPill from "@/components/primitives/CtaPill";
 import { externalLinkProps } from "@/lib/externalLink";
@@ -15,7 +16,7 @@ import styles from "./Footer.module.css";
  * help. The menu is pinned on screen the whole time, so nothing in here says
  * again what is already being said up there.
  */
-export default function Footer() {
+export default function Footer({ where = "work" }: { where?: Where }) {
   const cues = useRef<Cues>({ busy: false, open: false, keys: 0 });
   const mail = useMail();
   const [talking, setTalking] = useState(false);
@@ -48,7 +49,7 @@ export default function Footer() {
           </a>
         </div>
         <div className={styles.asks}>
-          <Chat where="work" folded onBusy={onBusy} onOpen={onOpen} onType={onType} />
+          <Chat where={where} folded onBusy={onBusy} onOpen={onOpen} onType={onType} />
         </div>
       </div>
       <p className={styles.credit}>

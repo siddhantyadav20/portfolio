@@ -7,7 +7,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { escapeFromField } from "@/lib/modalShell";
 import { BriefcaseIcon, CraftIcon } from "./icons";
 import ProfileCard from "./ProfileCard";
-import { CRAFT, WORK, isStudy } from "./sections";
+import { ABOUT, CRAFT, WORK, isStudy } from "./sections";
 import ShareLink from "./ShareLink";
 import ThemeSwitch from "./ThemeSwitch";
 import { useReading } from "./useReading";
@@ -88,8 +88,12 @@ export default function SiteHeader() {
               <CraftIcon className={styles.tabIcon} />
               <span className={styles.tabName}>Craft</span>
             </Link>
-            {/* Not a link until there is a page behind it. */}
-            <span className={styles.tab}>
+            <Link
+              href={ABOUT}
+              className={styles.tab}
+              aria-current={path === ABOUT ? "page" : undefined}
+              onClick={toTop(ABOUT)}
+            >
               <Image
                 src="/media/draft-home/about.jpg"
                 alt=""
@@ -99,7 +103,7 @@ export default function SiteHeader() {
                 className={`${styles.tabIcon} ${styles.face}`}
               />
               <span className={styles.tabName}>About</span>
-            </span>
+            </Link>
           </nav>
           <ThemeSwitch />
         </div>

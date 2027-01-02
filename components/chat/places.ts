@@ -1,4 +1,4 @@
-import { CRAFT, studyAt } from "@/components/site/sections";
+import { ABOUT, CRAFT, studyAt } from "@/components/site/sections";
 import { intro, linkedin } from "@/content/site";
 
 /**
@@ -28,6 +28,7 @@ export const PLACES: Readonly<Record<string, Place>> = {
   "mini-me": spot("mini-me", "Meet mini me", "the 3D figure of him"),
   knot: spot("knot", "Pull the knot", "the knotted line"),
   craft: { label: "Go to Craft", what: "the Craft page", href: CRAFT },
+  about: { label: "Go to About", what: "the About page: his photo, how he got here and how he works", href: ABOUT },
   "case-winspect": { label: "Read case study", what: "the WINspect report writing case study", href: studyAt("inspection-photos") },
   "case-search": { label: "Read case study", what: "the Search case study", href: studyAt("search") },
   "case-design-system": { label: "Read case study", what: "the design system case study", href: studyAt("design-system") },

@@ -1,0 +1,379 @@
+/* About. Lengths are design pixels times `--u`; see site/look.module.css. */
+
+.page {
+  container-type: inline-size;
+  display: flow-root;
+  position: relative;
+  min-height: 100svh;
+  background-color: var(--ground);
+}
+
+.page > * {
+  font-size: calc(14 * var(--u));
+}
+
+/* --- Him ------------------------------------------------------------------ */
+
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(460 * var(--u));
+  gap: calc(96 * var(--u));
+  align-items: center;
+  padding: calc(160 * var(--u)) calc(48 * var(--u)) 0;
+}
+
+.words {
+  max-width: calc(700 * var(--u));
+}
+
+/* The old reader's greeting, at this page's size and in its ink. */
+.greeting p {
+  color: var(--ink-3);
+  font-size: calc(44 * var(--u));
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: calc(92 * var(--u));
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+}
+
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: calc(10 * var(--u));
+  color: var(--ink-3);
+  font-size: max(13px, calc(18 * var(--u)));
+}
+
+.say span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.say i {
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  margin: 0 calc(10 * var(--u));
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.lede {
+  max-width: calc(600 * var(--u));
+  margin-top: calc(18 * var(--u));
+  color: var(--ink-2);
+  font-size: max(15px, calc(22 * var(--u)));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.say + .lede {
+  margin-top: calc(40 * var(--u));
+}
+
+.portrait {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(620 * var(--u));
+  overflow: hidden;
+  border-radius: calc(32 * var(--u));
+  cursor: pointer;
+}
+
+.still,
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(24 * var(--u));
+  background-color: var(--chip);
+}
+
+@supports (corner-shape: squircle) {
+  .portrait {
+    border-radius: calc(56 * var(--u));
+    corner-shape: squircle;
+  }
+
+  .still,
+  .photo {
+    border-radius: calc(42 * var(--u));
+    corner-shape: squircle;
+  }
+}
+
+.him {
+  object-fit: cover;
+  object-position: 50% 24%;
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease,
+    transform 620ms var(--ease-out);
+}
+
+/* It is the old reader's drawing, so it has the site's own ink back, which is a
+   colour and not the three numbers it is on this page. As in globals.css. */
+.head,
+.live {
+  --ink: #222222;
+
+  color: var(--ink);
+}
+
+:global(html[data-theme="dark"]) :is(.head, .live) {
+  --ink: #ededed;
+}
+
+.head {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(28 * var(--u)) calc(24 * var(--u)) calc(64 * var(--u));
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 320ms ease,
+    transform 620ms var(--ease-out);
+}
+
+.portrait[data-open] .him {
+  opacity: 0.12;
+  filter: grayscale(1);
+  transform: scale(1.03);
+}
+
+.portrait[data-open] .head {
+  opacity: 1;
+  transform: none;
+}
+
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 30%;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
+  transition: opacity 320ms ease;
+}
+
+.portrait[data-open]::after {
+  opacity: 0;
+}
+
+.inside {
+  z-index: 1;
+  position: absolute;
+  right: calc(28 * var(--u));
+  bottom: calc(24 * var(--u));
+  color: #ffffff;
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 500;
+  line-height: calc(20 * var(--u));
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
+}
+
+.portrait[data-open] .inside {
+  color: var(--ink-2);
+  text-shadow: none;
+}
+
+/* --- How he works, and what he does instead ------------------------------- */
+
+.block {
+  padding: calc(120 * var(--u)) calc(48 * var(--u)) 0;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: calc(56 * var(--u));
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.powers {
+  margin-top: calc(28 * var(--u));
+}
+
+.power {
+  display: grid;
+  grid-template-columns: calc(400 * var(--u)) minmax(0, 1fr) calc(320 * var(--u));
+  gap: calc(48 * var(--u));
+  align-items: center;
+  padding: calc(28 * var(--u)) 0;
+  border-top: 1px solid rgb(var(--ink) / 0.1);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--u));
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.text {
+  max-width: calc(470 * var(--u));
+  color: var(--ink-2);
+  font-size: max(14px, calc(18 * var(--u)));
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.heading + .text {
+  margin-top: calc(14 * var(--u));
+}
+
+.proof {
+  display: block;
+}
+
+.still {
+  height: calc(180 * var(--u));
+}
+
+.still img,
+.photo img {
+  object-fit: cover;
+  transition: transform 620ms var(--ease-out);
+}
+
+.still::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: inset 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(var(--ink) / 0.1);
+}
+
+.label {
+  display: block;
+  margin-top: calc(10 * var(--u));
+  color: var(--ink-2);
+  font-size: max(12px, calc(14 * var(--u)));
+  font-weight: 500;
+  transition: color var(--dur-quick) ease;
+}
+
+@media (hover: hover) {
+  .proof:hover .still img {
+    transform: scale(1.04);
+  }
+
+  .proof:hover .label {
+    color: rgb(var(--ink));
+  }
+}
+
+.life {
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(36 * var(--u));
+}
+
+.photo {
+  flex: 1;
+  height: calc(315 * var(--u));
+}
+
+.live {
+  display: flex;
+  gap: calc(32 * var(--u));
+  align-items: stretch;
+  line-height: var(--lh);
+}
+
+.live > * {
+  flex: none;
+}
+
+@media (max-width: 700px) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(32 * var(--u));
+    padding: calc(112 * var(--u)) calc(20 * var(--u)) 0;
+  }
+
+  .greeting p {
+    font-size: calc(30 * var(--u));
+  }
+
+  .name {
+    font-size: calc(54 * var(--u));
+  }
+
+  .say {
+    font-size: calc(14 * var(--u));
+  }
+
+  .say i {
+    margin: 0 calc(7 * var(--u));
+  }
+
+  .lede,
+  .say + .lede {
+    margin-top: calc(16 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+
+  .portrait {
+    height: calc(430 * var(--u));
+  }
+
+  .block {
+    padding: calc(80 * var(--u)) calc(20 * var(--u)) 0;
+  }
+
+  .heading {
+    font-size: calc(38 * var(--u));
+  }
+
+  .power {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(10 * var(--u));
+    padding: calc(24 * var(--u)) 0 calc(28 * var(--u));
+  }
+
+  .title {
+    font-size: calc(25 * var(--u));
+  }
+
+  .text {
+    font-size: calc(16 * var(--u));
+  }
+
+  .proof {
+    margin-top: calc(10 * var(--u));
+  }
+
+  .still {
+    height: calc(200 * var(--u));
+  }
+
+  .life {
+    flex-wrap: wrap;
+    gap: calc(14 * var(--u));
+  }
+
+  .photo {
+    flex: 1 1 calc(160 * var(--u));
+    height: calc(216 * var(--u));
+  }
+
+  /* As wide as the page is, and drawn for that. */
+  .live {
+    --u: calc(min(100cqw / 390, 1.345px) * 1.378);
+
+    flex-direction: column;
+    gap: calc(11 * var(--u));
+    width: 100%;
+  }
+}

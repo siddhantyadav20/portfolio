@@ -23,6 +23,20 @@ const blend = (a: Hand, b: Hand, t: number): Hand => ({
   thumb: mix(a.thumb ?? a.curl, b.thumb ?? b.curl, t),
 });
 
+/** What somebody else would have his hands and feet do, and what they need to know
+    to say so: places on his chest and by his hips, as he is stood now. */
+export type Ask = (on: {
+  /** From where he is stood, to where that is on his chest. */
+  chest: (x: number, y: number, z: number) => V3;
+  hips: (x: number, y: number, z: number) => V3;
+  chestTurn: M3;
+  hipsTurn: M3;
+  /** An arm hanging, a hand on his hip, and one going from side to side. */
+  rest: (side: 1 | -1) => Hand;
+  hip: (side: 1 | -1) => Hand;
+  wave: (side: 1 | -1) => Hand;
+}) => { hands: readonly [Hand, Hand]; feet?: readonly [Foot, Foot] };
+
 /** Goes after a number, and past it a little. */
 class Spring {
   v = 0;
@@ -88,12 +102,13 @@ export class Performer {
    * how far he has gone over (radians, about his middle). `loose` is a pen that
    * nobody is holding, and stays where it is told whatever he does. `hang` is
    * his hands on an edge at y = 0, and the rest of him under it. `round` is
-   * him on a turntable, radians, whatever he is doing up there.
+   * him on a turntable, radians, whatever he is doing up there. `ask` has the last
+   * word on his hands and feet, and then there is no pen.
    */
   play(
     p: Pose,
     dt: number,
-    o: { at?: V3; size?: number; spin?: number; loose?: { at: V3; angle: number; length: number } | null; hang?: number; round?: number } = {},
+    o: { at?: V3; size?: number; spin?: number; loose?: { at: V3; angle: number; length: number } | null; hang?: number; round?: number; ask?: Ask } = {},
   ) {
     this.time += dt;
     this.change += dt;
@@ -275,6 +290,21 @@ export class Performer {
       const run = add([hips[0], 0, 0], turn(euler(yaw, 0, 0), [side * 12, 30 + k2 * 15, k * 36]));
       return { at: mix3(floor, run, f), turn: times(euler(yaw * 0.85, 0, 0), euler(0, f * (0.35 - k * 0.7), 0)) };
     }) as [Foot, Foot];
+
+    // ---- or whatever he is asked to
+    if (o.ask) {
+      const wanted = o.ask({
+        chest: mid,
+        hips: (x, y, z) => add(hips, turn(hipsTurn, [x, y - 84, z])),
+        chestTurn, hipsTurn, rest,
+        hip: (side) => this.hip(mid, chestTurn, side),
+        wave: (side) => this.wave(s[side > 0 ? 0 : 1], side),
+      });
+      hands = [...wanted.hands];
+      if (wanted.feet) feet.splice(0, 2, ...wanted.feet);
+      pen = null;
+      this.pen = false;
+    }
 
     // ---- by his fingertips
     if (o.hang) {

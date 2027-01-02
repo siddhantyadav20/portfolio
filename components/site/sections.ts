@@ -8,6 +8,7 @@ const ROOT = "/temp";
 
 export const WORK = ROOT || "/";
 export const CRAFT = `${ROOT}/craft`;
+export const ABOUT = `${ROOT}/about`;
 export const studyAt = (slug: string) => `${ROOT}/work/${slug}`;
 export const isStudy = (path: string) => path.startsWith(`${ROOT}/work/`);
 

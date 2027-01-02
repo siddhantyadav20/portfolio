@@ -1,4 +1,4 @@
-import { CRAFT, isStudy } from "@/components/site/sections";
+import { ABOUT, CRAFT, isStudy } from "@/components/site/sections";
 import { DEEDS, SHOWN, type Deed, type Here, type Shown, type Thing } from "./context";
 
 /**
@@ -63,7 +63,7 @@ function onScreen(): Shown[] {
 export function here(): Here {
   const path = window.location.pathname;
   return {
-    page: path === CRAFT ? "craft" : isStudy(path) ? "study" : "work",
+    page: path === CRAFT ? "craft" : path === ABOUT ? "about" : isStudy(path) ? "study" : "work",
     dark: document.documentElement.dataset.theme === "dark",
     showing: onScreen(),
     deeds: [...mine()],
